@@ -1,13 +1,16 @@
 <script lang="ts">
 	import type { CardEvaluation } from '$lib/engine/index.js';
 	import { formatShortIsoDate } from '$lib/engine/index.js';
-	import type {
-		CapGroup,
-		CreditCard,
-		RewardCurrency,
-		RewardRule,
-		RotationalSchedule
+	import {
+		formatQuarterLabel,
+		getCalendarQuarterId,
+		type CapGroup,
+		type CreditCard,
+		type RewardCurrency,
+		type RewardRule,
+		type RotationalSchedule
 	} from '$lib/schemas/index.js';
+	import type { PreviousQuarterChoices } from '$lib/stores/preferences.svelte.js';
 	import {
 		buildReportOutdatedTermsUrl,
 		formatCapPeriod,
@@ -26,11 +29,13 @@
 		itemCostUsd?: number;
 		inWallet: boolean;
 		chosenRuleIds: string[];
+		previousQuarterChoices?: PreviousQuarterChoices | null;
 		rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
 		ephemeralCapUsedByGroup: Record<string, number>;
 		referenceDate: string;
 		onToggleWallet: (cardId: string) => void;
 		onToggleChoiceRule: (card: CreditCard, ruleId: string) => { changed: boolean; reason?: string };
+		onReconfirmPreviousQuarterChoices?: (card: CreditCard) => boolean;
 		onSetRotationActivation: (
 			cardId: string,
 			scheduleId: string,
@@ -48,16 +53,23 @@
 		itemCostUsd,
 		inWallet,
 		chosenRuleIds,
+		previousQuarterChoices = null,
 		rotationActivationByPeriod,
 		ephemeralCapUsedByGroup,
 		referenceDate,
 		onToggleWallet,
 		onToggleChoiceRule,
+		onReconfirmPreviousQuarterChoices,
 		onSetRotationActivation,
 		onSetCapUsed
 	}: Props = $props();
 
 	let choiceFeedback = $state<string | null>(null);
+	let activeQuarterId = $derived(getCalendarQuarterId(referenceDate));
+	let activeQuarterLabel = $derived(formatQuarterLabel(activeQuarterId));
+	let hasQuarterlyChoiceGroup = $derived(
+		(card.selectionGroups ?? []).some((g) => g.cadence === 'quarterly')
+	);
 
 	let choiceRules = $derived(
 		card.rules.filter((r) => r.eligibility === 'requires_user_selection')
@@ -73,6 +85,7 @@
 							id: 'default',
 							label: 'Selectable Bonus Categories',
 							maxSelections: 1,
+							cadence: 'persistent' as const,
 							rules: choiceRules
 						}
 					]
@@ -382,14 +395,46 @@
 			aria-label="Selectable bonus categories"
 			class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
 		>
-			<div>
-				<h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-					Your Selected Bonus Categories
-				</h3>
-				<p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-					Selected categories count as active in default rankings (saved locally on this device).
-				</p>
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div>
+					<h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+						Your Selected Bonus Categories
+					</h3>
+					<p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+						{#if hasQuarterlyChoiceGroup}
+							Scoped to <strong class="text-slate-800 dark:text-slate-200">{activeQuarterLabel}</strong> — quarterly cards require reconfirmation each quarter.
+						{:else}
+							Selected categories count as active in default rankings (saved locally on this device).
+						{/if}
+					</p>
+				</div>
+				{#if hasQuarterlyChoiceGroup}
+					<span class="rounded-full bg-sky-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-sky-900 dark:bg-sky-950/70 dark:text-sky-200">
+						{activeQuarterLabel}
+					</span>
+				{/if}
 			</div>
+
+			{#if previousQuarterChoices}
+				<div class="space-y-2 rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+					<p class="font-semibold">
+						Your {formatQuarterLabel(previousQuarterChoices.quarterId)} category selections expired.
+						Confirm your {activeQuarterLabel} choices to include them in default rankings.
+					</p>
+					{#if onReconfirmPreviousQuarterChoices}
+						<button
+							type="button"
+							onclick={() => {
+								onReconfirmPreviousQuarterChoices(card);
+								choiceFeedback = null;
+							}}
+							class="inline-flex min-h-11 items-center rounded-lg bg-amber-900 px-3 text-xs font-semibold text-white hover:bg-amber-800 dark:bg-amber-400 dark:text-slate-950 dark:hover:bg-amber-300"
+						>
+							Reconfirm {formatQuarterLabel(previousQuarterChoices.quarterId)} choices for {activeQuarterLabel}
+						</button>
+					{/if}
+				</div>
+			{/if}
 
 			{#if choiceFeedback}
 				<p class="rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">

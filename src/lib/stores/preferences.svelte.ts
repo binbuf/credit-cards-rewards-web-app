@@ -1,11 +1,20 @@
 import { browser } from '$app/environment';
 import {
 	DEFAULT_LOCAL_PREFERENCES,
+	getCalendarQuarterId,
 	LocalUserPreferencesSchema,
+	makeQuarterlySelectionKey,
+	parseQuarterlySelectionKey,
 	type CreditCard,
 	type LocalUserPreferences
 } from '$lib/schemas/index.js';
 import { PREFS_STORAGE_KEY } from '$lib/offline/clear-local-data.js';
+import { getLocalIsoDate } from '$lib/utils/format.js';
+
+export interface PreviousQuarterChoices {
+	quarterId: string;
+	tokens: string[];
+}
 
 function cloneDefaults(): LocalUserPreferences {
 	return {
@@ -15,6 +24,7 @@ function cloneDefaults(): LocalUserPreferences {
 		valuationMode: 'cash',
 		customCppByCurrency: {},
 		chosenCategoriesByCard: {},
+		chosenCategoriesByCardPeriod: {},
 		rotationActivationByPeriod: {},
 		theme: 'system'
 	};
@@ -123,77 +133,151 @@ class PreferencesStore {
 	}
 
 	/**
-	 * Toggles a `requires_user_selection` rule for a card while honoring
-	 * `card.selectionGroups[].maxSelections`.
-	 * - If the rule is already selected (by rule.id or legacy alias), removes it.
-	 * - If the group has `maxSelections === 1`, switches smoothly to the new rule.
-	 * - If the group has `maxSelections > 1` and is full, does not exceed the cap.
+	 * Returns currently active choice tokens for `card` on `referenceDate`, combining
+	 * persistent selections with only the active quarter's scoped selections for quarterly groups.
 	 */
-	toggleChoiceRule(card: CreditCard, ruleId: string): { changed: boolean; reason?: string } {
+	getChosenTokensForCard(card: CreditCard, referenceDate: string = getLocalIsoDate()): string[] {
+		const groups = card.selectionGroups ?? [];
+		const hasQuarterly = groups.some((g) => g.cadence === 'quarterly');
+		const hasPersistent =
+			groups.length === 0 || groups.some((g) => g.cadence !== 'quarterly');
+
+		const tokens: string[] = [];
+		if (hasPersistent) {
+			tokens.push(...(this.value.chosenCategoriesByCard[card.id] ?? []));
+		}
+		if (hasQuarterly) {
+			const quarterId = getCalendarQuarterId(referenceDate);
+			const key = makeQuarterlySelectionKey(card.id, quarterId);
+			tokens.push(...(this.value.chosenCategoriesByCardPeriod[key] ?? []));
+		}
+		return tokens;
+	}
+
+	/**
+	 * When a quarterly-enrollment card has no confirmed choices for the active quarter yet,
+	 * returns the most recent prior quarter's saved choices so the UI can prompt reconfirmation.
+	 */
+	getPreviousQuarterChoices(
+		card: CreditCard,
+		referenceDate: string = getLocalIsoDate()
+	): PreviousQuarterChoices | null {
+		const hasQuarterly = (card.selectionGroups ?? []).some((g) => g.cadence === 'quarterly');
+		if (!hasQuarterly) return null;
+
+		const currentQuarter = getCalendarQuarterId(referenceDate);
+		const currentKey = makeQuarterlySelectionKey(card.id, currentQuarter);
+		if ((this.value.chosenCategoriesByCardPeriod[currentKey]?.length ?? 0) > 0) {
+			return null;
+		}
+
+		const priorEntries: PreviousQuarterChoices[] = [];
+		for (const [key, list] of Object.entries(this.value.chosenCategoriesByCardPeriod)) {
+			if (!list || list.length === 0) continue;
+			const parsed = parseQuarterlySelectionKey(key);
+			if (parsed && parsed.cardId === card.id && parsed.quarterId !== currentQuarter) {
+				priorEntries.push({ quarterId: parsed.quarterId, tokens: [...list] });
+			}
+		}
+		priorEntries.sort((a, b) => a.quarterId.localeCompare(b.quarterId));
+		return priorEntries[priorEntries.length - 1] ?? null;
+	}
+
+	/**
+	 * Explicitly reconfirms the most recent prior quarter's choices for the active quarter.
+	 */
+	reconfirmPreviousQuarterChoices(
+		card: CreditCard,
+		referenceDate: string = getLocalIsoDate()
+	): boolean {
+		const prev = this.getPreviousQuarterChoices(card, referenceDate);
+		if (!prev || prev.tokens.length === 0) return false;
+		const currentQuarter = getCalendarQuarterId(referenceDate);
+		const currentKey = makeQuarterlySelectionKey(card.id, currentQuarter);
+		this.value = {
+			...this.value,
+			chosenCategoriesByCardPeriod: {
+				...this.value.chosenCategoriesByCardPeriod,
+				[currentKey]: [...prev.tokens]
+			}
+		};
+		this.persist();
+		return true;
+	}
+
+	/**
+	 * Toggles a `requires_user_selection` rule for a card while honoring
+	 * `card.selectionGroups[].maxSelections` and quarterly vs. persistent cadence.
+	 */
+	toggleChoiceRule(
+		card: CreditCard,
+		ruleId: string,
+		referenceDate: string = getLocalIsoDate()
+	): { changed: boolean; reason?: string } {
 		const rule = card.rules.find(
 			(r) => r.id === ruleId && r.eligibility === 'requires_user_selection'
 		);
 		if (!rule) return { changed: false };
 
-		const current = [...(this.value.chosenCategoriesByCard[card.id] ?? [])];
+		const group = rule.selectionGroupId
+			? (card.selectionGroups ?? []).find((g) => g.id === rule.selectionGroupId)
+			: undefined;
+		const isQuarterly = group?.cadence === 'quarterly';
+		const storageKey = isQuarterly
+			? makeQuarterlySelectionKey(card.id, getCalendarQuarterId(referenceDate))
+			: card.id;
+
+		const sourceMap = isQuarterly
+			? this.value.chosenCategoriesByCardPeriod
+			: this.value.chosenCategoriesByCard;
+		const current = [...(sourceMap[storageKey] ?? [])];
 		const matchingTokens = new Set<string>([
 			rule.id,
 			...(rule.selectionAliases ?? []),
 			...(rule.match.categoryIds ?? [])
 		]);
 
-		// Remove if currently selected
-		const alreadySelected = current.includes(rule.id);
-		if (alreadySelected) {
-			const nextList = current.filter((tok) => tok !== rule.id);
-			const nextMap = { ...this.value.chosenCategoriesByCard };
+		const writeBack = (nextList: string[]) => {
+			const nextMap = { ...sourceMap };
 			if (nextList.length === 0) {
-				delete nextMap[card.id];
+				delete nextMap[storageKey];
 			} else {
-				nextMap[card.id] = nextList;
+				nextMap[storageKey] = nextList;
 			}
-			this.value = {
-				...this.value,
-				chosenCategoriesByCard: nextMap
-			};
+			this.value = isQuarterly
+				? { ...this.value, chosenCategoriesByCardPeriod: nextMap }
+				: { ...this.value, chosenCategoriesByCard: nextMap };
 			this.persist();
+		};
+
+		// Remove if currently selected
+		if (current.includes(rule.id)) {
+			writeBack(current.filter((tok) => tok !== rule.id));
 			return { changed: true };
 		}
 
 		// Normalize any alias tokens for this specific rule before inserting rule.id
 		let nextList = current.filter((tok) => !matchingTokens.has(tok) || tok !== rule.id);
 
-		if (rule.selectionGroupId) {
-			const group = (card.selectionGroups ?? []).find((g) => g.id === rule.selectionGroupId);
-			if (group) {
-				const groupRuleIds = new Set(
-					card.rules
-						.filter((r) => r.selectionGroupId === group.id)
-						.map((r) => r.id)
-				);
-				const activeInGroup = nextList.filter((tok) => groupRuleIds.has(tok));
-				if (activeInGroup.length >= group.maxSelections) {
-					if (group.maxSelections === 1) {
-						nextList = nextList.filter((tok) => !groupRuleIds.has(tok));
-					} else {
-						return {
-							changed: false,
-							reason: `Maximum ${group.maxSelections} selections reached for ${group.label}. Unselect one first.`
-						};
-					}
+		if (group) {
+			const groupRuleIds = new Set(
+				card.rules.filter((r) => r.selectionGroupId === group.id).map((r) => r.id)
+			);
+			const activeInGroup = nextList.filter((tok) => groupRuleIds.has(tok));
+			if (activeInGroup.length >= group.maxSelections) {
+				if (group.maxSelections === 1) {
+					nextList = nextList.filter((tok) => !groupRuleIds.has(tok));
+				} else {
+					return {
+						changed: false,
+						reason: `Maximum ${group.maxSelections} selections reached for ${group.label}. Unselect one first.`
+					};
 				}
 			}
 		}
 
 		nextList = [...nextList, rule.id];
-		this.value = {
-			...this.value,
-			chosenCategoriesByCard: {
-				...this.value.chosenCategoriesByCard,
-				[card.id]: nextList
-			}
-		};
-		this.persist();
+		writeBack(nextList);
 		return { changed: true };
 	}
 

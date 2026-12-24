@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import type { CardEvaluation } from '$lib/engine/index.js';
 	import type { CreditCard, RewardCurrency, RotationalSchedule } from '$lib/schemas/index.js';
+	import type { PreviousQuarterChoices } from '$lib/stores/preferences.svelte.js';
 	import { createFocusTrap } from '$lib/utils/focus-trap.js';
 	import CardDetailContent from './CardDetailContent.svelte';
 
@@ -13,12 +14,14 @@
 		itemCostUsd?: number;
 		inWallet: boolean;
 		chosenRuleIds: string[];
+		previousQuarterChoices?: PreviousQuarterChoices | null;
 		rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
 		ephemeralCapUsedByGroup: Record<string, number>;
 		referenceDate: string;
 		onClose: () => void;
 		onToggleWallet: (cardId: string) => void;
 		onToggleChoiceRule: (card: CreditCard, ruleId: string) => { changed: boolean; reason?: string };
+		onReconfirmPreviousQuarterChoices?: (card: CreditCard) => boolean;
 		onSetRotationActivation: (
 			cardId: string,
 			scheduleId: string,
@@ -36,12 +39,14 @@
 		itemCostUsd,
 		inWallet,
 		chosenRuleIds,
+		previousQuarterChoices = null,
 		rotationActivationByPeriod,
 		ephemeralCapUsedByGroup,
 		referenceDate,
 		onClose,
 		onToggleWallet,
 		onToggleChoiceRule,
+		onReconfirmPreviousQuarterChoices,
 		onSetRotationActivation,
 		onSetCapUsed
 	}: Props = $props();
@@ -115,11 +120,13 @@
 				{itemCostUsd}
 				{inWallet}
 				{chosenRuleIds}
+				{previousQuarterChoices}
 				{rotationActivationByPeriod}
 				{ephemeralCapUsedByGroup}
 				{referenceDate}
 				{onToggleWallet}
 				{onToggleChoiceRule}
+				{onReconfirmPreviousQuarterChoices}
 				{onSetRotationActivation}
 				{onSetCapUsed}
 			/>

@@ -66,6 +66,7 @@
 			customCppByCurrency: preferencesStore.value.customCppByCurrency,
 			walletCardIds: preferencesStore.walletSet,
 			chosenCategoriesByCard: preferencesStore.value.chosenCategoriesByCard,
+			chosenCategoriesByCardPeriod: preferencesStore.value.chosenCategoriesByCardPeriod,
 			rotationActivationByPeriod: preferencesStore.value.rotationActivationByPeriod,
 			ephemeralCapUsedByGroup: sessionStore.ephemeralCapUsedByGroup,
 			includeConditionalBonuses: sessionStore.includeConditionalBonuses,
@@ -287,13 +288,20 @@
 		evaluation={selectedCardEvaluation}
 		itemCostUsd={sessionStore.itemCostUsd}
 		inWallet={preferencesStore.hasCardInWallet(selectedCard.id)}
-		chosenRuleIds={preferencesStore.value.chosenCategoriesByCard[selectedCard.id] ?? []}
+		chosenRuleIds={preferencesStore.getChosenTokensForCard(selectedCard, sessionStore.referenceDate)}
+		previousQuarterChoices={preferencesStore.getPreviousQuarterChoices(
+			selectedCard,
+			sessionStore.referenceDate
+		)}
 		rotationActivationByPeriod={preferencesStore.value.rotationActivationByPeriod}
 		ephemeralCapUsedByGroup={sessionStore.ephemeralCapUsedByGroup}
 		referenceDate={sessionStore.referenceDate}
 		onClose={handleCloseCardSheet}
 		onToggleWallet={(cardId) => preferencesStore.toggleWalletCard(cardId)}
-		onToggleChoiceRule={(card, ruleId) => preferencesStore.toggleChoiceRule(card, ruleId)}
+		onToggleChoiceRule={(card, ruleId) =>
+			preferencesStore.toggleChoiceRule(card, ruleId, sessionStore.referenceDate)}
+		onReconfirmPreviousQuarterChoices={(card) =>
+			preferencesStore.reconfirmPreviousQuarterChoices(card, sessionStore.referenceDate)}
 		onSetRotationActivation={(cardId, schedId, perId, state) =>
 			preferencesStore.setRotationActivation(cardId, schedId, perId, state)}
 		onSetCapUsed={(cardId, capGroupId, amount) =>

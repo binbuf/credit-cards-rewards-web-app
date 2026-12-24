@@ -765,13 +765,15 @@ describe('Deterministic Scoring Engine', () => {
 			const savor = evaluateCard(getCard('capital-one-savor'), ctxWnm, indexes);
 			expect(savor.effectiveRate).toBe(3);
 
-			// U.S. Bank Cash+ chosen utilities active 5%, unchosen fast food stays conditional
+			// U.S. Bank Cash+ chosen utilities active 5% when scoped to Q4 2026, unchosen fast food stays conditional
 			const cashPlus = getCard('us-bank-cash-plus');
 			const chosenUtilities = evaluateCard(
 				cashPlus,
 				createDefaultEvaluationContext({
 					categoryId: 'bills.utilities',
-					chosenCategoriesByCard: { 'us-bank-cash-plus': ['bills.utilities', 'bills.telecom'] },
+					chosenCategoriesByCardPeriod: {
+						'us-bank-cash-plus:2026-Q4': ['bills.utilities', 'bills.telecom.phone']
+					},
 					referenceDate: '2026-12-24'
 				}),
 				indexes
@@ -783,7 +785,9 @@ describe('Deterministic Scoring Engine', () => {
 				cashPlus,
 				createDefaultEvaluationContext({
 					categoryId: 'dining.fast_food',
-					chosenCategoriesByCard: { 'us-bank-cash-plus': ['bills.utilities', 'bills.telecom'] },
+					chosenCategoriesByCardPeriod: {
+						'us-bank-cash-plus:2026-Q4': ['bills.utilities', 'bills.telecom.phone']
+					},
 					referenceDate: '2026-12-24'
 				}),
 				indexes
@@ -792,17 +796,92 @@ describe('Deterministic Scoring Engine', () => {
 			expect(unchosenFastFood.conditionalPotential?.potentialReturnPct).toBe(5);
 		});
 
+		it('scopes Cash+ quarterly selections strictly to the active quarter and requires reconfirmation on quarter rollover', () => {
+			const cashPlus = getCard('us-bank-cash-plus');
+			const bofaCcr = getCard('bofa-customized-cash');
+
+			// 1. Unscoped chosenCategoriesByCard must NOT activate quarterly Cash+ selections
+			const unscopedCashPlus = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'bills.utilities',
+					chosenCategoriesByCard: { 'us-bank-cash-plus': ['bills.utilities'] },
+					referenceDate: '2026-12-31'
+				}),
+				indexes
+			);
+			expect(unscopedCashPlus.effectiveReturnPct).toBe(1);
+			expect(unscopedCashPlus.conditionalPotential?.potentialReturnPct).toBe(5);
+			expect(unscopedCashPlus.warnings.some((w) => /requires quarterly category enrollment/i.test(w))).toBe(true);
+
+			// 2. Q4 2026 scoped selection is active on 2026-12-31
+			const q4Selection = { 'us-bank-cash-plus:2026-Q4': ['cp-utilities'] };
+			const onDec31 = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'bills.utilities',
+					chosenCategoriesByCardPeriod: q4Selection,
+					referenceDate: '2026-12-31'
+				}),
+				indexes
+			);
+			expect(onDec31.effectiveReturnPct).toBe(5);
+			expect(onDec31.conditionalPotential).toBeUndefined();
+
+			// 3. On 2027-01-01 (Q1 2027), Q4 2026 selection automatically expires and requires reconfirmation
+			const onJan1Expired = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'bills.utilities',
+					chosenCategoriesByCardPeriod: q4Selection,
+					referenceDate: '2027-01-01'
+				}),
+				indexes
+			);
+			expect(onJan1Expired.effectiveReturnPct).toBe(1);
+			expect(onJan1Expired.conditionalPotential?.potentialReturnPct).toBe(5);
+			expect(onJan1Expired.warnings.some((w) => /Q4 2026 category selections expired/i.test(w))).toBe(true);
+
+			// 4. Reconfirming for Q1 2027 immediately restores 5%
+			const onJan1Reconfirmed = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'bills.utilities',
+					chosenCategoriesByCardPeriod: {
+						...q4Selection,
+						'us-bank-cash-plus:2027-Q1': ['cp-utilities']
+					},
+					referenceDate: '2027-01-01'
+				}),
+				indexes
+			);
+			expect(onJan1Reconfirmed.effectiveReturnPct).toBe(5);
+			expect(onJan1Reconfirmed.conditionalPotential).toBeUndefined();
+
+			// 5. Persistent choice cards (BofA Customized Cash) continue across quarter rollover
+			const bofaOnJan1 = evaluateCard(
+				bofaCcr,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					chosenCategoriesByCard: { 'bofa-customized-cash': ['bofa-ccr-choice-dining'] },
+					referenceDate: '2027-01-01'
+				}),
+				indexes
+			);
+			expect(bofaOnJan1.effectiveReturnPct).toBe(3);
+		});
+
 		it('prevents Cash+ selection leakage across sibling categories and enforces issuer choice limits', () => {
 			const cashPlus = getCard('us-bank-cash-plus');
 
 			// 1. Selecting groceries must NOT activate 2% on gas or restaurants
-			const groceryOnlyChoice = { 'us-bank-cash-plus': ['groceries.supermarkets'] };
+			const groceryOnlyChoice = { 'us-bank-cash-plus:2026-Q4': ['groceries.supermarkets'] };
 			expect(
 				evaluateCard(
 					cashPlus,
 					createDefaultEvaluationContext({
 						categoryId: 'groceries.supermarkets',
-						chosenCategoriesByCard: groceryOnlyChoice,
+						chosenCategoriesByCardPeriod: groceryOnlyChoice,
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -813,7 +892,7 @@ describe('Deterministic Scoring Engine', () => {
 				cashPlus,
 				createDefaultEvaluationContext({
 					categoryId: 'gas.stations',
-					chosenCategoriesByCard: groceryOnlyChoice,
+					chosenCategoriesByCardPeriod: groceryOnlyChoice,
 					referenceDate: '2026-12-24'
 				}),
 				indexes
@@ -825,7 +904,7 @@ describe('Deterministic Scoring Engine', () => {
 				cashPlus,
 				createDefaultEvaluationContext({
 					categoryId: 'dining.restaurants',
-					chosenCategoriesByCard: groceryOnlyChoice,
+					chosenCategoriesByCardPeriod: groceryOnlyChoice,
 					referenceDate: '2026-12-24'
 				}),
 				indexes
@@ -834,13 +913,13 @@ describe('Deterministic Scoring Engine', () => {
 			expect(diningNotLeaked.conditionalPotential?.potentialReturnPct).toBe(2);
 
 			// 2. Selecting department stores must NOT activate 5% on electronics
-			const deptOnlyChoice = { 'us-bank-cash-plus': ['shopping.department'] };
+			const deptOnlyChoice = { 'us-bank-cash-plus:2026-Q4': ['shopping.department'] };
 			expect(
 				evaluateCard(
 					cashPlus,
 					createDefaultEvaluationContext({
 						categoryId: 'shopping.department',
-						chosenCategoriesByCard: deptOnlyChoice,
+						chosenCategoriesByCardPeriod: deptOnlyChoice,
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -851,7 +930,7 @@ describe('Deterministic Scoring Engine', () => {
 				cashPlus,
 				createDefaultEvaluationContext({
 					categoryId: 'shopping.electronics',
-					chosenCategoriesByCard: deptOnlyChoice,
+					chosenCategoriesByCardPeriod: deptOnlyChoice,
 					referenceDate: '2026-12-24'
 				}),
 				indexes
@@ -861,7 +940,7 @@ describe('Deterministic Scoring Engine', () => {
 
 			// 3. Enforce maxSelections: Cash+ allows at most two 5% choices and one 2% choice
 			const excessChoices = {
-				'us-bank-cash-plus': [
+				'us-bank-cash-plus:2026-Q4': [
 					'bills.utilities',
 					'shopping.department',
 					'dining.fast_food', // 3rd 5% choice -> exceeds limit of 2!
@@ -873,7 +952,7 @@ describe('Deterministic Scoring Engine', () => {
 				cashPlus,
 				createDefaultEvaluationContext({
 					categoryId: 'dining.fast_food',
-					chosenCategoriesByCard: excessChoices,
+					chosenCategoriesByCardPeriod: excessChoices,
 					referenceDate: '2026-12-24'
 				}),
 				indexes
@@ -886,7 +965,7 @@ describe('Deterministic Scoring Engine', () => {
 				cashPlus,
 				createDefaultEvaluationContext({
 					categoryId: 'gas.stations',
-					chosenCategoriesByCard: excessChoices,
+					chosenCategoriesByCardPeriod: excessChoices,
 					referenceDate: '2026-12-24'
 				}),
 				indexes
@@ -925,7 +1004,7 @@ describe('Deterministic Scoring Engine', () => {
 					createDefaultEvaluationContext({
 						categoryId: xfinity.primaryCategoryId,
 						merchant: xfinity,
-						chosenCategoriesByCard: { 'us-bank-cash-plus': ['bills.telecom.phone'] },
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['bills.telecom.phone'] },
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -939,7 +1018,7 @@ describe('Deterministic Scoring Engine', () => {
 					createDefaultEvaluationContext({
 						categoryId: xfinity.primaryCategoryId,
 						merchant: xfinity,
-						chosenCategoriesByCard: { 'us-bank-cash-plus': ['entertainment.streaming'] },
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['entertainment.streaming'] },
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -953,7 +1032,7 @@ describe('Deterministic Scoring Engine', () => {
 					createDefaultEvaluationContext({
 						categoryId: verizon.primaryCategoryId,
 						merchant: verizon,
-						chosenCategoriesByCard: { 'us-bank-cash-plus': ['bills.telecom.phone'] },
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['bills.telecom.phone'] },
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -965,7 +1044,7 @@ describe('Deterministic Scoring Engine', () => {
 					createDefaultEvaluationContext({
 						categoryId: verizon.primaryCategoryId,
 						merchant: verizon,
-						chosenCategoriesByCard: { 'us-bank-cash-plus': ['entertainment.streaming'] },
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['entertainment.streaming'] },
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -1004,7 +1083,7 @@ describe('Deterministic Scoring Engine', () => {
 					createDefaultEvaluationContext({
 						categoryId: mcdonalds.primaryCategoryId,
 						merchant: mcdonalds,
-						chosenCategoriesByCard: { 'us-bank-cash-plus': ['cp-2pct-restaurants'] },
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['cp-2pct-restaurants'] },
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -1015,7 +1094,7 @@ describe('Deterministic Scoring Engine', () => {
 					cashPlus,
 					createDefaultEvaluationContext({
 						categoryId: 'dining.restaurants',
-						chosenCategoriesByCard: { 'us-bank-cash-plus': ['cp-2pct-restaurants'] },
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['cp-2pct-restaurants'] },
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -1027,7 +1106,7 @@ describe('Deterministic Scoring Engine', () => {
 					createDefaultEvaluationContext({
 						categoryId: mcdonalds.primaryCategoryId,
 						merchant: mcdonalds,
-						chosenCategoriesByCard: { 'us-bank-cash-plus': ['dining.fast_food'] },
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['dining.fast_food'] },
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -1041,7 +1120,7 @@ describe('Deterministic Scoring Engine', () => {
 					createDefaultEvaluationContext({
 						categoryId: nike.primaryCategoryId,
 						merchant: nike,
-						chosenCategoriesByCard: { 'us-bank-cash-plus': ['shopping.apparel'] },
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['shopping.apparel'] },
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -1053,7 +1132,7 @@ describe('Deterministic Scoring Engine', () => {
 					createDefaultEvaluationContext({
 						categoryId: oldNavy.primaryCategoryId,
 						merchant: oldNavy,
-						chosenCategoriesByCard: { 'us-bank-cash-plus': ['shopping.apparel'] },
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['shopping.apparel'] },
 						referenceDate: '2026-12-24'
 					}),
 					indexes
@@ -1067,7 +1146,7 @@ describe('Deterministic Scoring Engine', () => {
 					createDefaultEvaluationContext({
 						categoryId: instacart.primaryCategoryId,
 						merchant: instacart,
-						chosenCategoriesByCard: { 'us-bank-cash-plus': ['groceries.supermarkets'] },
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['groceries.supermarkets'] },
 						referenceDate: '2026-12-24'
 					}),
 					indexes

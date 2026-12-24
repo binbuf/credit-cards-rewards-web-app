@@ -31,8 +31,17 @@ class SessionStore {
 	networkFilter = $state<string>('all');
 	showLegacyCards = $state(false);
 
-	/** Local calendar ISO date (YYYY-MM-DD). */
+	/** Local calendar ISO date (YYYY-MM-DD). Refreshed when a suspended tab resumes. */
 	referenceDate = $state<string>(getLocalIsoDate());
+
+	refreshReferenceDate(now?: Date): boolean {
+		const next = getLocalIsoDate(now);
+		if (next !== this.referenceDate) {
+			this.referenceDate = next;
+			return true;
+		}
+		return false;
+	}
 
 	get activeRefinementCount(): number {
 		let count = 0;

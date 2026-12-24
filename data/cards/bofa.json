@@ -25,8 +25,9 @@
       "selectionGroups": [
         {
           "id": "bofa-ccr-3pct-choice",
-          "label": "3% monthly choice category (choose 1)",
-          "maxSelections": 1
+          "label": "3% choice category (choose 1; changeable monthly)",
+          "maxSelections": 1,
+          "cadence": "persistent"
         }
       ],
       "rules": [

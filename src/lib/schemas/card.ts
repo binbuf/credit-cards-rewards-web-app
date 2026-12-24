@@ -8,6 +8,7 @@ import {
 	PaymentNetworkSchema,
 	PurchaseChannelSchema,
 	RegionCodeSchema,
+	SelectionCadenceSchema,
 	SlugSchema,
 	StackingModeSchema
 } from './common.js';
@@ -25,7 +26,8 @@ export type CapGroup = z.infer<typeof CapGroupSchema>;
 export const SelectionGroupSchema = z.object({
 	id: SlugSchema,
 	label: z.string().min(3),
-	maxSelections: z.number().int().min(1).max(10)
+	maxSelections: z.number().int().min(1).max(10),
+	cadence: SelectionCadenceSchema.default('persistent')
 });
 export type SelectionGroup = z.infer<typeof SelectionGroupSchema>;
 

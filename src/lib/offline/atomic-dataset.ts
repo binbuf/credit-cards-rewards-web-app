@@ -1,3 +1,4 @@
+import MiniSearch from 'minisearch';
 import {
 	CompiledCatalogSchema,
 	DatasetManifestSchema,
@@ -6,12 +7,36 @@ import {
 	type DatasetManifest,
 	type Gazetteer
 } from '$lib/schemas/index.js';
+import { SEARCH_INDEX_OPTIONS, type SearchIndexDocument } from '$lib/search/index-config.js';
 
 export const DATASET_CACHE_PREFIX = 'cardwise-dataset-';
 export const DATASET_STAGING_PREFIX = 'cardwise-dataset-staging-';
 export const DATASET_META_CACHE = 'cardwise-dataset-meta';
 export const DYNAMIC_PACKS_CACHE_PREFIX = 'cardwise-packs-';
 export const ACTIVE_MANIFEST_CACHE_URL = '/__cardwise_internal__/active-manifest.json';
+
+export type DatasetSource = 'none' | 'prerendered' | 'verified_cache' | 'verified_network';
+
+const DATASET_SOURCE_PRIORITY: Record<DatasetSource, number> = {
+	none: 0,
+	prerendered: 1,
+	verified_cache: 2,
+	verified_network: 3
+};
+
+/**
+ * Enforces monotonic dataset precedence so stale prerendered route props never overwrite
+ * an active verified cached or network-updated dataset.
+ */
+export function canApplyDatasetSource(
+	current: DatasetSource,
+	next: Exclude<DatasetSource, 'none'>
+): boolean {
+	if (next === 'prerendered') {
+		return current === 'none';
+	}
+	return DATASET_SOURCE_PRIORITY[next] >= DATASET_SOURCE_PRIORITY[current];
+}
 
 export interface LoadedDatasetTriad {
 	manifest: DatasetManifest;
@@ -98,11 +123,6 @@ export async function verifyAndParseTriad(
 
 	const catalog = CompiledCatalogSchema.parse(JSON.parse(catalogText) as unknown);
 	const gazetteer = GazetteerSchema.parse(JSON.parse(gazetteerText) as unknown);
-	// Confirm search index is valid JSON object before committing
-	const parsedIndex = JSON.parse(searchIndexJson) as unknown;
-	if (!parsedIndex || typeof parsedIndex !== 'object') {
-		throw new Error('Search index JSON is not an object');
-	}
 
 	if (catalog.buildMeta.datasetVersion !== manifest.datasetVersion) {
 		throw new Error(
@@ -113,6 +133,40 @@ export async function verifyAndParseTriad(
 		throw new Error(
 			`Gazetteer datasetVersion (${gazetteer.datasetVersion}) does not match manifest (${manifest.datasetVersion})`
 		);
+	}
+
+	// Deserialize the prebuilt MiniSearch index and verify compatibility with the catalog
+	// BEFORE committing or deleting any previously active offline dataset.
+	let loadedIndex: MiniSearch<SearchIndexDocument>;
+	try {
+		loadedIndex = MiniSearch.loadJSON<SearchIndexDocument>(searchIndexJson, SEARCH_INDEX_OPTIONS);
+	} catch (err) {
+		const msg = err instanceof Error ? err.message : String(err);
+		throw new Error(`Invalid MiniSearch index payload: ${msg}`);
+	}
+
+	const expectedDocCount = catalog.categories.length + catalog.merchants.length;
+	if (loadedIndex.documentCount !== expectedDocCount) {
+		throw new Error(
+			`Search index document count (${loadedIndex.documentCount}) does not match catalog (${expectedDocCount})`
+		);
+	}
+
+	for (const cat of catalog.categories) {
+		if (!loadedIndex.has(`cat:${cat.id}`)) {
+			throw new Error(`Search index missing catalog category document "cat:${cat.id}"`);
+		}
+	}
+	for (const merchant of catalog.merchants) {
+		if (!loadedIndex.has(`mer:${merchant.id}`)) {
+			throw new Error(`Search index missing catalog merchant document "mer:${merchant.id}"`);
+		}
+	}
+
+	// Smoke-test a real query on the deserialized index
+	const sampleCategory = catalog.categories[0];
+	if (sampleCategory) {
+		loadedIndex.search(sampleCategory.name);
 	}
 
 	return {

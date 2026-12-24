@@ -14,11 +14,26 @@
 
 	onMount(() => {
 		preferencesStore.init();
+		sessionStore.refreshReferenceDate();
 		if (preferencesStore.value.walletOnlyDefault && preferencesStore.value.walletCardIds.length > 0) {
 			sessionStore.walletOnly = true;
 		}
 
 		void datasetStore.bootstrapClient();
+
+		// Refresh local referenceDate when a suspended/backgrounded tab resumes or crosses midnight
+		const syncReferenceDate = () => {
+			sessionStore.refreshReferenceDate();
+		};
+		const onVisibilityChange = () => {
+			if (document.visibilityState === 'visible') {
+				syncReferenceDate();
+			}
+		};
+		document.addEventListener('visibilitychange', onVisibilityChange);
+		window.addEventListener('focus', syncReferenceDate);
+		window.addEventListener('pageshow', syncReferenceDate);
+		const midnightCheckTimer = window.setInterval(syncReferenceDate, 60_000);
 
 		// Listen for OS color-scheme changes when theme is set to 'system'
 		const mq =
@@ -31,7 +46,13 @@
 			}
 		};
 		mq?.addEventListener('change', onSchemeChange);
-		return () => mq?.removeEventListener('change', onSchemeChange);
+		return () => {
+			document.removeEventListener('visibilitychange', onVisibilityChange);
+			window.removeEventListener('focus', syncReferenceDate);
+			window.removeEventListener('pageshow', syncReferenceDate);
+			window.clearInterval(midnightCheckTimer);
+			mq?.removeEventListener('change', onSchemeChange);
+		};
 	});
 
 	async function handleClearAllLocalData(): Promise<void> {
@@ -135,9 +156,14 @@
 		cards={datasetStore.catalog.cards}
 		walletCardIds={preferencesStore.value.walletCardIds}
 		chosenCategoriesByCard={preferencesStore.value.chosenCategoriesByCard}
+		chosenCategoriesByCardPeriod={preferencesStore.value.chosenCategoriesByCardPeriod}
+		referenceDate={sessionStore.referenceDate}
 		onClose={() => uiStore.closeAll()}
 		onToggleWallet={(cardId) => preferencesStore.toggleWalletCard(cardId)}
-		onToggleChoiceRule={(card, ruleId) => preferencesStore.toggleChoiceRule(card, ruleId)}
+		onToggleChoiceRule={(card, ruleId) =>
+			preferencesStore.toggleChoiceRule(card, ruleId, sessionStore.referenceDate)}
+		onReconfirmPreviousQuarterChoices={(card) =>
+			preferencesStore.reconfirmPreviousQuarterChoices(card, sessionStore.referenceDate)}
 	/>
 {/if}
 

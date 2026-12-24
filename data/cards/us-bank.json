@@ -26,12 +26,14 @@
         {
           "id": "cash-plus-5pct-choice",
           "label": "5% quarterly choice categories (choose up to 2)",
-          "maxSelections": 2
+          "maxSelections": 2,
+          "cadence": "quarterly"
         },
         {
           "id": "cash-plus-2pct-choice",
           "label": "2% quarterly everyday category (choose 1)",
-          "maxSelections": 1
+          "maxSelections": 1,
+          "cadence": "quarterly"
         }
       ],
       "rules": [

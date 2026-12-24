@@ -1,4 +1,29 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
+
+function sha256Text(text: string): string {
+	return createHash('sha256').update(text, 'utf-8').digest('hex');
+}
+
+function readBuiltTriadFiles() {
+	const dataDir = resolve(process.cwd(), 'static', 'data');
+	const manifest = JSON.parse(readFileSync(join(dataDir, 'manifest.json'), 'utf-8')) as {
+		datasetVersion: string;
+		compilerVersion: string;
+		latestVerifiedAt: string;
+		artifacts: {
+			catalog: { file: string; sha256: string; bytes: number };
+			searchIndex: { file: string; sha256: string; bytes: number };
+			gazetteer: { file: string; sha256: string; bytes: number };
+		};
+	};
+	const catalogText = readFileSync(join(dataDir, manifest.artifacts.catalog.file), 'utf-8');
+	const searchIndexText = readFileSync(join(dataDir, manifest.artifacts.searchIndex.file), 'utf-8');
+	const gazetteerText = readFileSync(join(dataDir, manifest.artifacts.gazetteer.file), 'utf-8');
+	return { manifest, catalogText, searchIndexText, gazetteerText };
+}
 
 test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', () => {
 	test('minimal-input search, confidence badges (curated/inferred/unknown), manual override, and URL hygiene', async ({
@@ -414,5 +439,281 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		});
 		expect(afterClear.prefs).toBeNull();
 		expect(afterClear.hasPacksDb).toBe(false);
+	});
+
+	test('atomic update rejects "{}" search index even with matching SHA-256 and preserves working offline dataset', async ({
+		browser
+	}) => {
+		const built = readBuiltTriadFiles();
+		const nextVersion = '888888888888';
+
+		const nextCatalogObj = JSON.parse(built.catalogText) as {
+			buildMeta: { datasetVersion: string };
+		};
+		nextCatalogObj.buildMeta.datasetVersion = nextVersion;
+		const nextCatalogText = JSON.stringify(nextCatalogObj);
+
+		const nextGazetteerObj = JSON.parse(built.gazetteerText) as { datasetVersion: string };
+		nextGazetteerObj.datasetVersion = nextVersion;
+		const nextGazetteerText = JSON.stringify(nextGazetteerObj);
+
+		const brokenSearchIndexText = '{}';
+
+		const context = await browser.newContext({ serviceWorkers: 'block' });
+		const page = await context.newPage();
+
+		try {
+			let serveBrokenIndex = false;
+			await context.route('**/data/**', async (route) => {
+				if (!serveBrokenIndex) {
+					await route.continue();
+					return;
+				}
+				const url = route.request().url();
+				if (url.endsWith('/data/manifest.json')) {
+					await route.fulfill({
+						status: 200,
+						contentType: 'application/json',
+						body: JSON.stringify({
+							schemaVersion: 1,
+							datasetVersion: nextVersion,
+							compilerVersion: built.manifest.compilerVersion,
+							latestVerifiedAt: built.manifest.latestVerifiedAt,
+							artifacts: {
+								catalog: {
+									file: `catalog.${nextVersion}.json`,
+									sha256: sha256Text(nextCatalogText),
+									bytes: Buffer.byteLength(nextCatalogText, 'utf-8')
+								},
+								searchIndex: {
+									file: `search-index.${nextVersion}.json`,
+									sha256: sha256Text(brokenSearchIndexText),
+									bytes: Buffer.byteLength(brokenSearchIndexText, 'utf-8')
+								},
+								gazetteer: {
+									file: `gazetteer-us.${nextVersion}.json`,
+									sha256: sha256Text(nextGazetteerText),
+									bytes: Buffer.byteLength(nextGazetteerText, 'utf-8')
+								}
+							}
+						})
+					});
+					return;
+				}
+				if (url.endsWith(`/data/catalog.${nextVersion}.json`)) {
+					await route.fulfill({ status: 200, contentType: 'application/json', body: nextCatalogText });
+					return;
+				}
+				if (url.endsWith(`/data/search-index.${nextVersion}.json`)) {
+					await route.fulfill({
+						status: 200,
+						contentType: 'application/json',
+						body: brokenSearchIndexText
+					});
+					return;
+				}
+				if (url.endsWith(`/data/gazetteer-us.${nextVersion}.json`)) {
+					await route.fulfill({ status: 200, contentType: 'application/json', body: nextGazetteerText });
+					return;
+				}
+				await route.continue();
+			});
+
+			await page.goto('/', { waitUntil: 'networkidle' });
+			await expect(page.getByText('Ready Offline ✓')).toBeVisible();
+
+			serveBrokenIndex = true;
+			await page.getByRole('button', { name: /Open Settings/i }).click();
+			const settingsDialog = page.getByRole('dialog');
+			await settingsDialog.getByRole('button', { name: 'Check for Dataset Updates' }).click();
+
+			await expect(
+				settingsDialog.getByText(
+					new RegExp(`Kept working offline dataset v${built.manifest.datasetVersion}`)
+				)
+			).toBeVisible();
+
+			const cacheCheck = await page.evaluate(async () => {
+				const keys = await caches.keys();
+				const meta = await caches.open('cardwise-dataset-meta');
+				const res = await meta.match('/__cardwise_internal__/active-manifest.json');
+				const parsed = res ? ((await res.json()) as { datasetVersion: string }) : null;
+				return {
+					hasStaging: keys.some((k) => k.startsWith('cardwise-dataset-staging-')),
+					activeVersion: parsed?.datasetVersion ?? null
+				};
+			});
+			expect(cacheCheck.hasStaging).toBe(false);
+			expect(cacheCheck.activeVersion).toBe(built.manifest.datasetVersion);
+		} finally {
+			await context.close();
+		}
+	});
+
+	test('updated verified dataset stays active across Home and standalone /card/[slug] without rolling back to prerendered data', async ({
+		browser
+	}) => {
+		const built = readBuiltTriadFiles();
+		const updatedVersion = '777777777777';
+
+		const updatedCatalogObj = JSON.parse(built.catalogText) as {
+			buildMeta: { datasetVersion: string };
+			cards: Array<{ id: string; annualFeeUsd: number }>;
+		};
+		updatedCatalogObj.buildMeta.datasetVersion = updatedVersion;
+		const cffCard = updatedCatalogObj.cards.find((c) => c.id === 'chase-freedom-flex');
+		if (!cffCard) throw new Error('Expected chase-freedom-flex in catalog');
+		cffCard.annualFeeUsd = 123;
+		const updatedCatalogText = JSON.stringify(updatedCatalogObj);
+
+		const updatedGazetteerObj = JSON.parse(built.gazetteerText) as { datasetVersion: string };
+		updatedGazetteerObj.datasetVersion = updatedVersion;
+		const updatedGazetteerText = JSON.stringify(updatedGazetteerObj);
+
+		const context = await browser.newContext({ serviceWorkers: 'block' });
+		const page = await context.newPage();
+
+		try {
+			let serveUpdated = false;
+			await context.route('**/data/**', async (route) => {
+				if (!serveUpdated) {
+					await route.continue();
+					return;
+				}
+				const url = route.request().url();
+				if (url.endsWith('/data/manifest.json')) {
+					await route.fulfill({
+						status: 200,
+						contentType: 'application/json',
+						body: JSON.stringify({
+							schemaVersion: 1,
+							datasetVersion: updatedVersion,
+							compilerVersion: built.manifest.compilerVersion,
+							latestVerifiedAt: built.manifest.latestVerifiedAt,
+							artifacts: {
+								catalog: {
+									file: `catalog.${updatedVersion}.json`,
+									sha256: sha256Text(updatedCatalogText),
+									bytes: Buffer.byteLength(updatedCatalogText, 'utf-8')
+								},
+								searchIndex: {
+									file: `search-index.${updatedVersion}.json`,
+									sha256: sha256Text(built.searchIndexText),
+									bytes: Buffer.byteLength(built.searchIndexText, 'utf-8')
+								},
+								gazetteer: {
+									file: `gazetteer-us.${updatedVersion}.json`,
+									sha256: sha256Text(updatedGazetteerText),
+									bytes: Buffer.byteLength(updatedGazetteerText, 'utf-8')
+								}
+							}
+						})
+					});
+					return;
+				}
+				if (url.endsWith(`/data/catalog.${updatedVersion}.json`)) {
+					await route.fulfill({ status: 200, contentType: 'application/json', body: updatedCatalogText });
+					return;
+				}
+				if (url.endsWith(`/data/search-index.${updatedVersion}.json`)) {
+					await route.fulfill({ status: 200, contentType: 'application/json', body: built.searchIndexText });
+					return;
+				}
+				if (url.endsWith(`/data/gazetteer-us.${updatedVersion}.json`)) {
+					await route.fulfill({ status: 200, contentType: 'application/json', body: updatedGazetteerText });
+					return;
+				}
+				await route.continue();
+			});
+
+			await page.goto('/', { waitUntil: 'networkidle' });
+			await expect(page.getByText('Ready Offline ✓')).toBeVisible();
+
+			// Trigger atomic update to v777777777777 (where Freedom Flex has synthetic $123/yr fee)
+			serveUpdated = true;
+			await page.getByRole('button', { name: /Open Settings/i }).click();
+			const settingsDialog = page.getByRole('dialog');
+			await settingsDialog.getByRole('button', { name: 'Check for Dataset Updates' }).click();
+			await expect(
+				settingsDialog.getByText(`Verified and activated dataset v${updatedVersion} atomically.`)
+			).toBeVisible();
+			await page.keyboard.press('Escape');
+
+			// 1. Home page shows updated catalog ($123/yr)
+			const cffArticle = page.locator('article', { hasText: 'Chase Freedom Flex' }).first();
+			await expect(cffArticle).toContainText('$123/yr');
+
+			// 2. Standalone /card/chase-freedom-flex route ALSO uses updated dataset (not prerendered $0!)
+			await page.goto('/card/chase-freedom-flex', { waitUntil: 'networkidle' });
+			await expect(page.getByText(`v${updatedVersion}`, { exact: true })).toBeVisible();
+			await expect(page.getByText('$123', { exact: true })).toBeVisible();
+
+			// 3. Returning to Home via client navigation must NOT roll back to prerendered data
+			await page.getByRole('link', { name: /Back to all cards/i }).click();
+			await expect(page.locator('article', { hasText: 'Chase Freedom Flex' }).first()).toContainText(
+				'$123/yr'
+			);
+			await expect(page.getByText(`Catalog v${updatedVersion}`)).toBeVisible();
+		} finally {
+			await context.close();
+		}
+	});
+
+	test('Cash+ quarterly choices expire and refresh referenceDate when a suspended tab resumes across a quarter boundary', async ({
+		page
+	}) => {
+		// Install deterministic browser clock on the last minutes of Q4 2026
+		await page.clock.install({ time: new Date('2026-12-31T23:55:00') });
+		await page.goto('/');
+
+		// Open U.S. Bank Cash+ detail sheet and select Home Utilities (5%) for Q4 2026
+		await page.getByRole('link', { name: /U\.S\. Bank Cash\+/i }).first().click();
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toBeVisible();
+		await expect(dialog.getByText('Q4 2026').first()).toBeVisible();
+		await dialog.getByRole('button', { name: /Home Utilities \(5% Choice\)/i }).click();
+		await page.keyboard.press('Escape');
+		await expect(dialog).toBeHidden();
+
+		// Confirm preference is stored strictly under 2026-Q4 (not unscoped chosenCategoriesByCard)
+		const storedQ4 = await page.evaluate(() =>
+			JSON.parse(localStorage.getItem('cardwise:v1:prefs') ?? '{}')
+		);
+		expect(storedQ4.chosenCategoriesByCardPeriod?.['us-bank-cash-plus:2026-Q4']).toContain(
+			'cp-utilities'
+		);
+		expect(storedQ4.chosenCategoriesByCard?.['us-bank-cash-plus']).toBeUndefined();
+
+		// Search Home Utilities -> Cash+ ranks #1 at 5.0% active on Dec 31, 2026
+		const combobox = page.getByRole('combobox', {
+			name: /Search category, store, US city, or 4-digit MCC/i
+		});
+		await combobox.fill('utilities');
+		await page.getByRole('option', { name: /Home Utilities/i }).first().click();
+		const hero = page.getByRole('article', { name: 'Best credit card pick' });
+		await expect(hero).toContainText('U.S. Bank Cash+');
+		await expect(hero).toContainText('5.0%');
+
+		// Simulate suspended mobile tab crossing midnight into Q1 2027 and resuming focus/visibility
+		await page.clock.setFixedTime(new Date('2027-01-01T00:10:00'));
+		await page.evaluate(() => {
+			document.dispatchEvent(new Event('visibilitychange'));
+			window.dispatchEvent(new Event('focus'));
+		});
+
+		// Cash+ Q4 2026 choice automatically expires -> no longer 5.0% guaranteed #1 pick
+		await expect(hero).not.toContainText('U.S. Bank Cash+');
+
+		// Open Cash+ via Wallet Drawer / Detail Sheet -> prompts to reconfirm Q4 2026 choices for Q1 2027
+		await page.getByRole('button', { name: /Other eligible cards/i }).click();
+		await page.getByRole('link', { name: /U\.S\. Bank Cash\+/i }).first().click();
+		const q1Dialog = page.getByRole('dialog');
+		await expect(q1Dialog.getByText(/Your Q4 2026 category selections expired/i)).toBeVisible();
+
+		// Explicit one-tap reconfirmation restores 5.0% for Q1 2027
+		await q1Dialog.getByRole('button', { name: /Reconfirm Q4 2026 choices for Q1 2027/i }).click();
+		await page.keyboard.press('Escape');
+		await expect(hero).toContainText('U.S. Bank Cash+');
+		await expect(hero).toContainText('5.0%');
 	});
 });

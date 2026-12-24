@@ -1,5 +1,11 @@
 <script lang="ts">
-	import type { CreditCard } from '$lib/schemas/index.js';
+	import {
+		formatQuarterLabel,
+		getCalendarQuarterId,
+		makeQuarterlySelectionKey,
+		parseQuarterlySelectionKey,
+		type CreditCard
+	} from '$lib/schemas/index.js';
 	import { createFocusTrap } from '$lib/utils/focus-trap.js';
 	import CreditCardVisual from './CreditCardVisual.svelte';
 
@@ -7,24 +13,68 @@
 		cards: CreditCard[];
 		walletCardIds: string[];
 		chosenCategoriesByCard: Record<string, string[]>;
+		chosenCategoriesByCardPeriod: Record<string, string[]>;
+		referenceDate: string;
 		onClose: () => void;
 		onToggleWallet: (cardId: string) => void;
 		onToggleChoiceRule: (card: CreditCard, ruleId: string) => { changed: boolean; reason?: string };
+		onReconfirmPreviousQuarterChoices?: (card: CreditCard) => boolean;
 	}
 
 	let {
 		cards,
 		walletCardIds,
 		chosenCategoriesByCard,
+		chosenCategoriesByCardPeriod,
+		referenceDate,
 		onClose,
 		onToggleWallet,
-		onToggleChoiceRule
+		onToggleChoiceRule,
+		onReconfirmPreviousQuarterChoices
 	}: Props = $props();
 
 	let filterText = $state('');
 	let choiceFeedback = $state<Record<string, string>>({});
 
 	let walletSet = $derived(new Set(walletCardIds));
+	let activeQuarterId = $derived(getCalendarQuarterId(referenceDate));
+	let activeQuarterLabel = $derived(formatQuarterLabel(activeQuarterId));
+
+	function getActiveTokens(card: CreditCard): string[] {
+		const groups = card.selectionGroups ?? [];
+		const hasQuarterly = groups.some((g) => g.cadence === 'quarterly');
+		const hasPersistent = groups.length === 0 || groups.some((g) => g.cadence !== 'quarterly');
+		const tokens: string[] = [];
+		if (hasPersistent) tokens.push(...(chosenCategoriesByCard[card.id] ?? []));
+		if (hasQuarterly) {
+			tokens.push(
+				...(chosenCategoriesByCardPeriod[makeQuarterlySelectionKey(card.id, activeQuarterId)] ?? [])
+			);
+		}
+		return tokens;
+	}
+
+	function getExpiredQuarterId(card: CreditCard): string | null {
+		const hasQuarterly = (card.selectionGroups ?? []).some((g) => g.cadence === 'quarterly');
+		if (!hasQuarterly) return null;
+		const currentKey = makeQuarterlySelectionKey(card.id, activeQuarterId);
+		if ((chosenCategoriesByCardPeriod[currentKey]?.length ?? 0) > 0) return null;
+
+		const priors: string[] = [];
+		for (const [key, list] of Object.entries(chosenCategoriesByCardPeriod)) {
+			if (!list || list.length === 0) continue;
+			const parsed = parseQuarterlySelectionKey(key);
+			if (parsed && parsed.cardId === card.id && parsed.quarterId !== activeQuarterId) {
+				priors.push(parsed.quarterId);
+			}
+		}
+		priors.sort();
+		return priors[priors.length - 1] ?? null;
+	}
+
+	function isRuleChosen(activeTokens: string[], ruleId: string, aliases?: string[]): boolean {
+		return activeTokens.includes(ruleId) || (aliases?.some((a) => activeTokens.includes(a)) ?? false);
+	}
 
 	let filteredCards = $derived.by(() => {
 		const term = filterText.trim().toLowerCase();
@@ -43,22 +93,24 @@
 						c.issuerName.toLowerCase().includes(term) ||
 						c.network.toLowerCase().includes(term)
 				);
-		return matching.map((card) => ({
-			card,
-			inWallet: walletSet.has(card.id),
-			choiceRules: card.rules
-				.filter((r) => r.eligibility === 'requires_user_selection')
-				.map((rule) => ({
-					rule,
-					selected: isRuleChosen(card.id, rule.id, rule.selectionAliases)
-				}))
-		}));
+		return matching.map((card) => {
+			const activeTokens = getActiveTokens(card);
+			const isQuarterly = (card.selectionGroups ?? []).some((g) => g.cadence === 'quarterly');
+			const expiredQuarterId = getExpiredQuarterId(card);
+			return {
+				card,
+				inWallet: walletSet.has(card.id),
+				isQuarterly,
+				expiredQuarterId,
+				choiceRules: card.rules
+					.filter((r) => r.eligibility === 'requires_user_selection')
+					.map((rule) => ({
+						rule,
+						selected: isRuleChosen(activeTokens, rule.id, rule.selectionAliases)
+					}))
+			};
+		});
 	});
-
-	function isRuleChosen(cardId: string, ruleId: string, aliases?: string[]): boolean {
-		const chosen = chosenCategoriesByCard[cardId] ?? [];
-		return chosen.includes(ruleId) || (aliases?.some((a) => chosen.includes(a)) ?? false);
-	}
 </script>
 
 <div class="fixed inset-0 z-50 flex justify-end">
@@ -148,8 +200,26 @@
 						{#if entry.inWallet && entry.choiceRules.length > 0}
 							<div class="mt-3 space-y-2 border-t border-black/5 pt-2.5 dark:border-white/10">
 								<p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-									Active choice categories:
+									{entry.isQuarterly
+										? `${activeQuarterLabel} choice categories (reconfirm quarterly):`
+										: 'Active choice categories:'}
 								</p>
+								{#if entry.expiredQuarterId}
+									<div class="space-y-1.5 rounded-lg border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+										<p>
+											{formatQuarterLabel(entry.expiredQuarterId)} choices expired — confirm for {activeQuarterLabel}.
+										</p>
+										{#if onReconfirmPreviousQuarterChoices}
+											<button
+												type="button"
+												onclick={() => onReconfirmPreviousQuarterChoices(entry.card)}
+												class="min-h-11 rounded-md bg-amber-900 px-2.5 font-semibold text-white hover:bg-amber-800 dark:bg-amber-400 dark:text-slate-950"
+											>
+												Reconfirm {formatQuarterLabel(entry.expiredQuarterId)} choices
+											</button>
+										{/if}
+									</div>
+								{/if}
 								{#if choiceFeedback[entry.card.id]}
 									<p class="text-[11px] text-amber-800 dark:text-amber-300">
 										{choiceFeedback[entry.card.id]}

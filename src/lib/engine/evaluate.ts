@@ -1,4 +1,5 @@
 import {
+	formatQuarterLabel,
 	makeCapOverrideKey,
 	makeRotationActivationKey,
 	type ActivationConfirmation,
@@ -536,7 +537,8 @@ function buildStaticCandidate(
 	rule: RewardRule,
 	capGroupById: Map<string, CapGroup>,
 	context: EvaluationContext,
-	activeChoiceRuleIds: Set<string>
+	activeChoiceRuleIds: Set<string>,
+	activeQuarterId?: string
 ): CandidateRule {
 	let isConditional = false;
 	let requirementLabel: string | undefined;
@@ -555,7 +557,14 @@ function buildStaticCandidate(
 			const selected = activeChoiceRuleIds.has(rule.id);
 			isConditional = !selected;
 			if (isConditional) {
-				requirementLabel = rule.eligibilityNote ?? `Select ${rule.label} as your choice category`;
+				const group = rule.selectionGroupId
+					? card.selectionGroups.find((g) => g.id === rule.selectionGroupId)
+					: undefined;
+				if (group?.cadence === 'quarterly' && activeQuarterId) {
+					requirementLabel = `Select ${rule.label} for ${formatQuarterLabel(activeQuarterId)}`;
+				} else {
+					requirementLabel = rule.eligibilityNote ?? `Select ${rule.label} as your choice category`;
+				}
 			}
 			break;
 		}
@@ -899,9 +908,15 @@ function evaluateCardInternal(
 
 	const effectiveCategoryAncestors = getEffectiveCategoryAncestors(effectiveCategoryId, indexes);
 
-	// 2b. Resolve user-selected choice categories with issuer selection-group limits enforced
-	const { activeRuleIds: activeChoiceRuleIds, warnings: selectionLimitWarnings } =
-		resolveActiveUserSelections(card, context.chosenCategoriesByCard, indexes.categoryById);
+	// 2b. Resolve user-selected choice categories with issuer selection-group limits & quarterly scoping
+	const {
+		activeRuleIds: activeChoiceRuleIds,
+		warnings: selectionLimitWarnings,
+		activeQuarterId
+	} = resolveActiveUserSelections(card, context.chosenCategoriesByCard, indexes.categoryById, {
+		referenceDate: context.referenceDate,
+		chosenCategoriesByCardPeriod: context.chosenCategoriesByCardPeriod
+	});
 	warnings.push(...selectionLimitWarnings);
 
 	// 3. Collect matching static rules and rotating period rules
@@ -923,7 +938,14 @@ function evaluateCardInternal(
 				context.isForeignTransaction
 			)
 		) {
-			const cand = buildStaticCandidate(card, rule, capGroupById, context, activeChoiceRuleIds);
+			const cand = buildStaticCandidate(
+				card,
+				rule,
+				capGroupById,
+				context,
+				activeChoiceRuleIds,
+				activeQuarterId
+			);
 			if (cand.isConditional) {
 				conditionalCandidates.push(cand);
 			} else {
@@ -1285,6 +1307,7 @@ export function createDefaultEvaluationContext(
 		customCppByCurrency: {},
 		walletCardIds: new Set<string>(),
 		chosenCategoriesByCard: {},
+		chosenCategoriesByCardPeriod: {},
 		rotationActivationByPeriod: {},
 		ephemeralCapUsedByGroup: {},
 		includeConditionalBonuses: false,

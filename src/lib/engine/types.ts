@@ -28,7 +28,10 @@ export interface EvaluationContext {
 	valuationMode: 'cash' | 'travel';
 	customCppByCurrency: Record<string, number>;
 	walletCardIds: Set<string>;
+	/** Persistent user-selectable categories keyed by cardId (e.g., BofA Customized Cash). */
 	chosenCategoriesByCard: Record<string, string[]>;
+	/** Quarterly user-selectable categories scoped by "<cardId>:<YYYY-Q[1-4]>" (e.g., U.S. Bank Cash+). */
+	chosenCategoriesByCardPeriod?: Record<string, string[]>;
 	/**
 	 * Optional local-only activation state per "<cardId>:<scheduleId>:<periodId>"; omitted = "unknown".
 	 * Card-scoped so cards sharing a schedule track activation independently.

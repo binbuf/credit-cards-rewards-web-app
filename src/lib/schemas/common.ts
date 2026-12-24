@@ -47,6 +47,52 @@ export function makeRotationActivationKey(
 	return `${cardId}:${scheduleId}:${periodId}`;
 }
 
+export const SelectionCadenceSchema = z.enum(['persistent', 'quarterly']);
+export type SelectionCadence = z.infer<typeof SelectionCadenceSchema>;
+
+export const QuarterPeriodIdSchema = z
+	.string()
+	.regex(/^\d{4}-Q[1-4]$/, 'Must follow YYYY-Q[1-4] format');
+
+export function getCalendarQuarterId(isoDate: string): string {
+	const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(isoDate);
+	if (!match) {
+		throw new Error(`Invalid ISO date for quarter lookup: ${isoDate}`);
+	}
+	const year = match[1];
+	const month = Number(match[2]);
+	const quarter = Math.floor((month - 1) / 3) + 1;
+	return `${year}-Q${quarter}`;
+}
+
+export function formatQuarterLabel(quarterId: string): string {
+	const match = /^(\d{4})-(Q[1-4])$/.exec(quarterId);
+	if (!match) return quarterId;
+	return `${match[2]} ${match[1]}`;
+}
+
+export const QuarterlySelectionKeySchema = z
+	.string()
+	.regex(
+		/^[a-z0-9]+(?:-[a-z0-9]+)*:\d{4}-Q[1-4]$/,
+		'Must follow <cardId>:<YYYY-Q[1-4]> format'
+	);
+
+export function makeQuarterlySelectionKey(cardId: string, quarterId: string): string {
+	return `${cardId}:${quarterId}`;
+}
+
+export function parseQuarterlySelectionKey(
+	key: string
+): { cardId: string; quarterId: string } | null {
+	const idx = key.lastIndexOf(':');
+	if (idx <= 0) return null;
+	const cardId = key.slice(0, idx);
+	const quarterId = key.slice(idx + 1);
+	if (!/^\d{4}-Q[1-4]$/.test(quarterId)) return null;
+	return { cardId, quarterId };
+}
+
 export const CapOverrideKeySchema = z
 	.string()
 	.regex(

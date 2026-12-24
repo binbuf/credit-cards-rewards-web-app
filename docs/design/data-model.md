@@ -233,10 +233,11 @@ export interface CreditCard {
   baseRate: number;
   stackingMode: StackingMode;
   capGroups: CapGroup[];
-  selectionGroups?: Array<{          // Enforces per-group user choice limits (e.g., Cash+ max 2x 5%, max 1x 2%)
+  selectionGroups?: Array<{          // Enforces per-group user choice limits & cadence (e.g., Cash+ max 2x 5%, max 1x 2%, quarterly)
     id: string;
     label: string;
     maxSelections: number;
+    cadence: 'persistent' | 'quarterly'; // 'quarterly' requires reconfirmation each calendar quarter
   }>;
   rules: RewardRule[];
   rotationalScheduleId?: string;
@@ -338,7 +339,11 @@ export interface LocalUserPreferences {
   walletOnlyDefault: boolean;
   valuationMode: 'cash' | 'travel';
   customCppByCurrency: Record<string, number>;
-  chosenCategoriesByCard: Record<string, string[]>; // e.g., { "bofa-customized-cash": ["online_shopping"] }
+  // Persistent user-selectable categories keyed by cardId (e.g., { "bofa-customized-cash": ["bofa-ccr-choice-online"] })
+  chosenCategoriesByCard: Record<string, string[]>;
+  // Quarterly user-selectable categories scoped by "<cardId>:<YYYY-Q[1-4]>" (e.g., { "us-bank-cash-plus:2026-Q4": ["cp-utilities"] })
+  // Quarterly-enrollment cards require reconfirmation whenever the calendar quarter changes.
+  chosenCategoriesByCardPeriod: Record<string, string[]>;
   // Optional local-only confirmation per "<cardId>:<scheduleId>:<periodId>"; omitted key means "unknown"
   // Includes cardId so cards sharing a rotational schedule (e.g. Freedom Flex & legacy Freedom) never leak activation state.
   rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;

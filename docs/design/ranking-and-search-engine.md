@@ -108,6 +108,8 @@ export interface EvaluationContext {
   customCppByCurrency: Record<string, number>;
   walletCardIds: Set<string>;
   chosenCategoriesByCard: Record<string, string[]>;
+  // Quarterly user-selectable categories scoped by "<cardId>:<YYYY-Q[1-4]>" (e.g., U.S. Bank Cash+)
+  chosenCategoriesByCardPeriod?: Record<string, string[]>;
   // Optional local-only activation state per "<cardId>:<scheduleId>:<periodId>"; omitted = "unknown"
   // Card-scoped so cards sharing a schedule (e.g., Freedom Flex & legacy Freedom) track activation independently.
   rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
@@ -215,7 +217,7 @@ For each card in the catalog:
      - **Guaranteed / Confirmed Active Bucket:**
        - `eligibility === 'unconditional'`
        - `eligibility === 'requires_activation'` **when `activationState === 'activated'`** (valid through `period.endDate`)
-       - `eligibility === 'requires_user_selection'` **if and only if** the user explicitly selected that category/rule for this card in `context.chosenCategoriesByCard`
+       - `eligibility === 'requires_user_selection'` **if and only if** the user explicitly selected that category/rule for this card in `context.chosenCategoriesByCard` (for `cadence: 'persistent'` groups like BofA Customized Cash) or in `context.chosenCategoriesByCardPeriod["<cardId>:<YYYY-Q[1-4]>"]` for the active quarter of `referenceDate` (for `cadence: 'quarterly'` groups like U.S. Bank Cash+; prior-quarter selections expire automatically at quarter boundaries and prompt reconfirmation). The client also refreshes `referenceDate` automatically whenever a suspended or backgrounded tab resumes (`visibilitychange`, `focus`, `pageshow`, and periodic midnight checks).
        - `eligibility === 'requires_issuer_portal'` **if and only if** `context.channel === 'travel_portal'`
      - **Conditional Potential Bucket:**
        - `eligibility === 'requires_activation'` when `activationState === 'unknown'` (with `postDeadlineCaveat` if past deadline) OR `activationState === 'unactivated'` before deadline

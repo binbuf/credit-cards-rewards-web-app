@@ -132,7 +132,7 @@ Accessible from the header **`Wallet`** and **`⚙ Settings & Offline Data`** dr
 
 ### 4.1 Lightweight "My Wallet" Drawer
 - Fast searchable list of card product IDs (including legacy cards no longer open to new applications) to toggle owned cards on/off in seconds.
-- For user-selectable category cards in the user's wallet (e.g., *BofA Customized Cash*, *US Bank Cash+*), allows choosing their active bonus categories.
+- For user-selectable category cards in the user's wallet (e.g., *BofA Customized Cash*, *US Bank Cash+*), allows choosing their active bonus categories. Quarterly-enrollment cards (*US Bank Cash+*) scope selections to the active calendar quarter (`<cardId>:<YYYY-Q[1-4]>`) and display an explicit expiration notice with a one-tap reconfirmation control when a new quarter begins (including when a suspended tab resumes across midnight).
 - Explicit reassurance notice: *"Only card names and preferences are saved on this device. Never enter card numbers."*
 
 ### 4.2 Offline Data & State Pack Manager *(Layer 3 — Post-MVP Milestone)*
