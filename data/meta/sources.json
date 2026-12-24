@@ -43,7 +43,7 @@
       "authoritative": false,
       "targetFile": "data/cards/",
       "adapter": "community-json-diff",
-      "url": "https://github.com/andenacitelli/credit-card-bonuses-api",
+      "url": "https://raw.githubusercontent.com/andenacitelli/credit-card-bonuses-api/master/exports/data.json",
       "checkIntervalDays": 14
     }
   ],
