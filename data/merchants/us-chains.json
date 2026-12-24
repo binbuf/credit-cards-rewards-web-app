@@ -16,8 +16,7 @@
         ],
         "online": [
           "visa",
-          "mastercard",
-          "discover"
+          "mastercard"
         ]
       },
       "brandKeys": [

@@ -22,6 +22,13 @@ export const CapGroupSchema = z.object({
 });
 export type CapGroup = z.infer<typeof CapGroupSchema>;
 
+export const SelectionGroupSchema = z.object({
+	id: SlugSchema,
+	label: z.string().min(3),
+	maxSelections: z.number().int().min(1).max(10)
+});
+export type SelectionGroup = z.infer<typeof SelectionGroupSchema>;
+
 export const RuleMatchSchema = z
 	.object({
 		categoryIds: z.array(CategoryIdSchema).min(1).optional(),
@@ -55,6 +62,7 @@ export const RewardRuleSchema = z.object({
 	stackableWithIds: z.array(z.string().min(1)).optional(),
 	eligibility: BonusEligibilitySchema,
 	eligibilityNote: z.string().optional(),
+	selectionGroupId: SlugSchema.optional(),
 	capGroupId: SlugSchema.optional(),
 	match: RuleMatchSchema,
 	priority: z.number().int().min(0).max(100).optional(),
@@ -96,6 +104,7 @@ export const CreditCardSchema = z.object({
 	baseRate: z.number().min(0).max(10),
 	stackingMode: StackingModeSchema,
 	capGroups: z.array(CapGroupSchema).default([]),
+	selectionGroups: z.array(SelectionGroupSchema).default([]),
 	rules: z.array(RewardRuleSchema),
 	rotationalScheduleId: SlugSchema.optional(),
 	cardType: z.enum(['personal', 'business']),

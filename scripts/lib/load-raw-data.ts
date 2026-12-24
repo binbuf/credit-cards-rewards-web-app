@@ -345,6 +345,11 @@ export function validateReferentialIntegrity(
 			}
 		}
 		const capGroupIds = assertUniqueIds(card.capGroups, `card:${card.id}:capGroups`, issues);
+		const selectionGroupIds = assertUniqueIds(
+			card.selectionGroups,
+			`card:${card.id}:selectionGroups`,
+			issues
+		);
 		for (const cgId of capGroupIds) {
 			if (globalCapGroupIds.has(cgId)) {
 				issues.push({
@@ -363,6 +368,20 @@ export function validateReferentialIntegrity(
 					severity: 'error',
 					scope: `card:${card.id}:rule:${rule.id}`,
 					message: `Unknown capGroupId "${rule.capGroupId}"`
+				});
+			}
+			if (rule.selectionGroupId && !selectionGroupIds.has(rule.selectionGroupId)) {
+				issues.push({
+					severity: 'error',
+					scope: `card:${card.id}:rule:${rule.id}`,
+					message: `Unknown selectionGroupId "${rule.selectionGroupId}"`
+				});
+			}
+			if (rule.selectionGroupId && rule.eligibility !== 'requires_user_selection') {
+				issues.push({
+					severity: 'error',
+					scope: `card:${card.id}:rule:${rule.id}`,
+					message: `Rule defines selectionGroupId "${rule.selectionGroupId}" but eligibility is "${rule.eligibility}"`
 				});
 			}
 			// Validate stacking configuration and references

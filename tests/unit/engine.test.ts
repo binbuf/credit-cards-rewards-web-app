@@ -452,7 +452,7 @@ describe('Deterministic Scoring Engine', () => {
 			expect(bofaSelected.conditionalPotential).toBeUndefined();
 		});
 
-		it('enforces Costco Visa-only in-store vs Visa/MC/Discover online network acceptance', () => {
+		it('enforces Costco Visa-only in-store vs Visa/Mastercard-only online network acceptance', () => {
 			const costco = getMerchant('costco');
 			const inStore = evaluateCatalog(
 				indexes,
@@ -483,8 +483,11 @@ describe('Deterministic Scoring Engine', () => {
 			);
 			const doubleCashOnline = online.evaluations.find((e) => e.card.id === 'citi-double-cash')!;
 			const amexOnline = online.evaluations.find((e) => e.card.id === 'amex-gold')!;
+			const discoverOnline = online.evaluations.find((e) => e.card.id === 'discover-it-cash-back')!;
 			expect(doubleCashOnline.eligible).toBe(true);
 			expect(amexOnline.eligible).toBe(false);
+			expect(discoverOnline.eligible).toBe(false);
+			expect(discoverOnline.ineligibleReason).toMatch(/only accepts Visa or Mastercard/i);
 		});
 
 		it('evaluates Apple Card direct Apple, Apple Pay partners, conditional Booking.com link, and methodTip', () => {
@@ -546,6 +549,41 @@ describe('Deterministic Scoring Engine', () => {
 			expect(bookingDefault.conditionalPotential?.requirements[0]?.eligibility).toBe(
 				'requires_merchant_condition'
 			);
+
+			// Booking.com with paymentMethod === 'any':
+			// - With conditional bonuses OFF -> tip only quotes guaranteed 2% Apple Pay boost
+			const bookingTipDefault = evaluateCard(
+				appleCard,
+				createDefaultEvaluationContext({
+					categoryId: 'travel.hotels',
+					merchant: getMerchant('booking-com'),
+					channel: 'online',
+					paymentMethod: 'any',
+					includeConditionalBonuses: false,
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(bookingTipDefault.methodTip).toBe(
+				'Use Apple Pay to boost this card from 1% to 2%'
+			);
+
+			// - With conditional bonuses ON -> tip MUST preserve the designated Booking.com link & prepayment condition
+			const bookingTipConditional = evaluateCard(
+				appleCard,
+				createDefaultEvaluationContext({
+					categoryId: 'travel.hotels',
+					merchant: getMerchant('booking-com'),
+					channel: 'online',
+					paymentMethod: 'any',
+					includeConditionalBonuses: true,
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(bookingTipConditional.methodTip).toMatch(/1% to 2%, or up to 3%/i);
+			expect(bookingTipConditional.methodTip).toMatch(/prepaid/i);
+			expect(bookingTipConditional.methodTip).toMatch(/designated Apple Card Booking\.com link/i);
 		});
 
 		it('evaluates Citi Double Cash 5% Citi Travel portal on hotels/cars but 2% on flights', () => {
@@ -752,6 +790,123 @@ describe('Deterministic Scoring Engine', () => {
 			);
 			expect(unchosenFastFood.effectiveReturnPct).toBe(1);
 			expect(unchosenFastFood.conditionalPotential?.potentialReturnPct).toBe(5);
+		});
+
+		it('prevents Cash+ selection leakage across sibling categories and enforces issuer choice limits', () => {
+			const cashPlus = getCard('us-bank-cash-plus');
+
+			// 1. Selecting groceries must NOT activate 2% on gas or restaurants
+			const groceryOnlyChoice = { 'us-bank-cash-plus': ['groceries.supermarkets'] };
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: 'groceries.supermarkets',
+						chosenCategoriesByCard: groceryOnlyChoice,
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(2);
+
+			const gasNotLeaked = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'gas.stations',
+					chosenCategoriesByCard: groceryOnlyChoice,
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(gasNotLeaked.effectiveReturnPct).toBe(1);
+			expect(gasNotLeaked.conditionalPotential?.potentialReturnPct).toBe(2);
+
+			const diningNotLeaked = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					chosenCategoriesByCard: groceryOnlyChoice,
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(diningNotLeaked.effectiveReturnPct).toBe(1);
+			expect(diningNotLeaked.conditionalPotential?.potentialReturnPct).toBe(2);
+
+			// 2. Selecting department stores must NOT activate 5% on electronics
+			const deptOnlyChoice = { 'us-bank-cash-plus': ['shopping.department'] };
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: 'shopping.department',
+						chosenCategoriesByCard: deptOnlyChoice,
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(5);
+
+			const electronicsNotLeaked = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'shopping.electronics',
+					chosenCategoriesByCard: deptOnlyChoice,
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(electronicsNotLeaked.effectiveReturnPct).toBe(1);
+			expect(electronicsNotLeaked.conditionalPotential?.potentialReturnPct).toBe(5);
+
+			// 3. Enforce maxSelections: Cash+ allows at most two 5% choices and one 2% choice
+			const excessChoices = {
+				'us-bank-cash-plus': [
+					'bills.utilities',
+					'shopping.department',
+					'dining.fast_food', // 3rd 5% choice -> exceeds limit of 2!
+					'groceries.supermarkets',
+					'gas' // 2nd 2% choice -> exceeds limit of 1!
+				]
+			};
+			const thirdFivePct = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.fast_food',
+					chosenCategoriesByCard: excessChoices,
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(thirdFivePct.effectiveReturnPct).toBe(1);
+			expect(thirdFivePct.conditionalPotential?.potentialReturnPct).toBe(5);
+			expect(thirdFivePct.warnings.some((w) => /allows up to 2 selections/i.test(w))).toBe(true);
+
+			const secondTwoPct = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'gas.stations',
+					chosenCategoriesByCard: excessChoices,
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(secondTwoPct.effectiveReturnPct).toBe(1);
+			expect(secondTwoPct.warnings.some((w) => /allows up to 1 selection/i.test(w))).toBe(true);
+
+			// 4. BofA Customized Cash enforces maxSelections: 1 for 3% choice group
+			const bofaExcess = evaluateCard(
+				getCard('bofa-customized-cash'),
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					chosenCategoriesByCard: { 'bofa-customized-cash': ['shopping.online', 'dining'] },
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(bofaExcess.effectiveReturnPct).toBe(1);
+			expect(bofaExcess.conditionalPotential?.potentialReturnPct).toBe(3);
+			expect(bofaExcess.warnings.some((w) => /allows up to 1 selection/i.test(w))).toBe(true);
 		});
 
 		it('populates walletEvaluations and uses wallet membership on exact ties', () => {

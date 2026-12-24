@@ -76,7 +76,7 @@ export type PaymentMethod = 'physical_card' | 'apple_pay' | 'google_pay' | 'payp
 - **US Bank Altitude Reserve (3x Mobile Wallet):** Matches `paymentMethods: ['apple_pay', 'google_pay']` across `in_store`, `online`, and `in_app`.
 - **BofA Customized Cash (3% Online Shopping):** Matches `channels: ['online', 'in_app']` regardless of `paymentMethod` (`physical_card`, `apple_pay`, or `paypal`).
 - **Chase Freedom Flex Q4 PayPal:** Matches `paymentMethods: ['paypal']` across eligible channels.
-- **Costco Wholesale:** Network acceptance is keyed by `PurchaseChannel` (`in_store`: `['visa']`; `online`: `['visa', 'mastercard', 'discover']`), independent of whether the user taps Apple Pay or inserts a physical Visa card.
+- **Costco Wholesale:** Network acceptance is keyed by `PurchaseChannel` (`in_store`: `['visa']`; `online`: `['visa', 'mastercard']`), independent of whether the user taps Apple Pay or inserts a physical Visa card.
 
 ### 2.3 Categories, MCCs & Keyword Inference Rules
 
@@ -116,7 +116,7 @@ export interface Merchant {
   mccByChannel?: Partial<Record<PurchaseChannel, string>>;
   acceptedNetworks: {
     in_store: PaymentNetwork[];      // e.g., ["visa"] for Costco in-store
-    online: PaymentNetwork[];        // e.g., ["visa", "mastercard", "discover"] for Costco.com
+    online: PaymentNetwork[];        // e.g., ["visa", "mastercard"] for Costco.com
   };
   issuerCategoryOverrides?: Array<{
     issuerId: string;
@@ -172,6 +172,7 @@ export interface RewardRule {
   stackableWithIds?: string[];       // Optional allowlist of rule/rotation IDs or "*" for issuer-permitted stacking
   eligibility: BonusEligibility;
   eligibilityNote?: string;          // e.g., "Requires quarterly activation before Mar 14"
+  selectionGroupId?: string;         // References CreditCard.selectionGroups[].id to enforce issuer choice limits
   capGroupId?: string;               // References CreditCard.capGroups[].id (or RotationPeriod.capGroupId)
   match: {
     // Omitted dimensions are unrestricted (wildcard).
@@ -231,6 +232,11 @@ export interface CreditCard {
   baseRate: number;
   stackingMode: StackingMode;
   capGroups: CapGroup[];
+  selectionGroups?: Array<{          // Enforces per-group user choice limits (e.g., Cash+ max 2x 5%, max 1x 2%)
+    id: string;
+    label: string;
+    maxSelections: number;
+  }>;
   rules: RewardRule[];
   rotationalScheduleId?: string;
   cardType: 'personal' | 'business';

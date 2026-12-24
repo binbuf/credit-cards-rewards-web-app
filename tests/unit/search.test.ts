@@ -4,6 +4,12 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildStaticCatalog } from '../../scripts/build-catalog.js';
 import {
+	buildCatalogIndexes,
+	createDefaultEvaluationContext,
+	evaluateCatalog,
+	type CatalogIndexes
+} from '../../src/lib/engine/index.js';
+import {
 	createOfflineSearchEngine,
 	type OfflineSearchEngine
 } from '../../src/lib/search/index.js';
@@ -14,6 +20,7 @@ import {
 
 let tempOutDir = '';
 let searchEngine: OfflineSearchEngine;
+let catalogIndexes: CatalogIndexes;
 
 beforeAll(() => {
 	tempOutDir = mkdtempSync(join(tmpdir(), 'cardwise-search-test-'));
@@ -21,6 +28,7 @@ beforeAll(() => {
 	const catalog = CompiledCatalogSchema.parse(
 		JSON.parse(readFileSync(join(tempOutDir, manifest.artifacts.catalog.file), 'utf-8'))
 	);
+	catalogIndexes = buildCatalogIndexes(catalog);
 	const searchIndexJson = readFileSync(
 		join(tempOutDir, manifest.artifacts.searchIndex.file),
 		'utf-8'
@@ -108,6 +116,75 @@ describe('Layers 1–2 Offline Search Engine', () => {
 			expect(coffeeInAustin.primaryResult?.categoryId).toBe('dining.cafes');
 			expect(coffeeInAustin.primaryResult?.label).toBe('Local Coffee Shop');
 			expect(coffeeInAustin.locationHint?.stateCode).toBe('TX');
+		});
+
+		it('handles combined city/state/ZIP, preserves brand names & exact aliases, and surfaces subcategories for broad queries', () => {
+			// 1. "Costco Seattle WA 98101" -> curated Costco + WA location hint + Visa-only in-store ranking
+			const costcoSeattle = searchEngine.search('Costco Seattle WA 98101');
+			expect(costcoSeattle.primaryResult?.confidence).toBe('curated');
+			expect(costcoSeattle.primaryResult?.merchant?.id).toBe('costco');
+			expect(costcoSeattle.locationHint?.stateCode).toBe('WA');
+			expect(costcoSeattle.locationHint?.matchedToken).toBe('Seattle, WA 98101');
+
+			const costcoEval = evaluateCatalog(
+				catalogIndexes,
+				createDefaultEvaluationContext({
+					categoryId: costcoSeattle.primaryResult!.categoryId,
+					merchant: costcoSeattle.primaryResult!.merchant,
+					channel: 'in_store',
+					referenceDate: '2026-12-24'
+				})
+			);
+			expect(costcoEval.bestPick?.card.network).toBe('visa');
+			expect(
+				costcoEval.evaluations.find((e) => e.card.id === 'citi-double-cash')?.eligible
+			).toBe(false);
+
+			// 2. "Alaska Airlines Seattle" -> Alaska Airlines (NOT Hawaiian Airlines!) + WA hint
+			const alaskaSeattle = searchEngine.search('Alaska Airlines Seattle');
+			expect(alaskaSeattle.primaryResult?.confidence).toBe('curated');
+			expect(alaskaSeattle.primaryResult?.merchant?.id).toBe('alaska-airlines');
+			expect(alaskaSeattle.locationHint?.stateCode).toBe('WA');
+
+			// 3. "mobile plan" -> exact category alias bills.telecom (NOT Planet Fitness / Mobile, AL!)
+			const mobilePlan = searchEngine.search('mobile plan');
+			expect(mobilePlan.primaryResult?.confidence).toBe('curated');
+			expect(mobilePlan.primaryResult?.categoryId).toBe('bills.telecom');
+			expect(mobilePlan.locationHint).toBeUndefined();
+
+			// 4. "groceries" -> resolves to groceries.supermarkets (6% BCP best pick) + offers specific subcategories
+			const groceries = searchEngine.search('groceries');
+			expect(groceries.primaryResult?.confidence).toBe('curated');
+			expect(groceries.primaryResult?.categoryId).toBe('groceries.supermarkets');
+			const grocerySubIds = (groceries.suggestedSubcategories ?? []).map((s) => s.categoryId);
+			expect(grocerySubIds).toContain('groceries.supermarkets');
+			expect(grocerySubIds).toContain('groceries.online');
+			expect(grocerySubIds).toContain('groceries.warehouse_clubs');
+
+			const groceriesEval = evaluateCatalog(
+				catalogIndexes,
+				createDefaultEvaluationContext({
+					categoryId: groceries.primaryResult!.categoryId,
+					valuationMode: 'cash',
+					referenceDate: '2026-12-24'
+				})
+			);
+			expect(groceriesEval.bestPick?.card.id).toBe('amex-blue-cash-preferred');
+			expect(groceriesEval.bestPick?.effectiveReturnPct).toBe(6);
+
+			// 5. Broad parent searches like "entertainment" and "travel" offer specific subcategories
+			const entertainment = searchEngine.search('entertainment');
+			expect(entertainment.primaryResult?.categoryId).toBe('entertainment.live');
+			const entSubIds = (entertainment.suggestedSubcategories ?? []).map((s) => s.categoryId);
+			expect(entSubIds).toEqual(
+				expect.arrayContaining(['entertainment.live', 'entertainment.streaming', 'entertainment.fitness'])
+			);
+
+			const travel = searchEngine.search('travel');
+			const travelSubIds = (travel.suggestedSubcategories ?? []).map((s) => s.categoryId);
+			expect(travelSubIds).toEqual(
+				expect.arrayContaining(['travel.flights', 'travel.hotels', 'travel.car_rental'])
+			);
 		});
 	});
 

@@ -4,7 +4,8 @@ import type { LocationHint } from './types.js';
 /**
  * Common 2-letter English words that collide with US state postal abbreviations.
  * These are only matched as state codes when preceded by a comma, paired with a
- * city in that state, or written in ALL CAPS at the end of a multi-word query.
+ * city in that state, paired with a ZIP in that state, or written in ALL CAPS
+ * at the end of a multi-word query.
  */
 const AMBIGUOUS_STATE_CODES = new Set([
 	'AL',
@@ -28,7 +29,7 @@ const AMBIGUOUS_STATE_CODES = new Set([
 
 /**
  * Preferred default state for cities that appear in multiple states when no
- * state qualifier is given in the query.
+ * state/ZIP qualifier is given in the query.
  */
 const AMBIGUOUS_CITY_PREFERRED_STATE: Record<string, string> = {
 	portland: 'OR',
@@ -55,6 +56,7 @@ interface CityEntry {
 export interface GazetteerIndex {
 	stateByCode: Map<string, UsStateGazetteerEntry>;
 	stateByNameLower: Map<string, UsStateGazetteerEntry>;
+	sortedStateNames: Array<[string, UsStateGazetteerEntry]>;
 	cityEntries: CityEntry[];
 	states: UsStateGazetteerEntry[];
 }
@@ -80,14 +82,18 @@ export function buildGazetteerIndex(gazetteer: Gazetteer): GazetteerIndex {
 		}
 	}
 
-	// Sort longest city names first so "San Francisco" / "Washington DC" / "Kansas City" match before shorter substrings
+	// Sort longest first so multi-word names ("San Francisco", "North Carolina") match before shorter substrings
 	const cityEntries = [...cityMap.values()].sort(
 		(a, b) => b.cityLower.length - a.cityLower.length
+	);
+	const sortedStateNames = [...stateByNameLower.entries()].sort(
+		(a, b) => b[0].length - a[0].length
 	);
 
 	return {
 		stateByCode,
 		stateByNameLower,
+		sortedStateNames,
 		cityEntries,
 		states: gazetteer.states
 	};
@@ -97,7 +103,10 @@ function escapeRegex(str: string): string {
 	return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function findStateByZip3(zip3: number, states: UsStateGazetteerEntry[]): UsStateGazetteerEntry | undefined {
+function findStateByZip3(
+	zip3: number,
+	states: UsStateGazetteerEntry[]
+): UsStateGazetteerEntry | undefined {
 	for (const st of states) {
 		for (const [min, max] of st.zip3Ranges) {
 			if (zip3 >= min && zip3 <= max) {
@@ -120,10 +129,10 @@ function cleanStrippedQuery(raw: string): string {
 
 function resolveCityState(
 	entry: CityEntry,
-	explicitState?: UsStateGazetteerEntry
+	qualifierState?: UsStateGazetteerEntry
 ): UsStateGazetteerEntry | undefined {
-	if (explicitState && entry.states.some((s) => s.code === explicitState.code)) {
-		return explicitState;
+	if (qualifierState && entry.states.some((s) => s.code === qualifierState.code)) {
+		return qualifierState;
 	}
 	const preferredCode = AMBIGUOUS_CITY_PREFERRED_STATE[entry.cityLower];
 	if (preferredCode) {
@@ -133,6 +142,14 @@ function resolveCityState(
 	return entry.states[0];
 }
 
+/**
+ * Extracts US location tokens (ZIP, state name/code, major city) strictly from the
+ * trailing end of the query cumulatively (right-to-left).
+ *
+ * This handles combined inputs like "Costco Seattle WA 98101" cleanly while never
+ * stripping leading brand/category tokens like "Alaska" in "Alaska Airlines Seattle"
+ * or "Mobile" in "mobile plan".
+ */
 export function extractLocationHint(
 	rawQuery: string,
 	index: GazetteerIndex
@@ -142,77 +159,55 @@ export function extractLocationHint(
 		return { strippedQuery: '' };
 	}
 
-	// 1. Check 5-digit US ZIP code (or explicit "zip NNN")
-	const zip5Match = /(?:^|[\s,])(\d{5})(?:-\d{4})?(?=$|[\s,])/.exec(trimmed);
-	const zip5 = zip5Match?.[1];
-	if (zip5Match && zip5) {
-		const zip3 = Number(zip5.slice(0, 3));
-		const state = findStateByZip3(zip3, index.states);
-		if (state) {
-			const stripped = cleanStrippedQuery(
-				trimmed.slice(0, zip5Match.index) + ' ' + trimmed.slice(zip5Match.index + zip5Match[0].length)
-			);
-			return {
-				locationHint: {
-					stateCode: state.code,
-					stateName: state.name,
-					matchedToken: zip5,
-					matchType: 'zip'
-				},
-				strippedQuery: stripped
-			};
-		}
-	}
-
-	const zip3Explicit = /\bzip\s+(\d{3})\b/i.exec(trimmed);
-	const zip3Token = zip3Explicit?.[1];
-	if (zip3Explicit && zip3Token) {
-		const zip3 = Number(zip3Token);
-		const state = findStateByZip3(zip3, index.states);
-		if (state) {
-			const stripped = cleanStrippedQuery(
-				trimmed.slice(0, zip3Explicit.index) +
-					' ' +
-					trimmed.slice(zip3Explicit.index + zip3Explicit[0].length)
-			);
-			return {
-				locationHint: {
-					stateCode: state.code,
-					stateName: state.name,
-					matchedToken: zip3Token,
-					matchType: 'zip'
-				},
-				strippedQuery: stripped
-			};
-		}
-	}
-
-	// 2. Check trailing or comma-delimited state code or full state name
+	let working = trimmed;
+	let zipToken: string | undefined;
+	let zipState: UsStateGazetteerEntry | undefined;
 	let explicitState: UsStateGazetteerEntry | undefined;
-	let stateMatchText = '';
-	let workingQuery = trimmed;
+	let stateMatchText: string | undefined;
+	let stateMatchKind: 'state_name' | 'state_code' | undefined;
+	let cityEntry: CityEntry | undefined;
 
-	// Check full state names (longest first)
-	const sortedStateNames = [...index.stateByNameLower.entries()].sort(
-		(a, b) => b[0].length - a[0].length
-	);
-	for (const [stateLower, st] of sortedStateNames) {
-		const rx = new RegExp(`(?:^|[\\s,])(${escapeRegex(stateLower)})(?=$|[\\s,])`, 'i');
-		const m = rx.exec(workingQuery);
-		const matchedStateText = m?.[1];
-		if (m && matchedStateText) {
-			explicitState = st;
-			stateMatchText = matchedStateText;
-			workingQuery = cleanStrippedQuery(
-				workingQuery.slice(0, m.index) + ' ' + workingQuery.slice(m.index + m[0].length)
-			);
-			break;
+	// Step 1: Strip trailing 5-digit ZIP code (or trailing "zip NNN")
+	const trailingZip5 = /(?:^|[\s,])(\d{5})(?:-\d{4})?\s*$/.exec(working);
+	const zip5Val = trailingZip5?.[1];
+	if (trailingZip5 && zip5Val) {
+		const st = findStateByZip3(Number(zip5Val.slice(0, 3)), index.states);
+		if (st) {
+			zipToken = zip5Val;
+			zipState = st;
+			working = cleanStrippedQuery(working.slice(0, trailingZip5.index));
+		}
+	} else {
+		const trailingZip3 = /(?:^|[\s,])zip\s+(\d{3})\s*$/i.exec(working);
+		const zip3Val = trailingZip3?.[1];
+		if (trailingZip3 && zip3Val) {
+			const st = findStateByZip3(Number(zip3Val), index.states);
+			if (st) {
+				zipToken = zip3Val;
+				zipState = st;
+				working = cleanStrippedQuery(working.slice(0, trailingZip3.index));
+			}
 		}
 	}
 
-	// Check 2-letter state code at end or after comma (only if no full state name matched yet)
-	if (!explicitState) {
-		const commaCodeMatch = /,\s*([A-Za-z]{2})\s*$/.exec(workingQuery);
+	// Step 2: Strip trailing full state name or 2-letter state code
+	if (working) {
+		for (const [stateLower, st] of index.sortedStateNames) {
+			const rx = new RegExp(`(?:^|[\\s,])(${escapeRegex(stateLower)})\\s*$`, 'i');
+			const m = rx.exec(working);
+			const matchedText = m?.[1];
+			if (m && matchedText) {
+				explicitState = st;
+				stateMatchText = matchedText;
+				stateMatchKind = 'state_name';
+				working = cleanStrippedQuery(working.slice(0, m.index));
+				break;
+			}
+		}
+	}
+
+	if (!explicitState && working) {
+		const commaCodeMatch = /,\s*([A-Za-z]{2})\s*$/.exec(working);
 		const commaCode = commaCodeMatch?.[1];
 		if (commaCodeMatch && commaCode) {
 			const codeUpper = commaCode.toUpperCase();
@@ -220,46 +215,66 @@ export function extractLocationHint(
 			if (st) {
 				explicitState = st;
 				stateMatchText = codeUpper;
-				workingQuery = cleanStrippedQuery(workingQuery.slice(0, commaCodeMatch.index));
+				stateMatchKind = 'state_code';
+				working = cleanStrippedQuery(working.slice(0, commaCodeMatch.index));
 			}
 		} else {
-			// Trailing 2-letter code without comma, e.g. "Joe's Pizza Austin TX" or "Bakery CA"
-			const trailingCodeMatch = /\s+([A-Za-z]{2})$/.exec(workingQuery);
+			const trailingCodeMatch = /(?:^|\s)([A-Za-z]{2})\s*$/.exec(working);
 			const rawCode = trailingCodeMatch?.[1];
 			if (trailingCodeMatch && rawCode) {
 				const codeUpper = rawCode.toUpperCase();
 				const st = index.stateByCode.get(codeUpper);
 				if (st) {
-					const beforeCode = workingQuery.slice(0, trailingCodeMatch.index).trim();
+					const beforeCode = working.slice(0, trailingCodeMatch.index).trim();
 					const beforeLower = beforeCode.toLowerCase();
 					const precededByMatchingCity = st.majorCities.some((city) =>
 						beforeLower.endsWith(city.toLowerCase())
 					);
+					const matchesZipState = zipState?.code === st.code;
 					const isAllCaps = rawCode === codeUpper;
 					const isNonAmbiguous = !AMBIGUOUS_STATE_CODES.has(codeUpper);
-					if (precededByMatchingCity || isNonAmbiguous || isAllCaps) {
+					const hasPriorTokens = beforeCode.length > 0;
+					if (
+						precededByMatchingCity ||
+						matchesZipState ||
+						(hasPriorTokens && (isNonAmbiguous || isAllCaps))
+					) {
 						explicitState = st;
 						stateMatchText = codeUpper;
-						workingQuery = cleanStrippedQuery(beforeCode);
+						stateMatchKind = 'state_code';
+						working = cleanStrippedQuery(beforeCode);
 					}
 				}
 			}
 		}
 	}
 
-	// 3. Check major US cities against remaining workingQuery
-	for (const entry of index.cityEntries) {
-		const rx = new RegExp(`(?:^|[\\s,])(${escapeRegex(entry.cityLower)})(?=$|[\\s,])`, 'i');
-		const m = rx.exec(workingQuery);
-		if (m) {
-			const resolvedState = resolveCityState(entry, explicitState);
-			if (!resolvedState) continue;
-			const matchedToken = stateMatchText
-				? `${entry.cityDisplay}, ${resolvedState.code}`
-				: entry.cityDisplay;
-			const stripped = cleanStrippedQuery(
-				workingQuery.slice(0, m.index) + ' ' + workingQuery.slice(m.index + m[0].length)
-			);
+	// Step 3: Strip trailing major US city
+	if (working) {
+		for (const entry of index.cityEntries) {
+			const rx = new RegExp(`(?:^|[\\s,])(${escapeRegex(entry.cityLower)})\\s*$`, 'i');
+			const m = rx.exec(working);
+			if (m) {
+				cityEntry = entry;
+				working = cleanStrippedQuery(working.slice(0, m.index));
+				break;
+			}
+		}
+	}
+
+	// Assemble combined locationHint from whichever components matched
+	const qualifierState = explicitState ?? zipState;
+	if (cityEntry) {
+		const resolvedState = resolveCityState(cityEntry, qualifierState);
+		if (resolvedState) {
+			const parts: string[] = [cityEntry.cityDisplay];
+			if (stateMatchText) {
+				parts.push(resolvedState.code);
+			}
+			let matchedToken = parts.join(', ');
+			if (zipToken) {
+				matchedToken = `${matchedToken} ${zipToken}`;
+			}
 			return {
 				locationHint: {
 					stateCode: resolvedState.code,
@@ -267,21 +282,33 @@ export function extractLocationHint(
 					matchedToken,
 					matchType: 'city'
 				},
-				strippedQuery: stripped
+				strippedQuery: working
 			};
 		}
 	}
 
-	// 4. If only state matched (no major city found), return state hint
-	if (explicitState) {
+	if (explicitState && stateMatchText) {
+		const matchedToken = zipToken ? `${stateMatchText} ${zipToken}` : stateMatchText;
 		return {
 			locationHint: {
 				stateCode: explicitState.code,
 				stateName: explicitState.name,
-				matchedToken: stateMatchText,
-				matchType: stateMatchText.length === 2 ? 'state_code' : 'state_name'
+				matchedToken,
+				matchType: stateMatchKind ?? 'state_name'
 			},
-			strippedQuery: workingQuery
+			strippedQuery: working
+		};
+	}
+
+	if (zipState && zipToken) {
+		return {
+			locationHint: {
+				stateCode: zipState.code,
+				stateName: zipState.name,
+				matchedToken: zipToken,
+				matchType: 'zip'
+			},
+			strippedQuery: working
 		};
 	}
 

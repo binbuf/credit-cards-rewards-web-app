@@ -23,7 +23,7 @@ import {
 	formatShortIsoDate,
 	formatUsdCompact,
 	getCategoryAncestors,
-	isRuleUserSelected,
+	resolveActiveUserSelections,
 	resolveCardCpp,
 	roundTo
 } from './helpers.js';
@@ -536,7 +536,7 @@ function buildStaticCandidate(
 	rule: RewardRule,
 	capGroupById: Map<string, CapGroup>,
 	context: EvaluationContext,
-	indexes: CatalogIndexes
+	activeChoiceRuleIds: Set<string>
 ): CandidateRule {
 	let isConditional = false;
 	let requirementLabel: string | undefined;
@@ -552,12 +552,7 @@ function buildStaticCandidate(
 			}
 			break;
 		case 'requires_user_selection': {
-			const selected = isRuleUserSelected(
-				card.id,
-				rule,
-				context.chosenCategoriesByCard,
-				indexes.categoryById
-			);
+			const selected = activeChoiceRuleIds.has(rule.id);
 			isConditional = !selected;
 			if (isConditional) {
 				requirementLabel = rule.eligibilityNote ?? `Select ${rule.label} as your choice category`;
@@ -799,12 +794,17 @@ function buildRequirementFromCandidate(cand: CandidateRule): ConditionalRequirem
 	};
 }
 
+interface InternalEvaluationOutput {
+	evaluation: CardEvaluation;
+	activeConditionalRequirements: ConditionalRequirement[];
+}
+
 function evaluateCardInternal(
 	card: CreditCard,
 	context: EvaluationContext,
 	indexes: CatalogIndexes,
 	computeMethodTips: boolean
-): CardEvaluation {
+): InternalEvaluationOutput {
 	const currency = indexes.currencyById.get(card.currencyId);
 	const cppUsed = resolveCardCpp(card, currency, context);
 	const foreignFeePct = context.isForeignTransaction ? card.foreignTransactionFeePct : 0;
@@ -813,36 +813,10 @@ function evaluateCardInternal(
 	// 0. Discontinued card guard
 	if (card.provenance.status === 'discontinued') {
 		return {
-			card,
-			eligible: false,
-			ineligibleReason: 'This card has been discontinued and is excluded from recommendations.',
-			hasConditionalBonus: false,
-			eligibilityBadges: [],
-			isStacked: false,
-			components: [],
-			nominalRate: 0,
-			effectiveRate: 0,
-			cppUsed,
-			foreignFeePct,
-			effectiveReturnPct: 0,
-			missedActivationNotices: [],
-			isInWallet,
-			assumptions: [],
-			warnings: card.provenance.notes ? [card.provenance.notes] : [],
-			tier: 'excluded'
-		};
-	}
-
-	// 1. Merchant network acceptance check by channel
-	if (context.merchant) {
-		const netChannel = context.channel === 'in_store' ? 'in_store' : 'online';
-		const accepted = context.merchant.acceptedNetworks[netChannel];
-		if (!accepted.includes(card.network)) {
-			const channelText = netChannel === 'in_store' ? 'in-store' : 'online';
-			return {
+			evaluation: {
 				card,
 				eligible: false,
-				ineligibleReason: `${context.merchant.name} ${channelText} only accepts ${formatNetworkList(accepted)}`,
+				ineligibleReason: 'This card has been discontinued and is excluded from recommendations.',
 				hasConditionalBonus: false,
 				eligibilityBadges: [],
 				isStacked: false,
@@ -855,8 +829,40 @@ function evaluateCardInternal(
 				missedActivationNotices: [],
 				isInWallet,
 				assumptions: [],
-				warnings: [],
+				warnings: card.provenance.notes ? [card.provenance.notes] : [],
 				tier: 'excluded'
+			},
+			activeConditionalRequirements: []
+		};
+	}
+
+	// 1. Merchant network acceptance check by channel
+	if (context.merchant) {
+		const netChannel = context.channel === 'in_store' ? 'in_store' : 'online';
+		const accepted = context.merchant.acceptedNetworks[netChannel];
+		if (!accepted.includes(card.network)) {
+			const channelText = netChannel === 'in_store' ? 'in-store' : 'online';
+			return {
+				evaluation: {
+					card,
+					eligible: false,
+					ineligibleReason: `${context.merchant.name} ${channelText} only accepts ${formatNetworkList(accepted)}`,
+					hasConditionalBonus: false,
+					eligibilityBadges: [],
+					isStacked: false,
+					components: [],
+					nominalRate: 0,
+					effectiveRate: 0,
+					cppUsed,
+					foreignFeePct,
+					effectiveReturnPct: 0,
+					missedActivationNotices: [],
+					isInWallet,
+					assumptions: [],
+					warnings: [],
+					tier: 'excluded'
+				},
+				activeConditionalRequirements: []
 			};
 		}
 	}
@@ -893,6 +899,11 @@ function evaluateCardInternal(
 
 	const effectiveCategoryAncestors = getEffectiveCategoryAncestors(effectiveCategoryId, indexes);
 
+	// 2b. Resolve user-selected choice categories with issuer selection-group limits enforced
+	const { activeRuleIds: activeChoiceRuleIds, warnings: selectionLimitWarnings } =
+		resolveActiveUserSelections(card, context.chosenCategoriesByCard, indexes.categoryById);
+	warnings.push(...selectionLimitWarnings);
+
 	// 3. Collect matching static rules and rotating period rules
 	const capGroupById = new Map(card.capGroups.map((cg) => [cg.id, cg]));
 	const guaranteedCandidates: CandidateRule[] = [];
@@ -912,7 +923,7 @@ function evaluateCardInternal(
 				context.isForeignTransaction
 			)
 		) {
-			const cand = buildStaticCandidate(card, rule, capGroupById, context, indexes);
+			const cand = buildStaticCandidate(card, rule, capGroupById, context, activeChoiceRuleIds);
 			if (cand.isConditional) {
 				conditionalCandidates.push(cand);
 			} else {
@@ -1019,11 +1030,20 @@ function evaluateCardInternal(
 		warnings.push(`${card.foreignTransactionFeePct}% foreign transaction fee`);
 	}
 
+	const activeConditionalRequirements = activeOutcome.appliedCandidates
+		.filter((c) => c.isConditional)
+		.map(buildRequirementFromCandidate);
+
 	// 5. Compute optional payment method tip when paymentMethod === 'any'
 	let methodTip: string | undefined;
 	if (computeMethodTips && context.paymentMethod === 'any' && tippableMethodSet.size > 0) {
-		let bestBoostPct = activeEffectiveReturnPct;
-		let bestMethods: PaymentMethod[] = [];
+		interface TipCandidate {
+			pm: PaymentMethod;
+			boostPct: number;
+			guaranteedBoostPct: number;
+			conditionalReqs: ConditionalRequirement[];
+		}
+		const tipCandidates: TipCandidate[] = [];
 
 		for (const pm of TIPPABLE_PAYMENT_METHODS) {
 			if (!tippableMethodSet.has(pm)) continue;
@@ -1033,19 +1053,45 @@ function evaluateCardInternal(
 				indexes,
 				false
 			);
-			if (simulated.effectiveReturnPct > bestBoostPct + 1e-4) {
-				bestBoostPct = simulated.effectiveReturnPct;
-				bestMethods = [pm];
-			} else if (
-				bestMethods.length > 0 &&
-				Math.abs(simulated.effectiveReturnPct - bestBoostPct) <= 1e-4
-			) {
-				bestMethods.push(pm);
+			if (simulated.evaluation.effectiveReturnPct > activeEffectiveReturnPct + 1e-4) {
+				let guaranteedBoostPct = simulated.evaluation.effectiveReturnPct;
+				if (simulated.evaluation.hasConditionalBonus && context.includeConditionalBonuses) {
+					const guaranteedSim = evaluateCardInternal(
+						card,
+						{ ...context, paymentMethod: pm, includeConditionalBonuses: false },
+						indexes,
+						false
+					);
+					guaranteedBoostPct = guaranteedSim.evaluation.effectiveReturnPct;
+				}
+				tipCandidates.push({
+					pm,
+					boostPct: simulated.evaluation.effectiveReturnPct,
+					guaranteedBoostPct,
+					conditionalReqs: simulated.activeConditionalRequirements
+				});
 			}
 		}
 
-		if (bestMethods.length > 0) {
-			methodTip = `Use ${formatPaymentMethodList(bestMethods)} to boost this card from ${formatPctCompact(activeEffectiveReturnPct)} to ${formatPctCompact(bestBoostPct)}`;
+		if (tipCandidates.length > 0) {
+			const maxBoostPct = Math.max(...tipCandidates.map((t) => t.boostPct));
+			const bestGroup = tipCandidates.filter(
+				(t) => Math.abs(t.boostPct - maxBoostPct) <= 1e-4
+			);
+			const firstBest = bestGroup[0];
+			if (firstBest) {
+				const methodsText = formatPaymentMethodList(bestGroup.map((t) => t.pm));
+				if (firstBest.conditionalReqs.length === 0) {
+					methodTip = `Use ${methodsText} to boost this card from ${formatPctCompact(activeEffectiveReturnPct)} to ${formatPctCompact(maxBoostPct)}`;
+				} else {
+					const reqLabels = dedupeStrings(firstBest.conditionalReqs.map((r) => r.label)).join('; ');
+					if (firstBest.guaranteedBoostPct > activeEffectiveReturnPct + 1e-4) {
+						methodTip = `Use ${methodsText} to boost this card from ${formatPctCompact(activeEffectiveReturnPct)} to ${formatPctCompact(firstBest.guaranteedBoostPct)}, or up to ${formatPctCompact(maxBoostPct)} (${reqLabels})`;
+					} else {
+						methodTip = `Use ${methodsText} to boost this card from ${formatPctCompact(activeEffectiveReturnPct)} to up to ${formatPctCompact(maxBoostPct)} (${reqLabels})`;
+					}
+				}
+			}
 		}
 	}
 
@@ -1077,28 +1123,31 @@ function evaluateCardInternal(
 	}
 
 	return {
-		card,
-		eligible: true,
-		hasConditionalBonus,
-		eligibilityBadges: [...eligibilityBadgeSet],
-		isStacked: activeOutcome.isStacked,
-		components: activeOutcome.components,
-		nominalRate: roundTo(activeOutcome.nominalRate, 4),
-		effectiveRate: roundTo(activeOutcome.effectiveRate, 4),
-		...(pointsEarned !== undefined ? { pointsEarned } : {}),
-		cppUsed,
-		...(grossRewardUsd !== undefined ? { grossRewardUsd } : {}),
-		foreignFeePct,
-		...(foreignFeeUsd !== undefined ? { foreignFeeUsd } : {}),
-		...(netRewardUsd !== undefined ? { netRewardUsd } : {}),
-		effectiveReturnPct: activeEffectiveReturnPct,
-		...(conditionalPotential ? { conditionalPotential } : {}),
-		missedActivationNotices,
-		isInWallet,
-		assumptions: dedupeStrings(activeOutcome.assumptions),
-		...(methodTip ? { methodTip } : {}),
-		warnings: dedupeStrings(warnings),
-		tier: 'baseline'
+		evaluation: {
+			card,
+			eligible: true,
+			hasConditionalBonus,
+			eligibilityBadges: [...eligibilityBadgeSet],
+			isStacked: activeOutcome.isStacked,
+			components: activeOutcome.components,
+			nominalRate: roundTo(activeOutcome.nominalRate, 4),
+			effectiveRate: roundTo(activeOutcome.effectiveRate, 4),
+			...(pointsEarned !== undefined ? { pointsEarned } : {}),
+			cppUsed,
+			...(grossRewardUsd !== undefined ? { grossRewardUsd } : {}),
+			foreignFeePct,
+			...(foreignFeeUsd !== undefined ? { foreignFeeUsd } : {}),
+			...(netRewardUsd !== undefined ? { netRewardUsd } : {}),
+			effectiveReturnPct: activeEffectiveReturnPct,
+			...(conditionalPotential ? { conditionalPotential } : {}),
+			missedActivationNotices,
+			isInWallet,
+			assumptions: dedupeStrings(activeOutcome.assumptions),
+			...(methodTip ? { methodTip } : {}),
+			warnings: dedupeStrings(warnings),
+			tier: 'baseline'
+		},
+		activeConditionalRequirements
 	};
 }
 
@@ -1191,7 +1240,7 @@ export function evaluateCard(
 ): CardEvaluation {
 	const indexes =
 		'categoryById' in catalogOrIndexes ? catalogOrIndexes : buildCatalogIndexes(catalogOrIndexes);
-	return evaluateCardInternal(card, context, indexes, true);
+	return evaluateCardInternal(card, context, indexes, true).evaluation;
 }
 
 export function evaluateCatalog(
@@ -1206,8 +1255,8 @@ export function evaluateCatalog(
 		(card) => card.provenance.status !== 'discontinued'
 	);
 
-	const rawEvaluations = recommendableCards.map((card) =>
-		evaluateCardInternal(card, context, indexes, true)
+	const rawEvaluations = recommendableCards.map(
+		(card) => evaluateCardInternal(card, context, indexes, true).evaluation
 	);
 
 	const evaluations = sortAndTierEvaluations(rawEvaluations);

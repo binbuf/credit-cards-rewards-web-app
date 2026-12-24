@@ -22,6 +22,13 @@
           "assumptionDisclosure": "Assumes $2,500 combined quarterly cap available across 3% choice and 2% grocery/wholesale"
         }
       ],
+      "selectionGroups": [
+        {
+          "id": "bofa-ccr-3pct-choice",
+          "label": "3% monthly choice category (choose 1)",
+          "maxSelections": 1
+        }
+      ],
       "rules": [
         {
           "id": "bofa-ccr-choice-online",
@@ -29,6 +36,7 @@
           "rate": 3,
           "eligibility": "requires_user_selection",
           "eligibilityNote": "Requires selecting Online Shopping as your monthly 3% choice category.",
+          "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
             "channels": ["online", "in_app"],
@@ -42,6 +50,7 @@
           "rate": 3,
           "eligibility": "requires_user_selection",
           "eligibilityNote": "Requires selecting Gas & EV Charging as your 3% choice category.",
+          "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
             "categoryIds": ["gas"]
@@ -54,6 +63,7 @@
           "rate": 3,
           "eligibility": "requires_user_selection",
           "eligibilityNote": "Requires selecting Dining as your 3% choice category.",
+          "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
             "categoryIds": ["dining"]
@@ -66,6 +76,7 @@
           "rate": 3,
           "eligibility": "requires_user_selection",
           "eligibilityNote": "Requires selecting Travel as your 3% choice category.",
+          "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
             "categoryIds": ["travel"]
@@ -78,6 +89,7 @@
           "rate": 3,
           "eligibility": "requires_user_selection",
           "eligibilityNote": "Requires selecting Drug Stores as your 3% choice category.",
+          "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
             "categoryIds": ["health.drugstores"]
@@ -90,6 +102,7 @@
           "rate": 3,
           "eligibility": "requires_user_selection",
           "eligibilityNote": "Requires selecting Home Improvement as your 3% choice category.",
+          "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
             "categoryIds": ["shopping.home_improvement"]

@@ -123,54 +123,116 @@ export function resolveCardCpp(
 	return currency.valuations.cashValueCpp;
 }
 
-/**
- * Checks whether the user has explicitly selected a "requires_user_selection" rule
- * in `chosenCategoriesByCard[cardId]`.
- *
- * Accepts:
- * - Exact rule ID (e.g., "bofa-ccr-choice-online", "cp-utilities")
- * - Any matching category ID in `rule.match.categoryIds` (including ancestor/descendant matches)
- * - "shopping.online" or "online_shopping" for channel-only online choice rules (e.g. BofA Customized Cash)
- */
-export function isRuleUserSelected(
-	cardId: string,
+function doesSelectionTokenMatchRule(
+	selectedId: string,
 	rule: RewardRule,
-	chosenCategoriesByCard: Record<string, string[]>,
 	categoryById: Map<string, Category>
-): boolean {
-	const chosen = chosenCategoriesByCard[cardId];
-	if (!chosen || chosen.length === 0) return false;
-
-	const chosenSet = new Set(chosen);
-	if (chosenSet.has(rule.id)) return true;
+): number {
+	// Return specificity rank (0 = no match, higher = more specific match)
+	if (selectedId === rule.id) return 100;
 
 	// Channel-only online choice rule (e.g. BofA Customized Cash Online Shopping)
 	if (
 		!rule.match.categoryIds?.length &&
 		rule.match.channels?.some((ch) => ch === 'online' || ch === 'in_app')
 	) {
-		if (chosenSet.has('shopping.online') || chosenSet.has('online_shopping')) {
-			return true;
+		if (selectedId === 'shopping.online' || selectedId === 'online_shopping') {
+			return 90;
 		}
+		return 0;
 	}
 
-	if (rule.match.categoryIds?.length) {
-		for (const selectedId of chosen) {
-			if (rule.match.categoryIds.includes(selectedId)) return true;
-			// If user selected a child category whose ancestor is in rule.match.categoryIds
-			const selectedAncestors = getCategoryAncestors(selectedId, categoryById);
-			if (rule.match.categoryIds.some((target) => selectedAncestors.has(target))) {
-				return true;
-			}
-			// If user selected a parent category that covers a rule target
-			for (const target of rule.match.categoryIds) {
-				const targetAncestors = getCategoryAncestors(target, categoryById);
-				if (targetAncestors.has(selectedId)) return true;
-			}
-		}
+	if (!rule.match.categoryIds?.length) return 0;
+
+	if (rule.match.categoryIds.includes(selectedId)) return 80;
+
+	// Selected child category whose ancestor is targeted by the rule (e.g. selected "dining.restaurants" -> rule targets "dining")
+	const selectedAncestors = getCategoryAncestors(selectedId, categoryById);
+	if (rule.match.categoryIds.some((target) => selectedAncestors.has(target))) {
+		return 60;
 	}
 
-	return false;
+	// Selected parent category that covers a rule target (e.g. selected "groceries" -> rule targets "groceries.supermarkets")
+	for (const target of rule.match.categoryIds) {
+		const targetAncestors = getCategoryAncestors(target, categoryById);
+		if (targetAncestors.has(selectedId)) return 40;
+	}
+
+	return 0;
+}
+
+/**
+ * Resolves which `requires_user_selection` rules are actively enabled for `card`
+ * based on `chosenCategoriesByCard[card.id]`, strictly enforcing each
+ * `card.selectionGroups[].maxSelections` limit in user selection order.
+ */
+export function resolveActiveUserSelections(
+	card: CreditCard,
+	chosenCategoriesByCard: Record<string, string[]>,
+	categoryById: Map<string, Category>
+): { activeRuleIds: Set<string>; warnings: string[] } {
+	const activeRuleIds = new Set<string>();
+	const warnings: string[] = [];
+
+	const chosen = chosenCategoriesByCard[card.id];
+	if (!chosen || chosen.length === 0) {
+		return { activeRuleIds, warnings };
+	}
+
+	const choiceRules = card.rules.filter((r) => r.eligibility === 'requires_user_selection');
+	if (choiceRules.length === 0) {
+		return { activeRuleIds, warnings };
+	}
+
+	const groupById = new Map((card.selectionGroups ?? []).map((g) => [g.id, g]));
+	const countByGroup = new Map<string, number>();
+
+	for (const token of chosen) {
+		// Pick the single best-matching choice rule for this token so broad parent tokens
+		// don't accidentally fan out across multiple distinct choice slots
+		let bestRule: RewardRule | undefined;
+		let bestScore = 0;
+
+		for (const rule of choiceRules) {
+			const score = doesSelectionTokenMatchRule(token, rule, categoryById);
+			if (score > bestScore) {
+				bestScore = score;
+				bestRule = rule;
+			}
+		}
+
+		if (!bestRule || activeRuleIds.has(bestRule.id)) continue;
+
+		if (bestRule.selectionGroupId) {
+			const group = groupById.get(bestRule.selectionGroupId);
+			const currentCount = countByGroup.get(bestRule.selectionGroupId) ?? 0;
+			if (group && currentCount >= group.maxSelections) {
+				warnings.push(
+					`${card.name} allows up to ${group.maxSelections} selection${group.maxSelections === 1 ? '' : 's'} in ${group.label}; "${bestRule.label}" was not activated.`
+				);
+				continue;
+			}
+			countByGroup.set(bestRule.selectionGroupId, currentCount + 1);
+		}
+
+		activeRuleIds.add(bestRule.id);
+	}
+
+	return { activeRuleIds, warnings };
+}
+
+/**
+ * Checks whether a specific `requires_user_selection` rule is active for `card`
+ * after enforcing issuer selection-group limits.
+ */
+export function isRuleUserSelected(
+	card: CreditCard,
+	rule: RewardRule,
+	chosenCategoriesByCard: Record<string, string[]>,
+	categoryById: Map<string, Category>
+): boolean {
+	const { activeRuleIds } = resolveActiveUserSelections(card, chosenCategoriesByCard, categoryById);
+	return activeRuleIds.has(rule.id);
 }
 
 export function dedupeStrings(items: string[]): string[] {

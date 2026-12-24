@@ -27,6 +27,8 @@ export interface SearchResponse {
 	cleanedQuery: string;
 	results: SearchResultItem[];
 	primaryResult?: SearchResultItem;
+	/** Specific subcategories offered when the user searches a broad category (e.g., "groceries", "entertainment", "travel"). */
+	suggestedSubcategories?: SearchResultItem[];
 	locationHint?: LocationHint;
 	hasCuratedMatch: boolean;
 }

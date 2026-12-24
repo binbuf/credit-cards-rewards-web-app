@@ -72,20 +72,20 @@
       "name": "Groceries & Food Markets",
       "shortName": "Groceries",
       "icon": "shopping-cart",
-      "aliases": ["grocery", "grocery store", "food shopping", "produce", "market"],
+      "aliases": ["food shopping", "produce", "market"],
       "mccCodes": ["5411", "5422", "5441", "5451"],
-      "featuredOnHome": true,
+      "featuredOnHome": false,
       "description": "Supermarkets, neighborhood grocers, specialty markets, and grocery delivery."
     },
     {
       "id": "groceries.supermarkets",
       "parentId": "groceries",
       "name": "US Supermarkets",
-      "shortName": "Supermarkets",
+      "shortName": "Groceries",
       "icon": "shopping-cart",
-      "aliases": ["supermarket", "grocer", "grocery stores", "butcher", "seafood market"],
+      "aliases": ["groceries", "grocery", "grocery store", "grocery stores", "supermarket", "supermarkets", "grocer", "butcher", "seafood market"],
       "mccCodes": ["5411", "5422", "5451"],
-      "featuredOnHome": false,
+      "featuredOnHome": true,
       "description": "Standalone grocery stores and supermarkets (typically excludes superstores and wholesale clubs)."
     },
     {
@@ -345,11 +345,11 @@
       "id": "health",
       "parentId": null,
       "name": "Health, Drugstores & Medical",
-      "shortName": "Drugstores",
+      "shortName": "Health",
       "icon": "pill",
-      "aliases": ["health", "pharmacy", "medicine", "healthcare"],
+      "aliases": ["health", "medicine", "healthcare"],
       "mccCodes": ["5912", "8011", "8021", "8062"],
-      "featuredOnHome": true,
+      "featuredOnHome": false,
       "description": "Drugstores, pharmacies, and medical or dental providers."
     },
     {
@@ -358,9 +358,9 @@
       "name": "Drugstores & Pharmacies",
       "shortName": "Drugstores",
       "icon": "pill",
-      "aliases": ["drugstore", "pharmacy", "prescriptions", "rx", "chemist"],
+      "aliases": ["drugstore", "drugstores", "pharmacy", "pharmacies", "prescriptions", "rx", "chemist"],
       "mccCodes": ["5912"],
-      "featuredOnHome": false,
+      "featuredOnHome": true,
       "description": "Standalone retail pharmacies and drugstore chains."
     },
     {

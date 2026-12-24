@@ -8,6 +8,28 @@ import type { LocationHint, SearchResponse, SearchResultItem } from './types.js'
 const STOP_WORDS = new Set(['the', 'of', 'and', 'at', 'in', 'on', 'for', 'to', 'a', 'an']);
 const FALLBACK_CATEGORY_ID = 'other.general';
 
+/**
+ * Preferred default specific subcategory when a user searches a broad container
+ * category whose card bonuses live primarily on specific child subcategories.
+ */
+const PREFERRED_LEAF_BY_BROAD_CATEGORY: Record<string, string> = {
+	groceries: 'groceries.supermarkets',
+	gas: 'gas.stations',
+	health: 'health.drugstores',
+	entertainment: 'entertainment.live',
+	bills: 'bills.utilities'
+};
+
+/**
+ * Additional related subcategories to suggest alongside children when searching a
+ * broad category (e.g. Wholesale Clubs sits at top level so supermarket rules don't
+ * inherit it, yet users searching "groceries" benefit from seeing it as an option).
+ */
+const EXTRA_RELATED_SUBCATEGORIES: Record<string, string[]> = {
+	groceries: ['groceries.warehouse_clubs'],
+	'groceries.supermarkets': ['groceries.online', 'groceries.warehouse_clubs']
+};
+
 function tokenizeSignificant(input: string): string[] {
 	return normalizeSearchText(input)
 		.split(' ')
@@ -110,6 +132,11 @@ function buildMiniSearchFromCatalog(catalog: CompiledCatalog): MiniSearch<Search
 	return ms;
 }
 
+interface InternalLayer1Item {
+	item: SearchResultItem;
+	exactMatch: boolean;
+}
+
 export interface OfflineSearchEngine {
 	search(rawQuery: string, options?: { limit?: number }): SearchResponse;
 	getCategory(categoryId: string): Category | undefined;
@@ -134,11 +161,41 @@ export function createOfflineSearchEngine(params: {
 	const categoryById = new Map(catalog.categories.map((c) => [c.id, c]));
 	const merchantById = new Map(catalog.merchants.map((m) => [m.id, m]));
 	const categoriesByMcc = new Map<string, Category[]>();
+	const childrenByParentId = new Map<string, Category[]>();
+
 	for (const cat of catalog.categories) {
 		for (const mcc of cat.mccCodes) {
 			const list = categoriesByMcc.get(mcc) ?? [];
 			list.push(cat);
 			categoriesByMcc.set(mcc, list);
+		}
+		if (cat.parentId) {
+			const children = childrenByParentId.get(cat.parentId) ?? [];
+			children.push(cat);
+			childrenByParentId.set(cat.parentId, children);
+		}
+	}
+
+	// Track which categories have direct reward rules so unbonused container parents
+	// (e.g., "groceries", "entertainment", "health", "bills") automatically promote
+	// their primary specific subcategory while offering all subcategories.
+	const directCategoryIdsWithRules = new Set<string>();
+	for (const card of catalog.cards) {
+		if (card.provenance.status === 'discontinued') continue;
+		for (const rule of card.rules) {
+			for (const cid of rule.match.categoryIds ?? []) {
+				directCategoryIdsWithRules.add(cid);
+			}
+		}
+	}
+	for (const sched of catalog.rotations) {
+		for (const period of sched.periods) {
+			if (period.status === 'pending_announcement') continue;
+			for (const rc of period.categories) {
+				for (const cid of rc.categoryIds ?? []) {
+					directCategoryIdsWithRules.add(cid);
+				}
+			}
 		}
 	}
 
@@ -153,7 +210,20 @@ export function createOfflineSearchEngine(params: {
 	}
 	const fallbackCategory: Category = rawFallbackCategory;
 
-	function queryLayer1(queryText: string, limit: number): SearchResultItem[] {
+	function makeCategoryResultItem(category: Category, score: number): SearchResultItem {
+		return {
+			id: `cat:${category.id}`,
+			kind: 'category',
+			confidence: 'curated',
+			label: category.name,
+			subtitle: `Category · ${category.shortName}`,
+			categoryId: category.id,
+			category,
+			score
+		};
+	}
+
+	function queryLayer1(queryText: string, limit: number): InternalLayer1Item[] {
 		const trimmed = queryText.trim();
 		if (!trimmed) return [];
 
@@ -162,7 +232,7 @@ export function createOfflineSearchEngine(params: {
 		const normalizedQuery = normalizeSearchText(trimmed);
 
 		const rawHits = miniSearch.search(trimmed);
-		const results: SearchResultItem[] = [];
+		const results: InternalLayer1Item[] = [];
 
 		for (const hit of rawHits) {
 			const kind = hit.kind as 'category' | 'merchant';
@@ -182,15 +252,18 @@ export function createOfflineSearchEngine(params: {
 
 				const boost = exactHit ? 100 : 0;
 				results.push({
-					id: `mer:${merchant.id}`,
-					kind: 'merchant',
-					confidence: 'curated',
-					label: merchant.name,
-					subtitle: `Curated · ${category.shortName}`,
-					categoryId: category.id,
-					category,
-					merchant,
-					score: hit.score + boost
+					exactMatch: exactHit,
+					item: {
+						id: `mer:${merchant.id}`,
+						kind: 'merchant',
+						confidence: 'curated',
+						label: merchant.name,
+						subtitle: `Curated · ${category.shortName}`,
+						categoryId: category.id,
+						category,
+						merchant,
+						score: hit.score + boost
+					}
 				});
 			} else if (kind === 'category') {
 				const category = categoryById.get(entityId);
@@ -202,22 +275,106 @@ export function createOfflineSearchEngine(params: {
 				const minCoverage = queryTokens.length <= 2 ? 1.0 : 0.75;
 				if (!exactHit && coverage < minCoverage) continue;
 
-				const boost = exactHit ? 95 : 0;
+				// Prefer specific bonused child category on exact alias tie (e.g., "groceries" -> groceries.supermarkets)
+				const specificityBonus = category.parentId !== null ? 8 : 0;
+				const directRuleBonus = directCategoryIdsWithRules.has(category.id) ? 6 : 0;
+				const boost = (exactHit ? 105 : 0) + specificityBonus + directRuleBonus;
 				results.push({
-					id: `cat:${category.id}`,
-					kind: 'category',
-					confidence: 'curated',
-					label: category.name,
-					subtitle: `Category · ${category.shortName}`,
-					categoryId: category.id,
-					category,
-					score: hit.score + boost
+					exactMatch: exactHit,
+					item: makeCategoryResultItem(category, hit.score + boost)
 				});
 			}
 		}
 
-		results.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
+		results.sort((a, b) => b.item.score - a.item.score || a.item.label.localeCompare(b.item.label));
 		return results.slice(0, limit);
+	}
+
+	/**
+	 * When a search resolves to a broad category (or a primary leaf of a broad group),
+	 * ensure specific subcategories are surfaced cleanly so users can either immediately
+	 * get accurate recommendations on the primary leaf or refine to a sibling subcategory.
+	 */
+	function expandBroadCategoryResults(
+		items: SearchResultItem[],
+		limit: number
+	): { results: SearchResultItem[]; suggestedSubcategories?: SearchResultItem[] } {
+		const top = items[0];
+		if (!top || top.kind !== 'category') {
+			return { results: items.slice(0, limit) };
+		}
+
+		const topCat = top.category;
+		const directChildren = childrenByParentId.get(topCat.id) ?? [];
+		const extraIds = EXTRA_RELATED_SUBCATEGORIES[topCat.id] ?? [];
+		const extraCats = extraIds
+			.map((id) => categoryById.get(id))
+			.filter((c): c is Category => Boolean(c));
+
+		// Also check if topCat is a preferred leaf of a broad parent (e.g., groceries.supermarkets)
+		const hasSubcategories = directChildren.length > 0 || extraCats.length > 0;
+		if (!hasSubcategories) {
+			return { results: items.slice(0, limit) };
+		}
+
+		const subCatList: Category[] = [];
+		const seenSubIds = new Set<string>();
+		const pushSub = (cat: Category | undefined) => {
+			if (!cat || seenSubIds.has(cat.id)) return;
+			seenSubIds.add(cat.id);
+			subCatList.push(cat);
+		};
+
+		// If topCat is itself a leaf (e.g. groceries.supermarkets), include it first among suggested subcategories
+		if (topCat.parentId !== null) {
+			pushSub(topCat);
+		}
+		for (const child of directChildren) pushSub(child);
+		for (const extra of extraCats) pushSub(extra);
+
+		const suggestedSubcategories = subCatList.map((cat, idx) =>
+			makeCategoryResultItem(cat, Math.max(1, top.score - 1 - idx * 0.5))
+		);
+
+		// If topCat is a broad parent with no direct rules (e.g., groceries, entertainment, health, bills)
+		// OR has a preferred leaf that inherits all parent rules plus child rules (e.g., gas -> gas.stations),
+		// promote that preferred leaf as primaryResult so broad searches immediately find the best cards!
+		const preferredLeafId = PREFERRED_LEAF_BY_BROAD_CATEGORY[topCat.id];
+		const shouldPromoteLeaf =
+			Boolean(preferredLeafId) &&
+			(!directCategoryIdsWithRules.has(topCat.id) || topCat.id === 'gas');
+
+		const merged: SearchResultItem[] = [];
+		const seenIds = new Set<string>();
+		const addResult = (item: SearchResultItem) => {
+			if (seenIds.has(item.id)) return;
+			seenIds.add(item.id);
+			merged.push(item);
+		};
+
+		if (shouldPromoteLeaf && preferredLeafId) {
+			const preferredCat = categoryById.get(preferredLeafId);
+			if (preferredCat) {
+				addResult(makeCategoryResultItem(preferredCat, top.score + 5));
+			}
+			for (const subItem of suggestedSubcategories) {
+				addResult(subItem);
+			}
+		} else {
+			addResult(top);
+			for (const subItem of suggestedSubcategories) {
+				addResult(subItem);
+			}
+		}
+
+		for (const item of items) {
+			addResult(item);
+		}
+
+		return {
+			results: merged.slice(0, Math.max(limit, suggestedSubcategories.length + 1)),
+			suggestedSubcategories
+		};
 	}
 
 	function search(rawQuery: string, options?: { limit?: number }): SearchResponse {
@@ -237,7 +394,6 @@ export function createOfflineSearchEngine(params: {
 		if (/^\d{4}$/.test(query)) {
 			const mccMatches = categoriesByMcc.get(query) ?? [];
 			if (mccMatches.length > 0) {
-				// Prefer more specific child categories before parent categories
 				const ordered = [...mccMatches].sort((a, b) => {
 					const aSpecific = a.parentId ? 1 : 0;
 					const bSpecific = b.parentId ? 1 : 0;
@@ -264,24 +420,32 @@ export function createOfflineSearchEngine(params: {
 			}
 		}
 
-		// 2. Check full raw query against Layer 1 first so curated brands containing state/city names
-		//    (e.g., "Alaska Airlines", "Texas Roadhouse", "Boston Market") match directly without
-		//    falsely stripping part of their brand name as a location!
+		// 2. Check full raw query against Layer 1 BEFORE location extraction so exact category
+		//    aliases (e.g., "mobile plan", "groceries") and curated brand names containing US
+		//    states/cities (e.g., "Alaska Airlines", "Texas Roadhouse") are preserved verbatim!
 		const directLayer1 = queryLayer1(query, limit);
-		const hasDirectExactOrStrongBrand = directLayer1.some(
-			(item) => item.kind === 'merchant' && item.score >= 50
+		const hasDirectExactCurated = directLayer1.some((entry) => entry.exactMatch);
+		const hasDirectStrongMerchant = directLayer1.some(
+			(entry) => entry.item.kind === 'merchant' && entry.item.score >= 50
 		);
-		if (hasDirectExactOrStrongBrand) {
+		if (hasDirectExactCurated || hasDirectStrongMerchant) {
+			const expanded = expandBroadCategoryResults(
+				directLayer1.map((e) => e.item),
+				limit
+			);
 			return {
 				query,
 				cleanedQuery: query,
-				results: directLayer1,
-				primaryResult: directLayer1[0],
+				results: expanded.results,
+				primaryResult: expanded.results[0],
+				...(expanded.suggestedSubcategories
+					? { suggestedSubcategories: expanded.suggestedSubcategories }
+					: {}),
 				hasCuratedMatch: true
 			};
 		}
 
-		// 3. Local US Gazetteer extraction (100% on-device; never downloads packs)
+		// 3. Local US Gazetteer trailing location extraction (100% on-device; never downloads packs)
 		let locationHint: LocationHint | undefined;
 		let cleanedQuery = query;
 		if (gazetteerIndex) {
@@ -291,19 +455,26 @@ export function createOfflineSearchEngine(params: {
 		}
 
 		// 4. Layer 1 search on cleanedQuery (or reuse directLayer1 when query unchanged)
-		const layer1Results =
+		const layer1Entries =
 			cleanedQuery === query
 				? directLayer1
 				: cleanedQuery.length > 0
 					? queryLayer1(cleanedQuery, limit)
 					: [];
 
-		if (layer1Results.length > 0) {
+		if (layer1Entries.length > 0) {
+			const expanded = expandBroadCategoryResults(
+				layer1Entries.map((e) => e.item),
+				limit
+			);
 			return {
 				query,
 				cleanedQuery: cleanedQuery || query,
-				results: layer1Results,
-				primaryResult: layer1Results[0],
+				results: expanded.results,
+				primaryResult: expanded.results[0],
+				...(expanded.suggestedSubcategories
+					? { suggestedSubcategories: expanded.suggestedSubcategories }
+					: {}),
 				...(locationHint ? { locationHint } : {}),
 				hasCuratedMatch: true
 			};
