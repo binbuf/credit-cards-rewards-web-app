@@ -1,7 +1,28 @@
-import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
 
-test.describe('Phase 4 WCAG 2.1 AA Accessibility & Static Quality Audit', () => {
-	test('verifies document semantics, landmarks, accessible names, zero overflow, and PWA metadata on desktop and mobile', async ({
+const WCAG_21_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+async function assertZeroWcagViolations(page: Page, contextLabel: string): Promise<void> {
+	// Wait for any in-flight CSS color/theme transitions to settle before measuring contrast
+	await page.evaluate(async () => {
+		await Promise.allSettled(document.getAnimations().map((a) => a.finished));
+	});
+	const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA_TAGS).analyze();
+	const summary = results.violations.map((v) => ({
+		id: v.id,
+		impact: v.impact,
+		help: v.help,
+		nodes: v.nodes.slice(0, 3).map((n) => ({
+			target: n.target,
+			failureSummary: n.failureSummary
+		}))
+	}));
+	expect(summary, `WCAG 2.1 AA violations in ${contextLabel}`).toEqual([]);
+}
+
+test.describe('Phase 4 WCAG 2.1 AA Accessibility Audit (axe-core)', () => {
+	test('passes axe-core WCAG 2.1 AA with zero violations across Home, Filtered Rankings, Overlays, and Card Page (light & dark)', async ({
 		page
 	}) => {
 		const consoleErrors: string[] = [];
@@ -11,95 +32,69 @@ test.describe('Phase 4 WCAG 2.1 AA Accessibility & Static Quality Audit', () => 
 		});
 		page.on('pageerror', (err) => pageErrors.push(err.message));
 
-		// 1. Desktop audit (1280x800)
+		// 1. Desktop Home Page — Light Mode
 		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.emulateMedia({ colorScheme: 'light' });
 		await page.goto('/', { waitUntil: 'networkidle' });
+		await assertZeroWcagViolations(page, 'Home (Desktop Light)');
 
-		const docAudit = await page.evaluate(() => {
-			const htmlLang = document.documentElement.getAttribute('lang');
-			const viewport = document.querySelector('meta[name="viewport"]')?.getAttribute('content');
-			const description = document
-				.querySelector('meta[name="description"]')
-				?.getAttribute('content');
-			const manifestHref = document.querySelector('link[rel="manifest"]')?.getAttribute('href');
-			const h1Count = document.querySelectorAll('h1').length;
-			const hasHeader = Boolean(document.querySelector('header'));
-			const hasMain = Boolean(document.querySelector('main'));
-			const hasFooter = Boolean(document.querySelector('footer'));
-
-			// Verify every visible button, link, and form control has an accessible name
-			const unnamedControls: string[] = [];
-			const controls = document.querySelectorAll<HTMLElement>(
-				'button, a[href], input, select, textarea'
-			);
-			for (const el of controls) {
-				const rect = el.getBoundingClientRect();
-				if (rect.width === 0 || rect.height === 0) continue;
-				const ariaLabel = el.getAttribute('aria-label')?.trim();
-				const ariaLabelledBy = el.getAttribute('aria-labelledby')?.trim();
-				const text = el.textContent?.trim();
-				const id = el.getAttribute('id');
-				const hasLabelEl = id ? Boolean(document.querySelector(`label[for="${id}"]`)) : false;
-				const wrappedByLabel = Boolean(el.closest('label'));
-				if (!ariaLabel && !ariaLabelledBy && !text && !hasLabelEl && !wrappedByLabel) {
-					unnamedControls.push(`${el.tagName.toLowerCase()}.${el.className.slice(0, 40)}`);
-				}
-			}
-
-			// Verify zero horizontal overflow
-			const overflowX = document.documentElement.scrollWidth - window.innerWidth;
-
-			return {
-				htmlLang,
-				viewport,
-				description,
-				manifestHref,
-				h1Count,
-				hasHeader,
-				hasMain,
-				hasFooter,
-				unnamedControls,
-				overflowX
-			};
+		// 2. Filtered Recommendation View (Curated Merchant) — Light Mode
+		const combobox = page.getByRole('combobox', {
+			name: /Search category, store, US city, or 4-digit MCC/i
 		});
+		await combobox.fill('Costco Wholesale');
+		await page.getByRole('option', { name: /Costco Wholesale/i }).first().click();
+		await expect(page.getByRole('article', { name: 'Best credit card pick' })).toBeVisible();
+		await assertZeroWcagViolations(page, 'Filtered Rankings — Curated (Light)');
 
-		expect(docAudit.htmlLang).toBe('en');
-		expect(docAudit.viewport).toContain('width=device-width');
-		expect(docAudit.description?.length ?? 0).toBeGreaterThan(20);
-		expect(docAudit.manifestHref).toContain('manifest.webmanifest');
-		expect(docAudit.h1Count).toBe(1);
-		expect(docAudit.hasHeader).toBe(true);
-		expect(docAudit.hasMain).toBe(true);
-		expect(docAudit.hasFooter).toBe(true);
-		expect(docAudit.unnamedControls).toEqual([]);
-		expect(docAudit.overflowX).toBeLessThanOrEqual(1);
+		// 3. Card Detail Sheet — Light Mode
+		await page
+			.getByRole('article', { name: 'Best credit card pick' })
+			.getByRole('link', { name: 'Breakdown' })
+			.click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await assertZeroWcagViolations(page, 'Card Detail Sheet (Light)');
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog')).toBeHidden();
 
-		// 2. Mobile 320px narrow-viewport audit (zero horizontal overflow + accessible dialog semantics)
+		// 4. Wallet Drawer — Light Mode
+		await page.getByRole('button', { name: /Open My Wallet/i }).click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await assertZeroWcagViolations(page, 'Wallet Drawer (Light)');
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog')).toBeHidden();
+
+		// 5. Settings Drawer + switch to Dark Mode
+		await page.getByRole('button', { name: /Open Settings/i }).click();
+		const settingsDialog = page.getByRole('dialog');
+		await expect(settingsDialog).toBeVisible();
+		await assertZeroWcagViolations(page, 'Settings Drawer (Light)');
+
+		await settingsDialog.getByRole('button', { name: 'dark', exact: true }).click();
+		await assertZeroWcagViolations(page, 'Settings Drawer (Dark)');
+		await page.keyboard.press('Escape');
+		await expect(settingsDialog).toBeHidden();
+
+		// 6. Home Page — Dark Mode (Mobile 390x844) + zero horizontal overflow at 320px
+		await page.getByRole('button', { name: 'All Cards' }).click();
+		await page.setViewportSize({ width: 390, height: 844 });
+		await assertZeroWcagViolations(page, 'Home (Mobile Dark)');
+
 		await page.setViewportSize({ width: 320, height: 640 });
 		const mobileOverflow = await page.evaluate(
 			() => document.documentElement.scrollWidth - window.innerWidth
 		);
 		expect(mobileOverflow).toBeLessThanOrEqual(1);
 
-		// Open Settings Drawer & verify dialog accessibility attributes + unnamed controls = []
-		await page.getByRole('button', { name: /Open Settings/i }).click();
-		const settingsDialog = page.getByRole('dialog');
-		await expect(settingsDialog).toBeVisible();
-		await expect(settingsDialog).toHaveAttribute('aria-modal', 'true');
-		const labelledBy = await settingsDialog.getAttribute('aria-labelledby');
-		expect(labelledBy).toBeTruthy();
-		await expect(page.locator(`#${labelledBy}`)).toBeVisible();
-		await page.keyboard.press('Escape');
-		await expect(settingsDialog).toBeHidden();
-
-		// 3. Standalone prerendered card page audit
+		// 7. Standalone Prerendered Card Page — Dark & Light Modes
+		await page.setViewportSize({ width: 1280, height: 800 });
 		await page.goto('/card/chase-freedom-flex', { waitUntil: 'networkidle' });
-		const cardH1Count = await page.locator('h1').count();
-		expect(cardH1Count).toBe(1);
-		const cardOverflow = await page.evaluate(
-			() => document.documentElement.scrollWidth - window.innerWidth
-		);
-		expect(cardOverflow).toBeLessThanOrEqual(1);
+		await assertZeroWcagViolations(page, 'Standalone /card/chase-freedom-flex (Dark)');
+
+		await page.getByRole('button', { name: /Open Settings/i }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'light', exact: true }).click();
+		await page.keyboard.press('Escape');
+		await assertZeroWcagViolations(page, 'Standalone /card/chase-freedom-flex (Light)');
 
 		expect(consoleErrors).toEqual([]);
 		expect(pageErrors).toEqual([]);

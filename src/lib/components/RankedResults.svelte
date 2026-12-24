@@ -154,10 +154,10 @@
 					<span
 						class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold {selection.confidence ===
 						'curated'
-							? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950'
+							? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-slate-950'
 							: selection.confidence === 'inferred'
-								? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
-								: 'bg-amber-600 text-white dark:bg-amber-400 dark:text-slate-950'}"
+								? 'bg-sky-700 text-white dark:bg-sky-500 dark:text-slate-950'
+								: 'bg-amber-800 text-white dark:bg-amber-400 dark:text-slate-950'}"
 					>
 						{#if selection.confidence === 'curated'}
 							✓ Curated
@@ -338,7 +338,7 @@
 				<button
 					type="button"
 					onclick={onOpenWalletDrawer}
-					class="inline-flex min-h-11 items-center rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950"
+					class="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800 dark:bg-sky-500 dark:text-slate-950"
 				>
 					+ Add Cards to My Wallet
 				</button>
@@ -398,7 +398,7 @@
 			class="overflow-hidden rounded-2xl border-2 border-emerald-500/80 bg-white shadow-md dark:border-emerald-500/60 dark:bg-slate-900"
 		>
 			<div
-				class="flex flex-wrap items-center justify-between gap-2 bg-emerald-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white dark:bg-emerald-500 dark:text-slate-950"
+				class="flex flex-wrap items-center justify-between gap-2 bg-emerald-700 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white dark:bg-emerald-500 dark:text-slate-950"
 			>
 				<span>#1 Best Pick · {includeConditionalBonuses ? 'Including Conditional' : 'Guaranteed Return'}</span>
 				{#if bestPick.isInWallet}
@@ -620,6 +620,7 @@
 									onclick={(e) => onOpenCard(evalItem.card, e)}
 									class="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
 								>
+									<span class="sr-only">{evalItem.card.name} details</span>
 									<CreditCardVisual
 										card={evalItem.card}
 										size="mini"

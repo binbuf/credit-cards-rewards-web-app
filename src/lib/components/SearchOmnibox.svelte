@@ -313,7 +313,7 @@
 				onclick={() => handleCategoryChip(entry.category)}
 				aria-pressed={entry.isSelected}
 				class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition {entry.isSelected
-					? 'border-sky-600 bg-sky-600 text-white shadow-xs dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950'
+					? 'border-sky-700 bg-sky-700 text-white shadow-xs dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950'
 					: 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800'}"
 			>
 				{entry.category.shortName}

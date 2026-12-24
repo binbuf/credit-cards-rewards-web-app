@@ -93,7 +93,7 @@
 				<button
 					type="button"
 					onclick={() => uiStore.openWallet()}
-					aria-label="Open My Wallet"
+					aria-label={`Wallet ${preferencesStore.value.walletCardIds.length}, Open My Wallet`}
 					class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 sm:text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
 				>
 					<span>Wallet</span>
@@ -143,7 +143,7 @@
 				financial accounts, tracking, or personal information are required.
 			</p>
 			{#if datasetStore.manifest}
-				<p class="font-mono text-[11px] text-slate-500 dark:text-slate-500">
+				<p class="font-mono text-[11px] text-slate-600 dark:text-slate-400">
 					Catalog v{datasetStore.manifest.datasetVersion} · Verified {datasetStore.manifest.latestVerifiedAt}
 				</p>
 			{/if}

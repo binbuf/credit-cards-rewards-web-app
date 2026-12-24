@@ -133,7 +133,7 @@
 							onclick={() => onThemeChange(mode as LocalUserPreferences['theme'])}
 							class="min-h-11 rounded-xl border text-xs font-semibold capitalize transition {preferences.theme ===
 							mode
-								? 'border-sky-600 bg-sky-600 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
+								? 'border-sky-700 bg-sky-700 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
 								: 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}"
 						>
 							{mode}
@@ -166,7 +166,7 @@
 						onclick={() => onValuationModeChange('cash')}
 						class="min-h-11 rounded-xl border text-xs font-semibold transition {preferences.valuationMode ===
 						'cash'
-							? 'border-sky-600 bg-sky-600 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
+							? 'border-sky-700 bg-sky-700 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
 							: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}"
 					>
 						Cash Value Preset
@@ -177,7 +177,7 @@
 						onclick={() => onValuationModeChange('travel')}
 						class="min-h-11 rounded-xl border text-xs font-semibold transition {preferences.valuationMode ===
 						'travel'
-							? 'border-sky-600 bg-sky-600 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
+							? 'border-sky-700 bg-sky-700 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
 							: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}"
 					>
 						Travel Value Preset

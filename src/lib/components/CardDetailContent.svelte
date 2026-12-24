@@ -45,6 +45,7 @@
 			state: 'unknown' | 'activated' | 'unactivated'
 		) => void;
 		onSetCapUsed: (cardId: string, capGroup: CapGroup, amountUsd: number) => void;
+		headingTag?: 'h2' | 'h3';
 	}
 
 	let {
@@ -63,7 +64,8 @@
 		onToggleChoiceRule,
 		onReconfirmPreviousQuarterChoices,
 		onSetRotationActivation,
-		onSetCapUsed
+		onSetCapUsed,
+		headingTag = 'h3'
 	}: Props = $props();
 
 	let choiceFeedback = $state<string | null>(null);
@@ -224,9 +226,9 @@
 		>
 			<div class="flex items-start justify-between gap-3">
 				<div>
-					<h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+					<svelte:element this={headingTag} class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
 						Active Purchase Breakdown
-					</h3>
+					</svelte:element>
 					{#if !evaluation.eligible}
 						<p class="mt-1 text-sm font-semibold text-rose-700 dark:text-rose-300">
 							{evaluation.ineligibleReason ?? 'Not eligible for this purchase'}
@@ -332,9 +334,9 @@
 			class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
 		>
 			<div class="flex flex-wrap items-center justify-between gap-2">
-				<h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+				<svelte:element this={headingTag} class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
 					Spending Cap Estimator
-				</h3>
+				</svelte:element>
 				<span
 					class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
 				>
@@ -401,9 +403,9 @@
 		>
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<div>
-					<h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+					<svelte:element this={headingTag} class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
 						Your Selected Bonus Categories
-					</h3>
+					</svelte:element>
 					<p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
 						{#if hasQuarterlyChoiceGroup}
 							Scoped to <strong class="text-slate-800 dark:text-slate-200">{activeQuarterLabel}</strong> — quarterly cards require reconfirmation each quarter.
@@ -461,7 +463,7 @@
 								aria-pressed={rv.selected}
 								onclick={() => handleChoiceClick(rv.rule.id)}
 								class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition {rv.selected
-									? 'border-sky-600 bg-sky-600 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
+									? 'border-sky-700 bg-sky-700 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
 									: 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}"
 							>
 								<span>{rv.selected ? '✓' : '+'}</span>
@@ -483,9 +485,9 @@
 		>
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<div>
-					<h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+					<svelte:element this={headingTag} class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
 						Rotating Category Calendar ({rotation.cadence})
-					</h3>
+					</svelte:element>
 					<p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
 						Confirm activation locally per card — previously activated cards stay eligible past the deadline.
 					</p>
@@ -516,7 +518,7 @@
 								<span class="font-bold text-slate-900 dark:text-white">{pv.period.label}</span>
 								{#if pv.isCurrent}
 									<span
-										class="rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white dark:bg-sky-400 dark:text-slate-950"
+										class="rounded-full bg-sky-700 px-2 py-0.5 text-[10px] font-bold uppercase text-white dark:bg-sky-400 dark:text-slate-950"
 									>
 										Active Now
 									</span>
@@ -573,7 +575,7 @@
 												onSetRotationActivation(card.id, rotation.id, pv.period.id, 'activated')}
 											class="min-h-11 rounded-md px-2.5 text-[11px] font-semibold transition {pv.activationState ===
 											'activated'
-												? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950'
+												? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-slate-950'
 												: 'text-slate-600 hover:text-slate-900 dark:text-slate-400'}"
 										>
 											Activated ✓
@@ -585,7 +587,7 @@
 												onSetRotationActivation(card.id, rotation.id, pv.period.id, 'unactivated')}
 											class="min-h-11 rounded-md px-2.5 text-[11px] font-semibold transition {pv.activationState ===
 											'unactivated'
-												? 'bg-rose-600 text-white dark:bg-rose-500 dark:text-slate-950'
+												? 'bg-rose-700 text-white dark:bg-rose-500 dark:text-slate-950'
 												: 'text-slate-600 hover:text-slate-900 dark:text-slate-400'}"
 										>
 											{pv.deadlinePassed ? 'Missed' : 'Not Activated'}
@@ -603,9 +605,9 @@
 	<!-- Complete Reward Rules & Stacking Terms -->
 	<section aria-label="All reward rules" class="space-y-3">
 		<div class="flex flex-wrap items-center justify-between gap-2">
-			<h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+			<svelte:element this={headingTag} class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
 				Complete Reward Rules
-			</h3>
+			</svelte:element>
 			<span
 				class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold {card.stackingMode ===
 				'additive_over_base'

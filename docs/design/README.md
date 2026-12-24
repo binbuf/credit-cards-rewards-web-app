@@ -158,27 +158,27 @@ credit-card-rewards-web-app/
 
 ## 6. Phased Delivery Roadmap
 
-### Phase 1 — Foundation, Privacy Invariants & Core Catalog (MVP)
+### Phase 1 — Foundation, Privacy Invariants & Core Catalog (MVP) *(Implemented)*
 - Scaffold SvelteKit + TypeScript + Tailwind CSS + self-hosted fonts + strict CSP + `@sveltejs/adapter-static` + Vitest + Playwright.
 - Implement Zod schemas (`src/lib/schemas/`) and build-time catalog compiler emitting content-hashed assets (`catalog.<hash>.json`, `search-index.<hash>.json`).
 - Seed initial US catalog grounded in official issuer terms: ~25–35 flagship US credit cards, ~40 hierarchical categories + MCCs, ~300–500 curated national/regional US merchants with MCC/network quirks, and active rotating schedules.
 - Configure `ci.yml` and `deploy-pages.yml` for GitHub Pages.
 
-### Phase 2 — Scoring Engine & Layers 1–2 Offline Search (MVP)
+### Phase 2 — Scoring Engine & Layers 1–2 Offline Search (MVP) *(Implemented)*
 - Implement deterministic scoring engine: unconditional vs. conditional bonuses, additive stacking (where issuer terms permit), shared & billing-cycle caps with ephemeral per-card overrides, independent purchase channel × payment method evaluation, and switchable Cash vs. Travel valuations.
 - Implement **Layer 1** (bundled MiniSearch) and **Layer 2** (local keyword-to-category inference + confidence badges: `curated` / `inferred` / `unknown` + manual category override).
 - Add Vitest coverage for quarter boundaries, exhausted/straddled caps, stacking, conditional bonuses, and unknown merchants.
 
-### Phase 3 — Mobile-First UI, Visual Card System, Accessibility & Atomic Service Worker (MVP)
+### Phase 3 — Mobile-First UI, Visual Card System, Accessibility & Atomic Service Worker (MVP) *(Implemented)*
 - Build procedural CSS/SVG credit card visuals (`<CreditCardVisual />`), Home Page card gallery, minimal-input search + optional refinements bar, filtered ranked results (unconditional-first with separate conditional potential display), and responsive Card Detail Sheet/Drawer.
 - Implement empty-wallet and no-eligible-cards states, keyboard navigation, ≥ 44×44 px touch targets, `prefers-reduced-motion` support, lightweight `localStorage` Wallet, and one-tap **"Clear All Local Data"**.
 - Implement the SvelteKit `$service-worker` with navigation HTML precaching, atomic versioned dataset updates (catalog + search index + gazetteer), explicit exclusion of optional state packs from automatic precaching, and Playwright tests for offline startup and failed updates.
 
-### Phase 4 — Automated Reward Refresh Pipeline & Freshness Governance *(Prioritized Before State Packs)*
-- Deploy `data-refresh.yml` (weekly + guarded quarter-lead checks, cached ETag state, official-terms verification workflow, reviewable PRs, maintenance issues on source errors) so accurate, current reward and rotating-quarter data is operational before expanding into geospatial packs.
-- Complete accessibility audit (WCAG 2.1 AA) and Lighthouse ≥ 95 verification.
+### Phase 4 — Automated Reward Refresh Pipeline & Freshness Governance *(Implemented — Pending Final Review)*
+- Deploy `data-refresh.yml` (weekly + guarded quarter-lead checks, cached ETag state, official-terms verification workflow, reviewable PRs, advisory & stale-card maintenance issues even without data diffs, and `always() && !cancelled()` failure-resilient maintenance alerting) so accurate, current reward and rotating-quarter data is operational before expanding into geospatial packs.
+- Complete automated accessibility audit (`@axe-core/playwright` WCAG 2.1 AA, 0 violations) and Google Lighthouse ≥ 95 verification (`npm run audit:lighthouse`, wired into `ci.yml`).
 
-### Phase 5 — Layer 3 Optional State Business Packs *(Committed Post-MVP Milestone)*
+### Phase 5 — Layer 3 Optional State Business Packs *(Planned — Committed Post-MVP Milestone)*
 - **Benchmark Prototype First:** Build and benchmark **one large state** (e.g., California) and **one small state** (e.g., Wyoming or Delaware) from Overture Maps Places (preserving source-specific `CDLA-Permissive-2.0` and `Apache-2.0` data licenses, including Foursquare contributions, with no OSM data) to validate actual compressed pack sizes, coverage, IndexedDB storage footprint, and query latency before scaling nationwide.
 - Build the **Offline Pack Manager UI** allowing users to explicitly download, update, and delete individual state packs (never auto-downloaded on search, never auto-precached by the Service Worker), with full source attribution and safe rollback on failed updates.
 - Scale CI pack generation (`build-state-packs.yml`) to all 50 US states + DC/territories as GitHub Release / Pages assets within GitHub Pages' 1 GB site and 100 GB/month bandwidth budgets, and lay groundwork for international region extensibility.

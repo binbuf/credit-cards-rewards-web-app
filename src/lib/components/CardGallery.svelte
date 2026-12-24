@@ -156,7 +156,7 @@
 				<button
 					type="button"
 					onclick={onOpenWalletDrawer}
-					class="inline-flex min-h-11 items-center rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white shadow-xs hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+					class="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white shadow-xs hover:bg-sky-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
 				>
 					+ Add Cards to My Wallet
 				</button>

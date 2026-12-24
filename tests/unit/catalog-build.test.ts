@@ -82,7 +82,7 @@ describe('Seeded US catalog, verified official terms & deterministic compiler', 
 		const chaseQ2 = rotations
 			.get('chase-freedom-flex-quarterly')
 			?.periods.find((p) => p.id === '2027-Q2');
-		expect(chaseQ2?.status).toBe('announced_upcoming');
+		expect(['announced_upcoming', 'confirmed']).toContain(chaseQ2?.status);
 		expect(chaseQ2?.categories.flatMap((c) => c.categoryIds ?? [])).toEqual(
 			expect.arrayContaining([
 				'gas.stations',

@@ -145,18 +145,45 @@ describe('Deterministic Scoring Engine', () => {
 			);
 			expect(q2GasCff.effectiveRate).toBe(5);
 
-			const q2GroceryDiscover = evaluateCard(
+			// Synthetic pending_announcement period (isolated from live Discover Q2 status)
+			// must never apply stale prior-quarter categories and must warn the user
+			const clonedCatalog = structuredClone(catalog);
+			const clonedDiscoverSched = clonedCatalog.rotations.find(
+				(r) => r.id === 'discover-it-quarterly'
+			)!;
+			clonedDiscoverSched.periods.push({
+				id: '2028-Q1',
+				label: 'Q1 2028 (Jan – Mar)',
+				startDate: '2028-01-01',
+				endDate: '2028-03-31',
+				rate: 5,
+				additiveBonusDelta: 4,
+				stackableWithStaticRules: false,
+				capGroup: {
+					id: 'disc-2028-q1-cap-fixture',
+					label: 'Q1 2028 combined $1,500 quarterly cap',
+					amountUsd: 1500,
+					period: 'quarterly',
+					postCapRate: 1,
+					assumptionDisclosure: 'Assumes $1,500 Q1 quarterly rotating cap available'
+				},
+				status: 'pending_announcement',
+				categories: [],
+				authoritativeSourceUrl: 'https://www.discover.com/credit-cards/cash-back/cashback-calendar.html'
+			});
+			const clonedIndexes = buildCatalogIndexes(clonedCatalog);
+			const pendingDiscover = evaluateCard(
 				discover,
 				createDefaultEvaluationContext({
 					categoryId: 'groceries.supermarkets',
-					referenceDate: '2027-04-01',
+					referenceDate: '2028-01-15',
 					includeConditionalBonuses: true
 				}),
-				indexes
+				clonedIndexes
 			);
-			expect(q2GroceryDiscover.effectiveRate).toBe(1);
-			expect(q2GroceryDiscover.conditionalPotential).toBeUndefined();
-			expect(q2GroceryDiscover.warnings.some((w) => /pending verification/i.test(w))).toBe(true);
+			expect(pendingDiscover.effectiveRate).toBe(1);
+			expect(pendingDiscover.conditionalPotential).toBeUndefined();
+			expect(pendingDiscover.warnings.some((w) => /pending verification/i.test(w))).toBe(true);
 		});
 
 		it('Discover Q4 2026 includes live entertainment but excludes streaming (Netflix) and gyms', () => {

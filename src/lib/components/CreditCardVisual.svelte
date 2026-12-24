@@ -255,7 +255,7 @@
 
 			<div class="flex shrink-0 items-center gap-1.5">
 				{#if card.network === 'mastercard'}
-					<span class="inline-flex items-center" aria-label="Mastercard">
+					<span class="inline-flex items-center" role="img" aria-label="Mastercard">
 						<span class="h-4 w-4 rounded-full bg-[#eb001b]/95"></span>
 						<span class="-ml-1.5 h-4 w-4 rounded-full bg-[#f79e1b]/95"></span>
 					</span>

@@ -54,6 +54,7 @@
 
 		<CardDetailContent
 			card={activeCard}
+			headingTag="h2"
 			currency={activeCurrency}
 			rotation={activeRotation}
 			inWallet={preferencesStore.hasCardInWallet(activeCard.id)}

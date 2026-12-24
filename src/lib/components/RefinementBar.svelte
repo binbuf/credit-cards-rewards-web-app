@@ -115,7 +115,7 @@
 				aria-pressed={walletOnly}
 				onclick={onWalletOnlyToggle}
 				class="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition sm:text-sm {walletOnly
-					? 'border-emerald-600 bg-emerald-600 text-white shadow-xs dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950'
+					? 'border-emerald-700 bg-emerald-700 text-white shadow-xs dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950'
 					: 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700'}"
 			>
 				<span>My Wallet</span>
@@ -143,7 +143,7 @@
 			<span>+ Refine</span>
 			{#if activeRefinementCount > 0}
 				<span
-					class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-600 px-1.5 font-mono text-[11px] font-bold text-white tabular-nums dark:bg-sky-400 dark:text-slate-950"
+					class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-700 px-1.5 font-mono text-[11px] font-bold text-white tabular-nums dark:bg-sky-400 dark:text-slate-950"
 				>
 					{activeRefinementCount}
 				</span>
@@ -229,7 +229,7 @@
 								onclick={() => onItemCostChange(amt)}
 								class="min-h-11 rounded-lg border px-2.5 font-mono text-xs tabular-nums transition {itemCostUsd ===
 								amt
-									? 'border-sky-600 bg-sky-600 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
+									? 'border-sky-700 bg-sky-700 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
 									: 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}"
 							>
 								${amt.toLocaleString('en-US')}
@@ -251,7 +251,7 @@
 								onclick={() => onChannelChange(opt.value)}
 								class="min-h-11 rounded-xl border px-3 text-xs font-medium transition {channel ===
 								opt.value
-									? 'border-sky-600 bg-sky-600 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
+									? 'border-sky-700 bg-sky-700 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
 									: 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}"
 							>
 								{opt.label}
@@ -273,7 +273,7 @@
 								onclick={() => onPaymentMethodChange(opt.value)}
 								class="min-h-11 rounded-xl border px-3 text-xs font-medium transition {paymentMethod ===
 								opt.value
-									? 'border-sky-600 bg-sky-600 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
+									? 'border-sky-700 bg-sky-700 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
 									: 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}"
 							>
 								{opt.label}

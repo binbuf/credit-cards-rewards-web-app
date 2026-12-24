@@ -189,7 +189,7 @@
 								aria-pressed={entry.inWallet}
 								onclick={() => onToggleWallet(entry.card.id)}
 								class="inline-flex min-h-11 shrink-0 items-center rounded-xl border px-3.5 text-xs font-semibold transition {entry.inWallet
-									? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950'
+									? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950'
 									: 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}"
 							>
 								{entry.inWallet ? 'In Wallet ✓' : '+ Add'}
@@ -241,7 +241,7 @@
 												}
 											}}
 											class="min-h-11 rounded-lg border px-2.5 text-[11px] font-semibold transition {choiceItem.selected
-												? 'border-sky-600 bg-sky-600 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
+												? 'border-sky-700 bg-sky-700 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'
 												: 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'}"
 										>
 											{choiceItem.selected ? '✓ ' : ''}{choiceItem.rule.label}

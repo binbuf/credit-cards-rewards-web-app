@@ -168,6 +168,22 @@ export function buildMaintenanceIssueMarkdown(summary: DataRefreshSummary): stri
 		lines.push('');
 	}
 
+	const otherAdvisorySignals = summary.advisorySignals.filter(
+		(s) => !urgentSignals.includes(s)
+	);
+	if (otherAdvisorySignals.length > 0) {
+		lines.push('### Advisory Signals & Secondary Discrepancies');
+		for (const sig of otherAdvisorySignals) {
+			lines.push(
+				`- **[${sig.severity}] ${sig.sourceId}** (\`${sig.targetFile}\`): ${sig.summary} ([Source](${sig.referenceUrl}))`
+			);
+			for (const d of sig.details) {
+				lines.push(`  - ${d}`);
+			}
+		}
+		lines.push('');
+	}
+
 	const actionFindings = summary.freshnessFindings.filter((f) => f.severity === 'action_required');
 	if (actionFindings.length > 0) {
 		lines.push('### Pending or Missing Rotation Periods');
@@ -328,11 +344,11 @@ export async function runDataRefresh(options: DataRefreshOptions = {}): Promise<
 	const hasFetchAlert = fetchResults.some(
 		(r) => r.outcome === 'error' && r.requiresMaintenanceAlert
 	);
-	const hasUrgentSignal = advisorySignals.some(
-		(s) => s.severity === 'action_required' || (s.authoritative && s.severity === 'parse_warning')
-	);
-	const hasActionFreshness = freshnessFindings.some((f) => f.severity === 'action_required');
-	const needsMaintenanceIssue = hasFetchAlert || hasUrgentSignal || hasActionFreshness;
+	const hasAnyAdvisorySignal = advisorySignals.length > 0;
+	const hasAnyFreshnessFinding = freshnessFindings.length > 0;
+	// Surface ALL actionable human-review findings (fetch alerts, advisory/annual-fee discrepancies,
+	// pending rotations, and stale-card verification warnings) even when no data/ diff PR is opened.
+	const needsMaintenanceIssue = hasFetchAlert || hasAnyAdvisorySignal || hasAnyFreshnessFinding;
 
 	const summary: DataRefreshSummary = {
 		ranAt: now.toISOString(),
