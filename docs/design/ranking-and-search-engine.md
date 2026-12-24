@@ -111,7 +111,9 @@ export interface EvaluationContext {
   // Optional local-only activation state per "<cardId>:<scheduleId>:<periodId>"; omitted = "unknown"
   // Card-scoped so cards sharing a schedule (e.g., Freedom Flex & legacy Freedom) track activation independently.
   rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
-  // Strictly ephemeral (in-memory only), keyed by CapGroup.id
+  // Strictly ephemeral (in-memory only), keyed by "<cardId>:<capGroupId>"
+  // Card-scoped so cards sharing a rotation schedule (e.g. Freedom Flex & legacy Freedom)
+  // never leak cap usage between cards while preserving shared caps within each card.
   ephemeralCapUsedByGroup: Record<string, number>;
   // Defaults to FALSE: rank by guaranteed unconditional earnings (plus user's explicitly
   // selected categories in chosenCategoriesByCard and locally confirmed "activated" periods).
@@ -183,6 +185,8 @@ export interface CardEvaluation {
 
 For each card in the catalog:
 
+0. **Discontinued Card Exclusion:**
+   - Cards with `card.provenance.status === 'discontinued'` (e.g., the retired Wells Fargo Bilt Mastercard) are **excluded from recommendations** so retired products are never suggested as cards to swipe (while remaining viewable as historical catalog references if linked directly).
 1. **Merchant Network Acceptance Check (by `channel`):**
    - Look up `merchant.acceptedNetworks[channel === 'in_store' ? 'in_store' : 'online']`.
    - If `card.network` is absent, return `eligible: false` with `ineligibleReason` (e.g., `"Costco in-store only accepts Visa"`).
@@ -217,6 +221,7 @@ For each card in the catalog:
        - `eligibility === 'requires_activation'` when `activationState === 'unknown'` (with `postDeadlineCaveat` if past deadline) OR `activationState === 'unactivated'` before deadline
        - `eligibility === 'requires_user_selection'` when **not** selected in `chosenCategoriesByCard`
        - `eligibility === 'auto_highest_category'` (e.g., Citi Custom Cash — depends on total cycle spend across categories)
+       - `eligibility === 'requires_merchant_condition'` (unverifiable merchant-specific conditions such as Booking.com's designated Apple Card booking link—never counted in unconditional ranking by default)
    - **Default (`includeConditionalBonuses: false`):**
      - Primary card return (`effectiveReturnPct`, `netRewardUsd`) is computed **strictly from the Guaranteed / Confirmed Active Bucket** so unactivated or unselected conditional cards never outrank an unconditional card by default.
      - Separately, the engine evaluates `Guaranteed + Conditional Potential`; if that yields a strictly higher return, it populates `cardEvaluation.conditionalPotential` so the UI displays the potential earnings and exact requirement/caveat separately.
@@ -225,8 +230,9 @@ For each card in the catalog:
 5. **Rule Resolution — `highest_only` vs. `additive_over_base` Stacking:**
    - **Case A (`stackingMode === 'highest_only'`):** Evaluate each candidate rule + base rate independently (accounting for its `capGroupId` and `ephemeralCapUsedByGroup`) and select the single rule maximizing effective return.
    - **Case B (`stackingMode === 'additive_over_base'`):** Start from `card.baseRate` and collect all mutually stackable candidate rules (as explicitly permitted by `stackableWithIds` / `stackableWithStaticRules`). Each component applies its `additiveBonusDelta` over its own `capGroupId` ceiling!
-6. **Cap-Straddling Math (Per Cap Group):**
-   - Let `capUsed = ephemeralCapUsedByGroup[capGroup.id] ?? 0` and remaining cap $R = \max(0, L - \text{capUsed})$.
+6. **Cap-Straddling Math (Per Card × Cap Group):**
+   - Resolve `capKey = `${card.id}:${capGroup.id}`` so shared caps apply across all rules referencing `capGroup.id` on the same card while remaining isolated from other cards sharing the same rotational schedule.
+   - Let `capUsed = ephemeralCapUsedByGroup[capKey] ?? 0` and remaining cap $R = \max(0, L - \text{capUsed})$.
    - **When `itemCostUsd` is omitted (minimal input mode):**
      - If $R > 0$: apply full bonus rate and record `assumptions.push(capGroup.assumptionDisclosure)` (e.g., *"Assumes $500 billing-cycle cap available"*).
      - If the user explicitly set `capUsed >= L` (exhausted cap): apply `postCapRate` (0 bonus delta) cleanly!

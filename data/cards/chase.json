@@ -188,7 +188,7 @@
       "region": "US",
       "currencyId": "chase-ur",
       "annualFeeUsd": 0,
-      "foreignTransactionFeePct": 3,
+      "foreignTransactionFeePct": 0,
       "baseRate": 1,
       "stackingMode": "additive_over_base",
       "capGroups": [],
@@ -232,8 +232,9 @@
       ],
       "rotationalScheduleId": "chase-freedom-flex-quarterly",
       "cardType": "personal",
-      "highlights": ["5% Quarterly Rotating", "3% Dining & Drugstores", "$0 Annual Fee"],
+      "highlights": ["5% Quarterly Rotating", "3% Dining & Drugstores", "$0 AF · $0 FTF"],
       "keyPerks": [
+        "No foreign transaction fees",
         "Cell phone protection up to $800 per claim when paying bill with card",
         "Quarterly +4% bonus stacks with +2% dining or drugstore bonus when terms overlap"
       ],

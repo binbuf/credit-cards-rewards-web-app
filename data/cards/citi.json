@@ -83,9 +83,24 @@
       "baseRate": 2,
       "stackingMode": "highest_only",
       "capGroups": [],
-      "rules": [],
+      "rules": [
+        {
+          "id": "cdc-citi-travel",
+          "label": "Citi Travel Hotels, Car Rentals & Attractions",
+          "rate": 5,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel.hotels", "travel.car_rental", "entertainment.live"],
+            "channels": ["travel_portal"]
+          },
+          "caveats": [
+            "Earns 5% total cash back (2% base + 3% bonus) on eligible hotels, car rentals, and attractions booked via Citi Travel; flights excluded."
+          ],
+          "priority": 90
+        }
+      ],
       "cardType": "personal",
-      "highlights": ["2% Flat Cash Back", "1% Buy + 1% Pay", "$0 Annual Fee"],
+      "highlights": ["2% Flat Cash Back", "5% Citi Travel (Hotels/Cars)", "$0 Annual Fee"],
       "keyPerks": [
         "Earns 1% when you buy plus 1% as you pay with no cap",
         "Earns ThankYou Points transferable when paired with Strata Premier"

@@ -93,9 +93,27 @@
             "postCapRate": 1,
             "assumptionDisclosure": "Assumes $1,500 Q2 quarterly rotating cap available"
           },
-          "status": "pending_announcement",
-          "categories": [],
-          "authoritativeSourceUrl": "https://www.chase.com/personal/credit-cards/freedom/freedomfive"
+          "status": "announced_upcoming",
+          "categories": [
+            {
+              "label": "Gas Stations",
+              "categoryIds": ["gas.stations"]
+            },
+            {
+              "label": "EV Charging",
+              "categoryIds": ["gas.ev_charging"]
+            },
+            {
+              "label": "Public Transit",
+              "categoryIds": ["travel.transit"]
+            },
+            {
+              "label": "Live Entertainment",
+              "categoryIds": ["entertainment.live"]
+            }
+          ],
+          "authoritativeSourceUrl": "https://media.chase.com/news/chase-freedom-2027-q1-categories",
+          "verifiedAt": "2026-12-24"
         }
       ]
     },
@@ -131,8 +149,8 @@
               "categoryIds": ["dining"]
             },
             {
-              "label": "Entertainment",
-              "categoryIds": ["entertainment"]
+              "label": "Live Entertainment, Movies & Attractions (excludes streaming & gyms)",
+              "categoryIds": ["entertainment.live"]
             },
             {
               "label": "Utilities",

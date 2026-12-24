@@ -94,14 +94,38 @@
       "capGroups": [],
       "rules": [
         {
-          "id": "apple-3pct-partners",
-          "label": "Apple & Select 3% Partners via Apple Pay",
+          "id": "apple-3pct-direct",
+          "label": "Direct Purchases at Apple",
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "merchantIds": ["apple-store", "nike", "uber", "uber-eats", "walgreens", "exxon-mobil", "ace-hardware", "chargepoint", "booking-com"],
+            "merchantIds": ["apple-store"]
+          },
+          "caveats": ["Applies to direct purchases at Apple Store, apple.com, App Store, and Apple services."],
+          "priority": 92
+        },
+        {
+          "id": "apple-3pct-partners",
+          "label": "Select 3% Partners via Apple Pay",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "merchantIds": ["nike", "uber", "uber-eats", "walgreens", "exxon-mobil", "ace-hardware", "chargepoint"],
             "paymentMethods": ["apple_pay"]
           },
+          "priority": 90
+        },
+        {
+          "id": "apple-3pct-booking-link",
+          "label": "Booking.com via Designated Apple Card Link",
+          "rate": 3,
+          "eligibility": "requires_merchant_condition",
+          "eligibilityNote": "Requires an eligible prepaid reservation booked through the designated Apple Card Booking.com link using Apple Pay.",
+          "match": {
+            "merchantIds": ["booking-com"],
+            "paymentMethods": ["apple_pay"]
+          },
+          "caveats": ["Direct Booking.com site/app bookings without the designated Apple Card link earn 2% via Apple Pay instead of 3%."],
           "priority": 90
         },
         {

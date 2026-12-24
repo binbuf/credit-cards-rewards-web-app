@@ -58,8 +58,8 @@ export const RotationPeriodSchema = z
 	.refine((p) => p.status === 'pending_announcement' || p.categories.length > 0, {
 		message: 'Confirmed or announced_upcoming RotationPeriod must have at least one category'
 	})
-	.refine((p) => p.status !== 'confirmed' || Boolean(p.verifiedAt), {
-		message: 'Confirmed RotationPeriod must specify verifiedAt'
+	.refine((p) => p.status === 'pending_announcement' || Boolean(p.verifiedAt), {
+		message: 'Confirmed or announced_upcoming RotationPeriod must specify verifiedAt'
 	});
 export type RotationPeriod = z.infer<typeof RotationPeriodSchema>;
 

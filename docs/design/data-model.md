@@ -157,7 +157,8 @@ export type BonusEligibility =
   | 'requires_activation'            // Must activate quarterly/promo offer (e.g., Discover it, Chase Freedom Flex)
   | 'requires_user_selection'        // User must pre-select category (e.g., BofA Customized Cash, US Bank Cash+)
   | 'auto_highest_category'          // Auto-applied ONLY if top eligible category in billing cycle (e.g., Citi Custom Cash)
-  | 'requires_issuer_portal';        // Only earned when booking through issuer travel portal
+  | 'requires_issuer_portal'         // Only earned when booking through issuer travel portal
+  | 'requires_merchant_condition';   // Unverifiable merchant-specific condition (e.g., Booking.com designated Apple Card link)
 
 export type StackingMode =
   | 'highest_only'                   // Standard: only the single highest matching rule applies
@@ -338,4 +339,4 @@ export interface LocalUserPreferences {
 }
 ```
 
-Temporary per-card spending cap adjustments (`ephemeralCapUsedByGroup: Record<string, number>`) are held **exclusively in reactive RAM** and reset automatically when the tab closes—never persisted to `localStorage` or URLs.
+Temporary per-card spending cap adjustments (`ephemeralCapUsedByGroup: Record<string, number>`, keyed by **`<cardId>:<capGroupId>`** so cards sharing a rotational schedule—such as Freedom Flex and legacy Freedom—track cap overrides independently while preserving shared caps across rules within each card) are held **exclusively in reactive RAM** and reset automatically when the tab closes—never persisted to `localStorage` or URLs.

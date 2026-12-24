@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+	CapOverrideKeySchema,
 	IsoDateSchema,
 	LocalUserPreferencesSchema,
+	makeCapOverrideKey,
 	makeRotationActivationKey,
 	RewardRuleSchema,
 	RotationPeriodSchema,
@@ -123,6 +125,22 @@ describe('Domain Zod schemas', () => {
 			}
 		});
 		expect(leakedKey.success).toBe(false);
+	});
+
+	it('enforces card-scoped cap override keys (<cardId>:<capGroupId>) to prevent shared rotation cap leakage', () => {
+		const cffCapKey = makeCapOverrideKey('chase-freedom-flex', 'cff-2026-q4-cap');
+		const legacyCapKey = makeCapOverrideKey('chase-freedom-legacy', 'cff-2026-q4-cap');
+
+		expect(cffCapKey).toBe('chase-freedom-flex:cff-2026-q4-cap');
+		expect(legacyCapKey).toBe('chase-freedom-legacy:cff-2026-q4-cap');
+		expect(cffCapKey).not.toBe(legacyCapKey);
+
+		expect(CapOverrideKeySchema.safeParse(cffCapKey).success).toBe(true);
+		expect(CapOverrideKeySchema.safeParse(legacyCapKey).success).toBe(true);
+
+		// Unscoped capGroupId without cardId must be rejected
+		expect(CapOverrideKeySchema.safeParse('cff-2026-q4-cap').success).toBe(false);
+		expect(CapOverrideKeySchema.safeParse('a:b:c').success).toBe(false);
 	});
 
 	it('preserves source-specific licensing in StatePoiPack attribution', () => {

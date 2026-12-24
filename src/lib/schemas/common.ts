@@ -47,6 +47,17 @@ export function makeRotationActivationKey(
 	return `${cardId}:${scheduleId}:${periodId}`;
 }
 
+export const CapOverrideKeySchema = z
+	.string()
+	.regex(
+		/^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$/,
+		'Must follow <cardId>:<capGroupId> format'
+	);
+
+export function makeCapOverrideKey(cardId: string, capGroupId: string): string {
+	return `${cardId}:${capGroupId}`;
+}
+
 export const IsoDateTimeSchema = z.string().datetime({ offset: true });
 
 export const RegionCodeSchema = z
@@ -80,7 +91,8 @@ export const BonusEligibilitySchema = z.enum([
 	'requires_activation',
 	'requires_user_selection',
 	'auto_highest_category',
-	'requires_issuer_portal'
+	'requires_issuer_portal',
+	'requires_merchant_condition'
 ]);
 export type BonusEligibility = z.infer<typeof BonusEligibilitySchema>;
 

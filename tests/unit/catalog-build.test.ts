@@ -41,15 +41,29 @@ describe('Seeded US catalog, verified official terms & deterministic compiler', 
 		// Verified official card updates
 		expect(cards.get('amex-platinum')?.annualFeeUsd).toBe(895);
 		expect(cards.get('chase-sapphire-reserve')?.annualFeeUsd).toBe(795);
+		expect(cards.get('chase-freedom-flex')?.foreignTransactionFeePct).toBe(0);
 		expect(cards.get('bilt-mastercard')?.provenance.status).toBe('discontinued');
 		expect(cards.get('citi-custom-cash')?.provenance.status).toBe('legacy_no_new_apps');
+
+		const doubleCashTravel = cards
+			.get('citi-double-cash')
+			?.rules.find((r) => r.id === 'cdc-citi-travel');
+		expect(doubleCashTravel?.rate).toBe(5);
+		expect(doubleCashTravel?.eligibility).toBe('requires_issuer_portal');
+
+		const appleCard = cards.get('apple-card');
+		const appleDirect = appleCard?.rules.find((r) => r.id === 'apple-3pct-direct');
+		expect(appleDirect?.match.merchantIds).toEqual(['apple-store']);
+		expect(appleDirect?.match.paymentMethods).toBeUndefined();
+		const appleBooking = appleCard?.rules.find((r) => r.id === 'apple-3pct-booking-link');
+		expect(appleBooking?.eligibility).toBe('requires_merchant_condition');
 
 		const costcoCard = cards.get('citi-costco-anywhere');
 		const costcoGasRule = costcoCard?.rules.find((r) => r.id === 'costco-gas-5pct');
 		expect(costcoGasRule?.rate).toBe(5);
 		expect(costcoGasRule?.match.merchantIds).toContain('costco-gas');
 
-		// Verified Chase Q4 2026 & Q1 2027
+		// Verified Chase Q4 2026, Q1 2027 & Q2 2027
 		const chaseQ4 = rotations
 			.get('chase-freedom-flex-quarterly')
 			?.periods.find((p) => p.id === '2026-Q4');
@@ -65,11 +79,28 @@ describe('Seeded US catalog, verified official terms & deterministic compiler', 
 			expect.arrayContaining(['groceries.supermarkets', 'entertainment.streaming'])
 		);
 
-		// Verified Discover Q4 2026 & Q1 2027
-		const discQ4 = rotations.get('discover-it-quarterly')?.periods.find((p) => p.id === '2026-Q4');
-		expect(discQ4?.categories.flatMap((c) => c.categoryIds ?? [])).toEqual(
-			expect.arrayContaining(['dining', 'entertainment', 'bills.utilities'])
+		const chaseQ2 = rotations
+			.get('chase-freedom-flex-quarterly')
+			?.periods.find((p) => p.id === '2027-Q2');
+		expect(chaseQ2?.status).toBe('announced_upcoming');
+		expect(chaseQ2?.categories.flatMap((c) => c.categoryIds ?? [])).toEqual(
+			expect.arrayContaining([
+				'gas.stations',
+				'gas.ev_charging',
+				'travel.transit',
+				'entertainment.live'
+			])
 		);
+
+		// Verified Discover Q4 2026 (live entertainment only, excluding streaming & gyms) & Q1 2027
+		const discQ4 = rotations.get('discover-it-quarterly')?.periods.find((p) => p.id === '2026-Q4');
+		const discQ4CategoryIds = discQ4?.categories.flatMap((c) => c.categoryIds ?? []) ?? [];
+		expect(discQ4CategoryIds).toEqual(
+			expect.arrayContaining(['dining', 'entertainment.live', 'bills.utilities'])
+		);
+		expect(discQ4CategoryIds).not.toContain('entertainment');
+		expect(discQ4CategoryIds).not.toContain('entertainment.streaming');
+		expect(discQ4CategoryIds).not.toContain('entertainment.fitness');
 
 		const discQ1 = rotations.get('discover-it-quarterly')?.periods.find((p) => p.id === '2027-Q1');
 		expect(discQ1?.categories.flatMap((c) => c.categoryIds ?? [])).toEqual(
