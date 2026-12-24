@@ -3,12 +3,15 @@ import { join, resolve } from 'node:path';
 import {
 	CompiledCatalogSchema,
 	DatasetManifestSchema,
+	GazetteerSchema,
 	type CompiledCatalog,
-	type DatasetManifest
+	type DatasetManifest,
+	type Gazetteer
 } from '$lib/schemas/index.js';
 
 let cachedManifest: DatasetManifest | null = null;
 let cachedCatalog: CompiledCatalog | null = null;
+let cachedGazetteer: Gazetteer | null = null;
 
 export function readCompiledManifest(): DatasetManifest {
 	if (cachedManifest) return cachedManifest;
@@ -27,4 +30,15 @@ export function readCompiledCatalog(): CompiledCatalog {
 	) as unknown;
 	cachedCatalog = CompiledCatalogSchema.parse(raw);
 	return cachedCatalog;
+}
+
+export function readCompiledGazetteer(): Gazetteer {
+	if (cachedGazetteer) return cachedGazetteer;
+	const dataDir = resolve(process.cwd(), 'static', 'data');
+	const manifest = readCompiledManifest();
+	const raw = JSON.parse(
+		readFileSync(join(dataDir, manifest.artifacts.gazetteer.file), 'utf-8')
+	) as unknown;
+	cachedGazetteer = GazetteerSchema.parse(raw);
+	return cachedGazetteer;
 }

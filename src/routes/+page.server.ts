@@ -1,11 +1,17 @@
-import { readCompiledCatalog } from '$lib/server/catalog.js';
+import {
+	readCompiledCatalog,
+	readCompiledGazetteer,
+	readCompiledManifest
+} from '$lib/server/catalog.js';
 import type { PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = () => {
+	const manifest = readCompiledManifest();
 	const catalog = readCompiledCatalog();
+	const gazetteer = readCompiledGazetteer();
 	return {
-		buildMeta: catalog.buildMeta,
-		cards: catalog.cards,
-		featuredCategories: catalog.categories.filter((c) => c.featuredOnHome)
+		manifest,
+		catalog,
+		gazetteer
 	};
 };

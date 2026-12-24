@@ -1,47 +1,161 @@
 <script lang="ts">
 	import '../app.css';
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import WalletDrawer from '$lib/components/WalletDrawer.svelte';
+	import SettingsDrawer from '$lib/components/SettingsDrawer.svelte';
+	import { purgeBrowserLocalData } from '$lib/offline/clear-local-data.js';
+	import { datasetStore } from '$lib/stores/dataset.svelte.js';
+	import { applyThemeToDocument, preferencesStore } from '$lib/stores/preferences.svelte.js';
+	import { sessionStore } from '$lib/stores/session.svelte.js';
+	import { uiStore } from '$lib/stores/ui.svelte.js';
 
 	let { children } = $props();
+
+	onMount(() => {
+		preferencesStore.init();
+		if (preferencesStore.value.walletOnlyDefault && preferencesStore.value.walletCardIds.length > 0) {
+			sessionStore.walletOnly = true;
+		}
+
+		void datasetStore.bootstrapClient();
+
+		// Listen for OS color-scheme changes when theme is set to 'system'
+		const mq =
+			typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+				? window.matchMedia('(prefers-color-scheme: dark)')
+				: null;
+		const onSchemeChange = () => {
+			if (preferencesStore.value.theme === 'system') {
+				applyThemeToDocument('system');
+			}
+		};
+		mq?.addEventListener('change', onSchemeChange);
+		return () => mq?.removeEventListener('change', onSchemeChange);
+	});
+
+	async function handleClearAllLocalData(): Promise<void> {
+		await purgeBrowserLocalData();
+		preferencesStore.resetAll();
+		sessionStore.clearAllSession();
+	}
 </script>
 
-<div class="min-h-screen flex flex-col">
+<div class="flex min-h-screen flex-col">
 	<header
-		class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90"
+		class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95"
 	>
-		<div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+		<div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
 			<a
 				href={resolve('/')}
-				class="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-slate-900 dark:text-white"
+				onclick={() => sessionStore.clearSearch()}
+				class="inline-flex min-h-11 items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 dark:text-white"
 			>
 				<span
-					class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-sky-400 dark:bg-sky-500/20"
+					class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-xs font-extrabold tracking-tight text-sky-400 dark:bg-sky-500/20"
 					aria-hidden="true"
 				>
 					CW
 				</span>
 				<span>CardWise</span>
 			</a>
-			<span
-				class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300"
-			>
-				Privacy-First · Offline-First
-			</span>
+
+			<div class="flex items-center gap-1.5 sm:gap-2">
+				{#if datasetStore.offlineReady}
+					<span
+						class="hidden rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 md:inline-flex dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300"
+					>
+						Ready Offline ✓
+					</span>
+				{/if}
+
+				<button
+					type="button"
+					onclick={() => uiStore.openWallet()}
+					aria-label="Open My Wallet"
+					class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 sm:text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+				>
+					<span>Wallet</span>
+					<span
+						class="rounded-full bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+					>
+						{preferencesStore.value.walletCardIds.length}
+					</span>
+				</button>
+
+				<button
+					type="button"
+					onclick={() => uiStore.openSettings()}
+					aria-label="Open Settings, Offline Data & Privacy"
+					class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+				>
+					<svg
+						class="h-5 w-5"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<circle cx="12" cy="12" r="3" />
+						<path
+							d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+						/>
+					</svg>
+				</button>
+			</div>
 		</div>
 	</header>
 
-	<main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+	<main class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6">
 		{@render children()}
 	</main>
 
 	<footer
 		class="border-t border-slate-200 py-6 text-center text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400"
 	>
-		<div class="mx-auto max-w-3xl px-4">
-			<p>
+		<div class="mx-auto max-w-3xl space-y-1.5 px-4">
+			<p class="font-medium text-slate-700 dark:text-slate-300">
 				Searches, purchase calculations, and wallet information remain entirely on your device. No
 				financial accounts, tracking, or personal information are required.
 			</p>
+			{#if datasetStore.manifest}
+				<p class="font-mono text-[11px] text-slate-500 dark:text-slate-500">
+					Catalog v{datasetStore.manifest.datasetVersion} · Verified {datasetStore.manifest.latestVerifiedAt}
+				</p>
+			{/if}
 		</div>
 	</footer>
 </div>
+
+{#if uiStore.walletDrawerOpen && datasetStore.catalog}
+	<WalletDrawer
+		cards={datasetStore.catalog.cards}
+		walletCardIds={preferencesStore.value.walletCardIds}
+		chosenCategoriesByCard={preferencesStore.value.chosenCategoriesByCard}
+		onClose={() => uiStore.closeAll()}
+		onToggleWallet={(cardId) => preferencesStore.toggleWalletCard(cardId)}
+		onToggleChoiceRule={(card, ruleId) => preferencesStore.toggleChoiceRule(card, ruleId)}
+	/>
+{/if}
+
+{#if uiStore.settingsDrawerOpen}
+	<SettingsDrawer
+		preferences={preferencesStore.value}
+		currencies={datasetStore.catalog?.currencies ?? []}
+		manifest={datasetStore.manifest}
+		attribution={datasetStore.catalog?.buildMeta.attribution ?? []}
+		offlineReady={datasetStore.offlineReady}
+		updateStatus={datasetStore.updateStatus}
+		updateMessage={datasetStore.updateMessage}
+		onClose={() => uiStore.closeAll()}
+		onThemeChange={(theme) => preferencesStore.setTheme(theme)}
+		onValuationModeChange={(mode) => preferencesStore.setValuationMode(mode)}
+		onCustomCppChange={(curId, cpp) => preferencesStore.setCustomCpp(curId, cpp)}
+		onResetCustomCpp={() => preferencesStore.resetAllCustomCpp()}
+		onCheckDatasetUpdate={() => datasetStore.checkForAtomicUpdate({ force: true })}
+		onClearAllLocalData={handleClearAllLocalData}
+	/>
+{/if}

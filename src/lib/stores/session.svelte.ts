@@ -1,0 +1,117 @@
+import type { PaymentMethod, PurchaseChannel } from '$lib/schemas/index.js';
+import type { LocationHint, SearchResultItem } from '$lib/search/index.js';
+import { getLocalIsoDate } from '$lib/utils/format.js';
+
+/**
+ * Strictly ephemeral in-memory session state.
+ * NEVER persisted to localStorage, IndexedDB, or URL query parameters.
+ */
+class SessionStore {
+	query = $state('');
+	activeSelection = $state<SearchResultItem | null>(null);
+	activeLocationHint = $state<LocationHint | null>(null);
+	suggestedSubcategories = $state<SearchResultItem[]>([]);
+
+	walletOnly = $state(false);
+	itemCostUsd = $state<number | undefined>(undefined);
+	channel = $state<PurchaseChannel>('in_store');
+	paymentMethod = $state<PaymentMethod>('any');
+	isForeignTransaction = $state(false);
+	/** Default OFF: unconditional-first ranking. */
+	includeConditionalBonuses = $state(false);
+
+	/**
+	 * Ephemeral per-card cap overrides keyed by `<cardId>:<capGroupId>`.
+	 * Resets automatically when the tab closes; never written to localStorage.
+	 */
+	ephemeralCapUsedByGroup = $state<Record<string, number>>({});
+
+	/** Unfiltered Home Gallery filters */
+	issuerFilter = $state<string>('all');
+	networkFilter = $state<string>('all');
+	showLegacyCards = $state(false);
+
+	/** Local calendar ISO date (YYYY-MM-DD). */
+	referenceDate = $state<string>(getLocalIsoDate());
+
+	get activeRefinementCount(): number {
+		let count = 0;
+		if (typeof this.itemCostUsd === 'number' && this.itemCostUsd > 0) count += 1;
+		if (this.channel !== 'in_store') count += 1;
+		if (this.paymentMethod !== 'any') count += 1;
+		if (this.isForeignTransaction) count += 1;
+		if (this.includeConditionalBonuses) count += 1;
+		return count;
+	}
+
+	get ephemeralOverrideCount(): number {
+		return Object.values(this.ephemeralCapUsedByGroup).filter((v) => v > 0).length;
+	}
+
+	setSelection(
+		selection: SearchResultItem | null,
+		options?: {
+			query?: string;
+			locationHint?: LocationHint | null;
+			suggestedSubcategories?: SearchResultItem[];
+		}
+	): void {
+		this.activeSelection = selection;
+		if (options?.query !== undefined) {
+			this.query = options.query;
+		}
+		this.activeLocationHint = options?.locationHint ?? null;
+		this.suggestedSubcategories = options?.suggestedSubcategories ?? [];
+	}
+
+	clearSearch(): void {
+		this.query = '';
+		this.activeSelection = null;
+		this.activeLocationHint = null;
+		this.suggestedSubcategories = [];
+	}
+
+	setItemCostUsd(amount: number | undefined): void {
+		if (amount === undefined || !Number.isFinite(amount) || amount <= 0) {
+			this.itemCostUsd = undefined;
+		} else {
+			this.itemCostUsd = Math.min(1_000_000, Math.round(amount * 100) / 100);
+		}
+	}
+
+	getCapUsed(cardId: string, capGroupId: string): number {
+		return this.ephemeralCapUsedByGroup[`${cardId}:${capGroupId}`] ?? 0;
+	}
+
+	setCapUsed(cardId: string, capGroupId: string, amountUsd: number): void {
+		const key = `${cardId}:${capGroupId}`;
+		const next = { ...this.ephemeralCapUsedByGroup };
+		if (!Number.isFinite(amountUsd) || amountUsd <= 0) {
+			delete next[key];
+		} else {
+			next[key] = Math.round(amountUsd);
+		}
+		this.ephemeralCapUsedByGroup = next;
+	}
+
+	resetRefinements(): void {
+		this.itemCostUsd = undefined;
+		this.channel = 'in_store';
+		this.paymentMethod = 'any';
+		this.isForeignTransaction = false;
+		this.includeConditionalBonuses = false;
+	}
+
+	clearAllSession(): void {
+		this.clearSearch();
+		this.walletOnly = false;
+		this.resetRefinements();
+		this.ephemeralCapUsedByGroup = {};
+		this.issuerFilter = 'all';
+		this.networkFilter = 'all';
+		this.showLegacyCards = false;
+		this.referenceDate = getLocalIsoDate();
+	}
+}
+
+export const sessionStore = new SessionStore();

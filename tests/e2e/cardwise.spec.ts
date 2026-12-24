@@ -1,0 +1,418 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', () => {
+	test('minimal-input search, confidence badges (curated/inferred/unknown), manual override, and URL hygiene', async ({
+		page
+	}) => {
+		const requestedPaths: string[] = [];
+		page.on('request', (req) => {
+			const url = new URL(req.url());
+			requestedPaths.push(url.pathname);
+		});
+
+		await page.goto('/');
+		const combobox = page.getByRole('combobox', {
+			name: /Search category, store, US city, or 4-digit MCC/i
+		});
+
+		// 1. Curated merchant with network restriction: Costco Wholesale
+		await combobox.fill('Costco Wholesale');
+		await page.getByRole('option', { name: /Costco Wholesale/i }).first().click();
+		await expect(page.getByText('✓ Curated')).toBeVisible();
+		await expect(page.getByText(/Costco Wholesale accepts Visa only in-store/i)).toBeVisible();
+		await expect(page.getByRole('article', { name: 'Best credit card pick' })).toBeVisible();
+		// URL must never leak merchant search terms
+		expect(page.url()).not.toContain('Costco');
+
+		// 2. Layer 2 inferred local merchant with US location hint (zero auto-download of /packs/*)
+		await combobox.fill("Joe's Pizza Austin TX");
+		await page.getByRole('option').first().click();
+		await expect(page.getByText('✦ Inferred')).toBeVisible();
+		await expect(page.getByText(/Detected US location:.*Texas \(TX\)/i)).toBeVisible();
+		expect(requestedPaths.some((p) => p.includes('/packs/'))).toBe(false);
+		expect(page.url()).not.toContain('Joe');
+		expect(page.url()).not.toContain('Austin');
+
+		// 3. Unknown merchant fallback + manual category override
+		await combobox.fill('Acme Holdings LLC');
+		await page.getByRole('option').first().click();
+		await expect(page.getByText('? Category Unknown')).toBeVisible();
+		await page.getByRole('button', { name: 'Pick Category' }).click();
+		await page.getByLabel('Choose exact spending category').fill('Supermarkets');
+		await page.getByRole('button', { name: 'US Supermarkets' }).click();
+		await expect(page.getByText('✓ Curated')).toBeVisible();
+		await expect(page.getByText(/Blue Cash Preferred/i).first()).toBeVisible();
+
+		// 4. Optional refinements ($ amount) + URL hygiene
+		await page.getByRole('button', { name: /\+ Refine/i }).click();
+		await page.getByLabel('Purchase Amount (optional)').fill('500');
+		await expect(page.getByText(/\+\$30\.00/)).toBeVisible();
+		expect(page.url()).not.toContain('500');
+	});
+
+	test('unconditional-first ranking, card-scoped 3-state activation, and ephemeral cap slider', async ({
+		page
+	}) => {
+		await page.goto('/');
+
+		// Select Groceries chip -> Amex Blue Cash Preferred (6% unconditional) beats unactivated rotating cards
+		await page.getByRole('group', { name: 'Quick categories' }).getByRole('button', { name: 'Groceries' }).click();
+		const hero = page.getByRole('article', { name: 'Best credit card pick' });
+		await expect(hero).toContainText('Blue Cash Preferred');
+		await expect(hero).toContainText('6.0%');
+
+		// Open Blue Cash Preferred detail sheet & adjust ephemeral cap slider to exhausted ($6,000)
+		await hero.getByRole('link', { name: 'Breakdown' }).click();
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toBeVisible();
+		await expect(dialog.getByText('Temporary — not saved to your device')).toBeVisible();
+
+		const slider = dialog.locator('input[type="range"]').first();
+		await slider.fill('6000');
+		await slider.dispatchEvent('input');
+		await expect(dialog.getByText(/Cap exhausted/i).first()).toBeVisible();
+
+		// Verify ephemeral cap usage is NEVER written to localStorage
+		const rawPrefs = await page.evaluate(() => localStorage.getItem('cardwise:v1:prefs'));
+		expect(rawPrefs ?? '').not.toContain('6000');
+		expect(rawPrefs ?? '').not.toContain('ephemeral');
+
+		// Close detail sheet via Escape
+		await page.keyboard.press('Escape');
+		await expect(dialog).toBeHidden();
+
+		// Test 3-state card-scoped activation on Chase Freedom Flex
+		await page.getByRole('button', { name: 'All Cards' }).click();
+		await page.getByRole('link', { name: /Chase Freedom Flex/i }).first().click();
+		const cffDialog = page.getByRole('dialog');
+		await expect(cffDialog).toBeVisible();
+		const activationGroup = cffDialog.getByRole('group', { name: /Activation status for/i }).first();
+		await activationGroup.getByRole('button', { name: 'Activated ✓' }).click();
+
+		const storedAfterActivate = await page.evaluate(() =>
+			JSON.parse(localStorage.getItem('cardwise:v1:prefs') ?? '{}')
+		);
+		const keys = Object.keys(storedAfterActivate.rotationActivationByPeriod ?? {});
+		expect(keys.some((k) => k.startsWith('chase-freedom-flex:'))).toBe(true);
+		expect(keys.some((k) => k.startsWith('chase-freedom-legacy:'))).toBe(false);
+	});
+
+	test('empty wallet state and no-eligible-wallet-cards state at Costco in-store', async ({
+		page
+	}) => {
+		await page.goto('/');
+
+		// Enable My Wallet filter toggle with empty wallet
+		await page.getByRole('button', { name: /^My Wallet/i }).click();
+		await expect(page.getByRole('heading', { name: 'Your wallet is empty' })).toBeVisible();
+		await expect(page.getByRole('button', { name: '+ Add Cards to My Wallet' })).toBeVisible();
+
+		// Add ONLY American Express Gold Card to wallet
+		await page.getByRole('button', { name: '+ Add Cards to My Wallet' }).click();
+		const walletDialog = page.getByRole('dialog');
+		await expect(walletDialog).toBeVisible();
+		await walletDialog.getByLabel('Filter cards to add to wallet').fill('American Express Gold');
+		await walletDialog.getByRole('button', { name: '+ Add' }).first().click();
+		await walletDialog.getByRole('button', { name: 'Done' }).click();
+		await expect(walletDialog).toBeHidden();
+
+		// Search Costco Wholesale (in-store: Visa only) while My Wallet filter is ON
+		const combobox = page.getByRole('combobox', {
+			name: /Search category, store, US city, or 4-digit MCC/i
+		});
+		await combobox.fill('Costco Wholesale');
+		await page.getByRole('option', { name: /Costco Wholesale/i }).first().click();
+
+		await expect(
+			page.getByRole('heading', { name: 'None of your wallet cards are accepted here' })
+		).toBeVisible();
+		await expect(page.getByText(/accepts Visa only/i).first()).toBeVisible();
+
+		// One-tap recovery shows eligible Visa cards outside wallet
+		await page.getByRole('button', { name: 'Show Eligible Cards Outside My Wallet' }).click();
+		await expect(page.getByRole('article', { name: 'Best credit card pick' })).toBeVisible();
+	});
+
+	test('offline startup, Service Worker precache hygiene (no /packs/*), and offline Layer 1 & 2 search', async ({
+		context,
+		page
+	}) => {
+		const pageErrors: string[] = [];
+		page.on('pageerror', (err) => pageErrors.push(err.message));
+
+		await page.goto('/');
+		// Wait for Service Worker to register, activate, and claim control
+		const swState = await page.evaluate(async () => {
+			if (!('serviceWorker' in navigator)) return { supported: false };
+			const reg = await navigator.serviceWorker.ready;
+			// Ensure controller is attached
+			if (!navigator.serviceWorker.controller) {
+				await new Promise<void>((resolve) => {
+					const timer = setTimeout(resolve, 2500);
+					navigator.serviceWorker.addEventListener(
+						'controllerchange',
+						() => {
+							clearTimeout(timer);
+							resolve();
+						},
+						{ once: true }
+					);
+				});
+			}
+			const cacheNames = await caches.keys();
+			const allUrls: string[] = [];
+			for (const name of cacheNames) {
+				const c = await caches.open(name);
+				const reqs = await c.keys();
+				for (const r of reqs) {
+					allUrls.push(new URL(r.url).pathname);
+				}
+			}
+			return {
+				supported: true,
+				active: Boolean(reg.active),
+				cacheNames,
+				allUrls
+			};
+		});
+
+		expect(swState.supported).toBe(true);
+		expect(swState.active).toBe(true);
+		// Prerendered navigation routes precached
+		expect(swState.allUrls?.some((u) => u === '/' || u.endsWith('/'))).toBe(true);
+		expect(swState.allUrls?.some((u) => u.includes('/card/chase-freedom-flex'))).toBe(true);
+		// Optional Layer 3 state packs MUST NEVER be precached
+		expect(swState.allUrls?.some((u) => u.includes('/packs/'))).toBe(false);
+		// Atomic dataset cache present
+		expect(swState.cacheNames?.some((n) => n.startsWith('cardwise-dataset-'))).toBe(true);
+
+		// Go completely offline and verify cold reloads + Layer 1 & Layer 2 searches work!
+		await context.setOffline(true);
+
+		await page.reload();
+		await expect(page.getByRole('heading', { name: 'Best Card for Any Purchase' })).toBeVisible();
+
+		const combobox = page.getByRole('combobox', {
+			name: /Search category, store, US city, or 4-digit MCC/i
+		});
+		await combobox.fill('Costco');
+		await page.getByRole('option', { name: /Costco Wholesale/i }).first().click();
+		await expect(page.getByText('✓ Curated')).toBeVisible();
+
+		await combobox.fill("Joe's Pizza Seattle WA");
+		await page.getByRole('option').first().click();
+		await expect(page.getByText('✦ Inferred')).toBeVisible();
+
+		// Navigate offline to a prerendered card page
+		await page.goto('/card/chase-freedom-flex');
+		await expect(page.getByRole('heading', { name: 'Chase Freedom Flex' })).toBeVisible();
+		expect(pageErrors).toEqual([]);
+
+		await context.setOffline(false);
+	});
+
+	test('atomic failed dataset update discards staging cache and preserves working offline dataset', async ({
+		browser
+	}) => {
+		// Block SW in this test context so Playwright context.route() deterministically intercepts
+		// every /data/* fetch (Chromium SW process bypasses Playwright route handlers by default).
+		const context = await browser.newContext({ serviceWorkers: 'block' });
+		const page = await context.newPage();
+
+		try {
+			let simulateBrokenUpdate = false;
+			await context.route('**/data/**', async (route) => {
+				if (!simulateBrokenUpdate) {
+					await route.continue();
+					return;
+				}
+				const url = route.request().url();
+				if (url.endsWith('/data/manifest.json')) {
+					await route.fulfill({
+						status: 200,
+						contentType: 'application/json',
+						body: JSON.stringify({
+							schemaVersion: 1,
+							datasetVersion: '999999999999',
+							compilerVersion: '1.0.0',
+							latestVerifiedAt: '2026-12-24',
+							artifacts: {
+								catalog: {
+									file: 'catalog.999999999999.json',
+									sha256: 'a'.repeat(64),
+									bytes: 1234
+								},
+								searchIndex: {
+									file: 'search-index.999999999999.json',
+									sha256: 'b'.repeat(64),
+									bytes: 1234
+								},
+								gazetteer: {
+									file: 'gazetteer-us.999999999999.json',
+									sha256: 'c'.repeat(64),
+									bytes: 1234
+								}
+							}
+						})
+					});
+					return;
+				}
+				if (url.endsWith('/data/search-index.999999999999.json')) {
+					await route.fulfill({ status: 500, body: 'Internal Server Error' });
+					return;
+				}
+				if (
+					url.endsWith('/data/catalog.999999999999.json') ||
+					url.endsWith('/data/gazetteer-us.999999999999.json')
+				) {
+					await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+					return;
+				}
+				await route.continue();
+			});
+
+			await page.goto('/', { waitUntil: 'networkidle' });
+			await expect(page.getByText('Ready Offline ✓')).toBeVisible();
+			// Wait until initial atomic dataset manifest commit completes
+			let initialVersion: string | null = null;
+			await expect
+				.poll(
+					async () => {
+						initialVersion = await page.evaluate(async () => {
+							const meta = await caches.open('cardwise-dataset-meta');
+							const res = await meta.match('/__cardwise_internal__/active-manifest.json');
+							if (!res) return null;
+							const parsed = (await res.json()) as { datasetVersion: string };
+							return parsed.datasetVersion;
+						});
+						return initialVersion;
+					},
+					{ timeout: 10000 }
+				)
+				.toBeTruthy();
+
+			// Flip on partial broken deployment (catalog & gazetteer 200, search-index 500)
+			simulateBrokenUpdate = true;
+
+			// Trigger manual atomic update check in Settings Drawer
+			await page.getByRole('button', { name: /Open Settings/i }).click();
+			const settingsDialog = page.getByRole('dialog');
+			await settingsDialog.getByRole('button', { name: 'Check for Dataset Updates' }).click();
+
+			await expect(
+				settingsDialog.getByText(new RegExp(`Kept working offline dataset v${initialVersion}`))
+			).toBeVisible();
+
+			// Confirm staging cache was cleaned up and active version is unchanged
+			const cacheCheck = await page.evaluate(async () => {
+				const keys = await caches.keys();
+				const meta = await caches.open('cardwise-dataset-meta');
+				const res = await meta.match('/__cardwise_internal__/active-manifest.json');
+				const parsed = res ? ((await res.json()) as { datasetVersion: string }) : null;
+				return {
+					hasStaging: keys.some((k) => k.startsWith('cardwise-dataset-staging-')),
+					activeVersion: parsed?.datasetVersion ?? null
+				};
+			});
+			expect(cacheCheck.hasStaging).toBe(false);
+			expect(cacheCheck.activeVersion).toBe(initialVersion);
+		} finally {
+			await context.close();
+		}
+	});
+
+	test('keyboard navigation, focus trap, mobile touch targets >= 44px, reduced motion, and Clear All Local Data', async ({
+		page
+	}) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/');
+
+		// 1. Reduced motion check
+		const transitionDuration = await page
+			.getByRole('button', { name: /Open My Wallet/i })
+			.evaluate((el) => getComputedStyle(el).transitionDuration);
+		expect(transitionDuration === '0s' || transitionDuration === '0.00001s' || Number.parseFloat(transitionDuration) <= 0.001).toBe(true);
+
+		// 2. Touch target >= 44px check across primary mobile controls
+		const primaryTargets = [
+			page.getByRole('button', { name: /Open My Wallet/i }),
+			page.getByRole('button', { name: /Open Settings/i }),
+			page.getByRole('group', { name: 'Quick categories' }).getByRole('button').first(),
+			page.getByRole('button', { name: /\+ Refine/i }),
+			page.getByRole('button', { name: /\+ Wallet/i }).first()
+		];
+		for (const locator of primaryTargets) {
+			const box = await locator.boundingBox();
+			expect(box).not.toBeNull();
+			expect(box!.height).toBeGreaterThanOrEqual(44);
+		}
+
+		// 3. Keyboard autocomplete navigation (ArrowDown + Enter)
+		const combobox = page.getByRole('combobox', {
+			name: /Search category, store, US city, or 4-digit MCC/i
+		});
+		await combobox.click();
+		await combobox.fill('Dining');
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('Enter');
+		await expect(page.getByRole('article', { name: 'Best credit card pick' })).toBeVisible();
+
+		// 4. Focus trap & Escape restoration in Wallet Drawer
+		const walletTrigger = page.getByRole('button', { name: /Open My Wallet/i });
+		await walletTrigger.click();
+		const walletDialog = page.getByRole('dialog');
+		await expect(walletDialog).toBeVisible();
+
+		// Add a card & test Tab stays inside dialog
+		await walletDialog.getByRole('button', { name: '+ Add' }).first().click();
+		await page.keyboard.press('Tab');
+		const focusInsideDialog = await page.evaluate(() => {
+			const dlg = document.querySelector('[role="dialog"]');
+			return Boolean(dlg && dlg.contains(document.activeElement));
+		});
+		expect(focusInsideDialog).toBe(true);
+
+		await page.keyboard.press('Escape');
+		await expect(walletDialog).toBeHidden();
+		await expect(walletTrigger).toBeFocused();
+
+		// 5. Seed dummy IndexedDB & localStorage state, then run single "Clear All Local Data"
+		await page.evaluate(async () => {
+			await new Promise<void>((resolve) => {
+				const req = indexedDB.open('cardwise-state-packs', 1);
+				req.onupgradeneeded = () => {
+					req.result.createObjectStore('packs');
+				};
+				req.onsuccess = () => {
+					req.result.close();
+					resolve();
+				};
+				req.onerror = () => resolve();
+			});
+		});
+
+		await page.getByRole('button', { name: /Open Settings/i }).click();
+		const settingsDialog = page.getByRole('dialog');
+		await settingsDialog.getByRole('button', { name: 'Clear All Local Data' }).click();
+		await settingsDialog.getByRole('button', { name: 'Confirm Clear All Data' }).click();
+
+		await expect(
+			settingsDialog.getByText(
+				'All local wallet data, preferences, and downloaded packs have been cleared.'
+			)
+		).toBeVisible();
+
+		const afterClear = await page.evaluate(async () => {
+			const prefs = localStorage.getItem('cardwise:v1:prefs');
+			const dbs =
+				typeof indexedDB.databases === 'function' ? await indexedDB.databases() : [];
+			return {
+				prefs,
+				hasPacksDb: dbs.some((d) => d.name === 'cardwise-state-packs')
+			};
+		});
+		expect(afterClear.prefs).toBeNull();
+		expect(afterClear.hasPacksDb).toBe(false);
+	});
+});

@@ -1,111 +1,302 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { pushState, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import CardDetailSheet from '$lib/components/CardDetailSheet.svelte';
+	import CardGallery from '$lib/components/CardGallery.svelte';
+	import RankedResults from '$lib/components/RankedResults.svelte';
+	import RefinementBar from '$lib/components/RefinementBar.svelte';
+	import SearchOmnibox from '$lib/components/SearchOmnibox.svelte';
+	import { buildCatalogIndexes, evaluateCatalog, type EvaluationContext } from '$lib/engine/index.js';
+	import type { CreditCard } from '$lib/schemas/index.js';
+	import type { LocationHint, SearchResultItem } from '$lib/search/index.js';
+	import { datasetStore } from '$lib/stores/dataset.svelte.js';
+	import { preferencesStore } from '$lib/stores/preferences.svelte.js';
+	import { sessionStore } from '$lib/stores/session.svelte.js';
+	import { uiStore } from '$lib/stores/ui.svelte.js';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
+
+	// Hydrate datasetStore synchronously from prerendered data so SSR & cold offline load work instantly
+	$effect.pre(() => {
+		datasetStore.hydrateInitial({
+			catalog: data.catalog,
+			manifest: data.manifest,
+			gazetteer: data.gazetteer
+		});
+	});
+
+	let activeCatalog = $derived(datasetStore.catalog ?? data.catalog);
+	let ssrFallbackIndexes = $derived(buildCatalogIndexes(data.catalog));
+	let activeIndexes = $derived(datasetStore.indexes ?? ssrFallbackIndexes);
+	let activeSearchEngine = $derived(datasetStore.searchEngine);
+
+	let featuredCategories = $derived(
+		activeCatalog.categories.filter((c) => c.featuredOnHome)
+	);
+
+	// Optional deep-link category support (?category=<curatedCategoryId>) — client-only for static prerender safety
+	onMount(() => {
+		const params = new URLSearchParams(window.location.search);
+		const catParam = params.get('category');
+		if (catParam && activeSearchEngine && !sessionStore.activeSelection) {
+			const manual = activeSearchEngine.createManualCategorySelection(catParam);
+			if (manual) {
+				sessionStore.setSelection(manual, { query: manual.label });
+			}
+		}
+	});
+
+	let evaluationResult = $derived.by(() => {
+		const sel = sessionStore.activeSelection;
+		if (!sel || !activeIndexes) return null;
+
+		const ctx: EvaluationContext = {
+			categoryId: sel.categoryId,
+			searchConfidence: sel.confidence,
+			...(sel.merchant ? { merchant: sel.merchant } : {}),
+			queryLabel: sel.label,
+			...(sessionStore.itemCostUsd !== undefined ? { itemCostUsd: sessionStore.itemCostUsd } : {}),
+			channel: sessionStore.channel,
+			paymentMethod: sessionStore.paymentMethod,
+			isForeignTransaction: sessionStore.isForeignTransaction,
+			valuationMode: preferencesStore.value.valuationMode,
+			customCppByCurrency: preferencesStore.value.customCppByCurrency,
+			walletCardIds: preferencesStore.walletSet,
+			chosenCategoriesByCard: preferencesStore.value.chosenCategoriesByCard,
+			rotationActivationByPeriod: preferencesStore.value.rotationActivationByPeriod,
+			ephemeralCapUsedByGroup: sessionStore.ephemeralCapUsedByGroup,
+			includeConditionalBonuses: sessionStore.includeConditionalBonuses,
+			referenceDate: sessionStore.referenceDate
+		};
+
+		return evaluateCatalog(activeIndexes, ctx);
+	});
+
+	// Shallow-routed Card Detail Sheet state
+	let fallbackSelectedSlug = $state<string | null>(null);
+	let selectedCardSlug = $derived(page.state.selectedCardSlug ?? fallbackSelectedSlug);
+	let selectedCard = $derived(
+		selectedCardSlug ? activeCatalog.cards.find((c) => c.id === selectedCardSlug) ?? null : null
+	);
+	let selectedCardEvaluation = $derived(
+		selectedCard && evaluationResult
+			? evaluationResult.evaluations.find((e) => e.card.id === selectedCard.id)
+			: undefined
+	);
+
+	function syncUrlCategory(categoryId: string | null): void {
+		try {
+			const baseHome = resolve('/');
+			const target = categoryId
+				? `${baseHome}?category=${encodeURIComponent(categoryId)}`
+				: baseHome;
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- Built directly from resolve('/')
+			replaceState(target, page.state);
+		} catch {
+			// Ignore if history API unavailable
+		}
+	}
+
+	function handleSelectSearchItem(
+		item: SearchResultItem,
+		meta: {
+			queryText: string;
+			locationHint?: LocationHint;
+			suggestedSubcategories?: SearchResultItem[];
+			isCategoryChip?: boolean;
+		}
+	): void {
+		sessionStore.setSelection(item, {
+			query: meta.queryText,
+			locationHint: meta.locationHint ?? null,
+			suggestedSubcategories: meta.suggestedSubcategories ?? []
+		});
+		// URL Hygiene: ONLY canonical category IDs from explicit category chips may appear in URL;
+		// NEVER encode merchant names, local place strings, amounts, or refinements in URL!
+		if (meta.isCategoryChip && item.kind === 'category') {
+			syncUrlCategory(item.categoryId);
+		} else {
+			syncUrlCategory(null);
+		}
+	}
+
+	function handleClearSearch(): void {
+		sessionStore.clearSearch();
+		syncUrlCategory(null);
+	}
+
+	function handleOverrideCategory(categoryId: string): void {
+		if (!activeSearchEngine || !sessionStore.activeSelection) return;
+		const manual = activeSearchEngine.createManualCategorySelection(categoryId, {
+			label: sessionStore.activeSelection.label,
+			...(sessionStore.activeSelection.merchant
+				? { merchant: sessionStore.activeSelection.merchant }
+				: {})
+		});
+		if (manual) {
+			sessionStore.setSelection(manual, {
+				locationHint: sessionStore.activeLocationHint,
+				suggestedSubcategories: []
+			});
+		}
+	}
+
+	function handleOpenCardSheet(card: CreditCard, event?: MouseEvent): void {
+		if (event) {
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+				return;
+			}
+			event.preventDefault();
+		}
+		try {
+			pushState(resolve('/card/[slug]', { slug: card.id }), {
+				selectedCardSlug: card.id
+			});
+			fallbackSelectedSlug = null;
+		} catch {
+			fallbackSelectedSlug = card.id;
+		}
+	}
+
+	function handleCloseCardSheet(): void {
+		if (page.state.selectedCardSlug) {
+			history.back();
+		} else {
+			fallbackSelectedSlug = null;
+		}
+	}
 </script>
 
 <svelte:head>
-	<title>CardWise — US Credit Card Rewards Optimizer</title>
+	<title>CardWise — Privacy-First US Credit Card Rewards Optimizer</title>
 </svelte:head>
 
-<section class="mb-8 space-y-4">
-	<div class="space-y-2">
-		<h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-			US Credit Card Rewards Catalog
-		</h1>
-		<p class="max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-			Phase 1 foundation live with
-			<span class="font-mono font-semibold tabular-nums">{data.buildMeta.counts.cards}</span>
-			cards,
-			<span class="font-mono font-semibold tabular-nums">{data.buildMeta.counts.categories}</span>
-			categories, and
-			<span class="font-mono font-semibold tabular-nums">{data.buildMeta.counts.merchants}</span>
-			curated US merchants (dataset
-			<code class="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs dark:bg-slate-800">
-				v{data.buildMeta.datasetVersion}
-			</code>).
-		</p>
-	</div>
+<div class="space-y-6">
+	<!-- Hero Header & Sticky Search Surface -->
+	<section class="space-y-4">
+		<div class="space-y-1">
+			<h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+				Best Card for Any Purchase
+			</h1>
+			<p class="max-w-2xl text-sm text-slate-600 dark:text-slate-400">
+				Type a spending category, US store, city, or 4-digit MCC. Instant local ranking — no
+				accounts, no tracking, works offline.
+			</p>
+		</div>
 
-	<div class="flex flex-wrap gap-2" aria-label="Featured categories">
-		{#each data.featuredCategories as category (category.id)}
-			<span
-				class="inline-flex min-h-11 items-center rounded-full border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-			>
-				{category.shortName}
-			</span>
-		{/each}
-	</div>
-</section>
+		<div
+			class="sticky top-[61px] z-20 -mx-4 border-y border-slate-200/80 bg-slate-50/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:bg-white/95 sm:p-4 sm:shadow-xs dark:border-slate-800 dark:bg-slate-950/95 sm:dark:bg-slate-900/95"
+		>
+			<div class="space-y-3">
+				<SearchOmnibox
+					searchEngine={activeSearchEngine}
+					{featuredCategories}
+					query={sessionStore.query}
+					activeSelection={sessionStore.activeSelection}
+					onQueryChange={(v) => (sessionStore.query = v)}
+					onSelect={handleSelectSearchItem}
+					onClear={handleClearSearch}
+				/>
 
-<section aria-label="Credit cards">
-	<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-		{#each data.cards as card (card.id)}
-			<a
-				href={resolve('/card/[slug]', { slug: card.id })}
-				class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-slate-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
-			>
-				<div
-					class="relative flex aspect-[1.586/1] flex-col justify-between p-4"
-					style="background: {card.visual.backgroundCss};"
-				>
-					<div class="flex items-start justify-between gap-2">
-						<span
-							class="text-xs font-semibold uppercase tracking-wider {card.visual.textColor === 'light'
-								? 'text-white/90'
-								: 'text-slate-900/90'}"
-						>
-							{card.issuerName}
-						</span>
-						<span
-							class="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold uppercase {card
-								.visual.textColor === 'light'
-								? 'bg-black/25 text-white'
-								: 'bg-white/60 text-slate-900'}"
-						>
-							{card.network}
-						</span>
-					</div>
-					<div>
-						<p
-							class="text-base font-bold leading-snug {card.visual.textColor === 'light'
-								? 'text-white'
-								: 'text-slate-900'}"
-						>
-							{card.name}
-						</p>
-						<p
-							class="mt-1 font-mono text-xs tabular-nums {card.visual.textColor === 'light'
-								? 'text-white/80'
-								: 'text-slate-800/80'}"
-						>
-							{card.annualFeeUsd === 0 ? '$0/yr' : `$${card.annualFeeUsd}/yr`} · {card.baseRate}x base
-						</p>
-					</div>
-				</div>
+				<RefinementBar
+					valuationMode={preferencesStore.value.valuationMode}
+					walletOnly={sessionStore.walletOnly}
+					walletCount={preferencesStore.value.walletCardIds.length}
+					itemCostUsd={sessionStore.itemCostUsd}
+					channel={sessionStore.channel}
+					paymentMethod={sessionStore.paymentMethod}
+					isForeignTransaction={sessionStore.isForeignTransaction}
+					includeConditionalBonuses={sessionStore.includeConditionalBonuses}
+					activeRefinementCount={sessionStore.activeRefinementCount}
+					onValuationModeChange={(mode) => preferencesStore.setValuationMode(mode)}
+					onWalletOnlyToggle={() => (sessionStore.walletOnly = !sessionStore.walletOnly)}
+					onItemCostChange={(amt) => sessionStore.setItemCostUsd(amt)}
+					onChannelChange={(ch) => (sessionStore.channel = ch)}
+					onPaymentMethodChange={(pm) => (sessionStore.paymentMethod = pm)}
+					onForeignToggle={() =>
+						(sessionStore.isForeignTransaction = !sessionStore.isForeignTransaction)}
+					onConditionalToggle={() =>
+						(sessionStore.includeConditionalBonuses = !sessionStore.includeConditionalBonuses)}
+					onResetRefinements={() => sessionStore.resetRefinements()}
+				/>
+			</div>
+		</div>
+	</section>
 
-				<div class="flex flex-1 flex-col justify-between gap-3 p-4">
-					<ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
-						{#each card.highlights as highlight (highlight)}
-							<li>• {highlight}</li>
-						{/each}
-					</ul>
-					{#if card.provenance.status === 'legacy_no_new_apps'}
-						<span
-							class="inline-flex w-fit rounded bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200"
-						>
-							Legacy card
-						</span>
-					{:else if card.provenance.status === 'discontinued'}
-						<span
-							class="inline-flex w-fit rounded bg-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-300"
-						>
-							Discontinued
-						</span>
-					{/if}
-				</div>
-			</a>
-		{/each}
-	</div>
-</section>
+	<!-- Main Content: Filtered Recommendations OR Default All-Cards Showcase -->
+	{#if sessionStore.activeSelection && evaluationResult && activeIndexes}
+		<RankedResults
+			selection={sessionStore.activeSelection}
+			{evaluationResult}
+			categories={activeCatalog.categories}
+			currencyById={activeIndexes.currencyById}
+			walletOnly={sessionStore.walletOnly}
+			walletCount={preferencesStore.value.walletCardIds.length}
+			itemCostUsd={sessionStore.itemCostUsd}
+			channel={sessionStore.channel}
+			includeConditionalBonuses={sessionStore.includeConditionalBonuses}
+			locationHint={sessionStore.activeLocationHint}
+			suggestedSubcategories={sessionStore.suggestedSubcategories}
+			onSelectSubcategory={(sub) =>
+				sessionStore.setSelection(sub, {
+					locationHint: sessionStore.activeLocationHint,
+					suggestedSubcategories: sessionStore.suggestedSubcategories
+				})}
+			onOverrideCategory={handleOverrideCategory}
+			onToggleWallet={(cardId) => preferencesStore.toggleWalletCard(cardId)}
+			onOpenCard={handleOpenCardSheet}
+			onSetRotationActivation={(cardId, schedId, perId, state) =>
+				preferencesStore.setRotationActivation(cardId, schedId, perId, state)}
+			onOpenWalletDrawer={() => uiStore.openWallet()}
+			onShowAllCardsScope={() => (sessionStore.walletOnly = false)}
+			onEnableConditionalBonuses={() => (sessionStore.includeConditionalBonuses = true)}
+			onOpenSettings={() => uiStore.openSettings()}
+			onClearSearch={handleClearSearch}
+		/>
+	{:else if activeIndexes}
+		<CardGallery
+			cards={activeCatalog.cards}
+			rotationById={activeIndexes.rotationById}
+			walletSet={preferencesStore.walletSet}
+			walletOnly={sessionStore.walletOnly}
+			issuerFilter={sessionStore.issuerFilter}
+			networkFilter={sessionStore.networkFilter}
+			showLegacyCards={sessionStore.showLegacyCards}
+			referenceDate={sessionStore.referenceDate}
+			onIssuerFilterChange={(v) => (sessionStore.issuerFilter = v)}
+			onNetworkFilterChange={(v) => (sessionStore.networkFilter = v)}
+			onShowLegacyChange={(v) => (sessionStore.showLegacyCards = v)}
+			onToggleWallet={(cardId) => preferencesStore.toggleWalletCard(cardId)}
+			onOpenCard={handleOpenCardSheet}
+			onOpenWalletDrawer={() => uiStore.openWallet()}
+			onBrowseAll={() => (sessionStore.walletOnly = false)}
+		/>
+	{/if}
+</div>
+
+{#if selectedCard && activeIndexes}
+	<CardDetailSheet
+		card={selectedCard}
+		currency={activeIndexes.currencyById.get(selectedCard.currencyId)}
+		rotation={selectedCard.rotationalScheduleId
+			? activeIndexes.rotationById.get(selectedCard.rotationalScheduleId)
+			: undefined}
+		evaluation={selectedCardEvaluation}
+		itemCostUsd={sessionStore.itemCostUsd}
+		inWallet={preferencesStore.hasCardInWallet(selectedCard.id)}
+		chosenRuleIds={preferencesStore.value.chosenCategoriesByCard[selectedCard.id] ?? []}
+		rotationActivationByPeriod={preferencesStore.value.rotationActivationByPeriod}
+		ephemeralCapUsedByGroup={sessionStore.ephemeralCapUsedByGroup}
+		referenceDate={sessionStore.referenceDate}
+		onClose={handleCloseCardSheet}
+		onToggleWallet={(cardId) => preferencesStore.toggleWalletCard(cardId)}
+		onToggleChoiceRule={(card, ruleId) => preferencesStore.toggleChoiceRule(card, ruleId)}
+		onSetRotationActivation={(cardId, schedId, perId, state) =>
+			preferencesStore.setRotationActivation(cardId, schedId, perId, state)}
+		onSetCapUsed={(cardId, capGroupId, amount) =>
+			sessionStore.setCapUsed(cardId, capGroupId, amount)}
+	/>
+{/if}
