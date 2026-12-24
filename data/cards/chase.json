@@ -20,8 +20,12 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 90
         },
@@ -31,7 +35,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 70
         },
@@ -41,10 +47,20 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["groceries.online"],
-            "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
+            "categoryIds": [
+              "groceries.online"
+            ],
+            "excludeMerchantIds": [
+              "target",
+              "walmart-supercenter",
+              "costco",
+              "sams-club",
+              "bjs-wholesale"
+            ]
           },
-          "caveats": ["Excludes Target, Walmart, and wholesale clubs."],
+          "caveats": [
+            "Excludes Target, Walmart, and wholesale clubs."
+          ],
           "priority": 72
         },
         {
@@ -53,7 +69,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["entertainment.streaming"]
+            "categoryIds": [
+              "entertainment.streaming"
+            ]
           },
           "priority": 70
         },
@@ -63,7 +81,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["gas"]
+            "categoryIds": [
+              "gas"
+            ]
           },
           "priority": 70
         },
@@ -73,7 +93,10 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "merchantIds": ["airbnb", "vrbo"]
+            "merchantIds": [
+              "airbnb",
+              "vrbo"
+            ]
           },
           "priority": 72
         },
@@ -83,13 +106,19 @@
           "rate": 2,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel"]
+            "categoryIds": [
+              "travel"
+            ]
           },
           "priority": 50
         }
       ],
       "cardType": "personal",
-      "highlights": ["5x Chase Travel", "3x Dining, Gas/EV & Online Grocery", "2x Travel · $0 FTF"],
+      "highlights": [
+        "5x Chase Travel",
+        "3x Dining, Gas/EV & Online Grocery",
+        "2x Travel · $0 FTF"
+      ],
       "keyPerks": [
         "$50 annual Chase Travel hotel credit",
         "Primary auto rental collision damage waiver",
@@ -105,6 +134,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/rewards-credit-cards/sapphire/preferred",
+        "externalIds": {
+          "creditCardBonusesApi": "57f8a819c3bb4c6aa494016703281f35"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -130,8 +162,12 @@
           "rate": 8,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 95
         },
@@ -141,9 +177,14 @@
           "rate": 4,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel.flights", "travel.hotels"]
+            "categoryIds": [
+              "travel.flights",
+              "travel.hotels"
+            ]
           },
-          "caveats": ["Applies after $300 annual travel credit is used."],
+          "caveats": [
+            "Applies after $300 annual travel credit is used."
+          ],
           "priority": 85
         },
         {
@@ -152,13 +193,19 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 70
         }
       ],
       "cardType": "personal",
-      "highlights": ["8x Chase Travel", "4x Direct Flights & Hotels", "3x Dining · $300 Travel Credit"],
+      "highlights": [
+        "8x Chase Travel",
+        "4x Direct Flights & Hotels",
+        "3x Dining · $300 Travel Credit"
+      ],
       "keyPerks": [
         "$300 annual automatic travel credit",
         "Priority Pass Select & Chase Sapphire Lounge access",
@@ -174,6 +221,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+        "externalIds": {
+          "creditCardBonusesApi": "77e3ef2fc9c35498ba1a3f46a63235cb"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -200,8 +250,12 @@
           "additiveBonusDelta": 4,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 90
         },
@@ -210,10 +264,14 @@
           "label": "Dining at Restaurants",
           "rate": 3,
           "additiveBonusDelta": 2,
-          "stackableWithIds": ["*"],
+          "stackableWithIds": [
+            "*"
+          ],
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 70
         },
@@ -222,17 +280,25 @@
           "label": "Drugstores",
           "rate": 3,
           "additiveBonusDelta": 2,
-          "stackableWithIds": ["*"],
+          "stackableWithIds": [
+            "*"
+          ],
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["health.drugstores"]
+            "categoryIds": [
+              "health.drugstores"
+            ]
           },
           "priority": 70
         }
       ],
       "rotationalScheduleId": "chase-freedom-flex-quarterly",
       "cardType": "personal",
-      "highlights": ["5% Quarterly Rotating", "3% Dining & Drugstores", "$0 AF · $0 FTF"],
+      "highlights": [
+        "5% Quarterly Rotating",
+        "3% Dining & Drugstores",
+        "$0 AF · $0 FTF"
+      ],
       "keyPerks": [
         "No foreign transaction fees",
         "Cell phone protection up to $800 per claim when paying bill with card",
@@ -248,6 +314,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
+        "externalIds": {
+          "creditCardBonusesApi": "6ba7f561f6a4f7f2934bec25bd9a3130"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -273,8 +342,12 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 90
         },
@@ -284,7 +357,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 70
         },
@@ -294,13 +369,19 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["health.drugstores"]
+            "categoryIds": [
+              "health.drugstores"
+            ]
           },
           "priority": 70
         }
       ],
       "cardType": "personal",
-      "highlights": ["3% Dining & Drugstores", "1.5% Everything Else", "$0 Annual Fee · Visa"],
+      "highlights": [
+        "3% Dining & Drugstores",
+        "1.5% Everything Else",
+        "$0 Annual Fee · Visa"
+      ],
       "keyPerks": [
         "Accepted at Costco in-store as a Visa card",
         "UR points pool with Sapphire cards for travel transfers"
@@ -315,6 +396,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/cash-back-credit-cards/freedom/unlimited",
+        "externalIds": {
+          "creditCardBonusesApi": "3a9ea798ce73485fc8456280fd4b1816"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -336,7 +420,11 @@
       "rules": [],
       "rotationalScheduleId": "chase-freedom-flex-quarterly",
       "cardType": "personal",
-      "highlights": ["5% Quarterly Rotating", "Visa (Works at Costco)", "Legacy Card · $0 AF"],
+      "highlights": [
+        "5% Quarterly Rotating",
+        "Visa (Works at Costco)",
+        "Legacy Card · $0 AF"
+      ],
       "keyPerks": [
         "No longer open to new applications, but shares Chase's quarterly 5% calendar on the Visa network"
       ],
@@ -376,9 +464,15 @@
           "rate": 5,
           "eligibility": "unconditional",
           "match": {
-            "merchantIds": ["amazon", "whole-foods", "amazon-fresh"]
+            "merchantIds": [
+              "amazon",
+              "whole-foods",
+              "amazon-fresh"
+            ]
           },
-          "caveats": ["Requires eligible Amazon Prime membership (3% without Prime)."],
+          "caveats": [
+            "Requires eligible Amazon Prime membership (3% without Prime)."
+          ],
           "priority": 95
         },
         {
@@ -387,10 +481,16 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
-          "caveats": ["Requires eligible Amazon Prime membership."],
+          "caveats": [
+            "Requires eligible Amazon Prime membership."
+          ],
           "priority": 90
         },
         {
@@ -399,7 +499,9 @@
           "rate": 2,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 60
         },
@@ -409,7 +511,9 @@
           "rate": 2,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["gas.stations"]
+            "categoryIds": [
+              "gas.stations"
+            ]
           },
           "priority": 60
         },
@@ -419,13 +523,20 @@
           "rate": 2,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel.transit", "travel.rideshare"]
+            "categoryIds": [
+              "travel.transit",
+              "travel.rideshare"
+            ]
           },
           "priority": 60
         }
       ],
       "cardType": "personal",
-      "highlights": ["5% Amazon & Whole Foods", "2% Dining, Gas & Transit", "$0 AF · $0 FTF"],
+      "highlights": [
+        "5% Amazon & Whole Foods",
+        "2% Dining, Gas & Transit",
+        "$0 AF · $0 FTF"
+      ],
       "keyPerks": [
         "No foreign transaction fees",
         "Daily rewards availability on Amazon.com"
@@ -440,6 +551,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/cash-back-credit-cards/amazon/prime",
+        "externalIds": {
+          "creditCardBonusesApi": "f4d8c429f58f9f74944a9108bcae4a22"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -483,7 +597,10 @@
           "eligibility": "unconditional",
           "capGroupId": "cic-5pct-annual",
           "match": {
-            "categoryIds": ["shopping.office", "bills.telecom"]
+            "categoryIds": [
+              "shopping.office",
+              "bills.telecom"
+            ]
           },
           "priority": 85
         },
@@ -494,13 +611,20 @@
           "eligibility": "unconditional",
           "capGroupId": "cic-2pct-annual",
           "match": {
-            "categoryIds": ["gas.stations", "dining"]
+            "categoryIds": [
+              "gas.stations",
+              "dining"
+            ]
           },
           "priority": 60
         }
       ],
       "cardType": "business",
-      "highlights": ["5% Office Supply & Telecom", "2% Gas & Dining", "$0 Annual Fee · Business"],
+      "highlights": [
+        "5% Office Supply & Telecom",
+        "2% Gas & Dining",
+        "$0 Annual Fee · Business"
+      ],
       "keyPerks": [
         "Primary auto rental CDW when renting for business purposes",
         "UR points pool with personal Sapphire cards"
@@ -515,6 +639,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/business-credit-cards/ink/cash",
+        "externalIds": {
+          "creditCardBonusesApi": "8ec7f405d03afa62eaeea7e197a29e8a"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"

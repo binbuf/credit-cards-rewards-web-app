@@ -16,7 +16,11 @@
       "rules": [],
       "rotationalScheduleId": "discover-it-quarterly",
       "cardType": "personal",
-      "highlights": ["5% Quarterly Rotating", "$1,500 Quarterly Cap", "$0 AF · $0 FTF"],
+      "highlights": [
+        "5% Quarterly Rotating",
+        "$1,500 Quarterly Cap",
+        "$0 AF · $0 FTF"
+      ],
       "keyPerks": [
         "Cashback Match automatically matches all cash back earned in year one for new cardholders",
         "No foreign transaction fees"
@@ -31,6 +35,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.discover.com/credit-cards/cash-back/it-card.html",
+        "externalIds": {
+          "creditCardBonusesApi": "dae75a5609dea8f39f750f4b225d2c5c"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -51,7 +58,11 @@
       "capGroups": [],
       "rules": [],
       "cardType": "personal",
-      "highlights": ["1.5x Unlimited Miles", "$0 Annual Fee", "$0 Foreign Fees"],
+      "highlights": [
+        "1.5x Unlimited Miles",
+        "$0 Annual Fee",
+        "$0 Foreign Fees"
+      ],
       "keyPerks": [
         "Miles redeem for travel statement credits or cash at 1 cent per mile"
       ],

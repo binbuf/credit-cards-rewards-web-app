@@ -316,11 +316,25 @@ export function validateReferentialIntegrity(
 		}
 	}
 
-	// Cards -> currencyId, rotationalScheduleId, capGroups, rules, stacking references
+	// Cards -> currencyId, rotationalScheduleId, capGroups, rules, stacking references, unique externalIds
 	const globalCapGroupIds = new Set<string>();
+	const externalCommunityCardIds = new Map<string, string>();
 	const scheduleMap = new Map(catalog.rotations.map((s) => [s.id, s]));
 
 	for (const card of catalog.cards) {
+		const extCommunityId = card.provenance.externalIds?.creditCardBonusesApi;
+		if (extCommunityId) {
+			const existingCardId = externalCommunityCardIds.get(extCommunityId);
+			if (existingCardId) {
+				issues.push({
+					severity: 'error',
+					scope: `card:${card.id}`,
+					message: `Duplicate provenance.externalIds.creditCardBonusesApi "${extCommunityId}" (already mapped to "${existingCardId}")`
+				});
+			} else {
+				externalCommunityCardIds.set(extCommunityId, card.id);
+			}
+		}
 		if (!currencyIds.has(card.currencyId)) {
 			issues.push({
 				severity: 'error',

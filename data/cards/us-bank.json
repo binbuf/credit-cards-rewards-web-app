@@ -46,7 +46,9 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["bills.utilities"]
+            "categoryIds": [
+              "bills.utilities"
+            ]
           },
           "priority": 88
         },
@@ -59,9 +61,14 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["bills.telecom.internet", "entertainment.streaming"]
+            "categoryIds": [
+              "bills.telecom.internet",
+              "entertainment.streaming"
+            ]
           },
-          "caveats": ["Includes cable TV, internet service providers, and eligible streaming services; cell phone providers are a separate 5% choice category."],
+          "caveats": [
+            "Includes cable TV, internet service providers, and eligible streaming services; cell phone providers are a separate 5% choice category."
+          ],
           "priority": 88
         },
         {
@@ -73,9 +80,13 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["bills.telecom.phone"]
+            "categoryIds": [
+              "bills.telecom.phone"
+            ]
           },
-          "caveats": ["Applies to cellular phone providers only; home internet and cable TV belong under TV, Internet & Streaming Services."],
+          "caveats": [
+            "Applies to cellular phone providers only; home internet and cable TV belong under TV, Internet & Streaming Services."
+          ],
           "priority": 88
         },
         {
@@ -87,7 +98,9 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["dining.fast_food"]
+            "categoryIds": [
+              "dining.fast_food"
+            ]
           },
           "priority": 88
         },
@@ -100,7 +113,9 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["shopping.department"]
+            "categoryIds": [
+              "shopping.department"
+            ]
           },
           "priority": 88
         },
@@ -113,7 +128,9 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["shopping.electronics"]
+            "categoryIds": [
+              "shopping.electronics"
+            ]
           },
           "priority": 88
         },
@@ -126,7 +143,9 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["shopping.sporting_goods"]
+            "categoryIds": [
+              "shopping.sporting_goods"
+            ]
           },
           "priority": 88
         },
@@ -139,7 +158,9 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["entertainment.fitness"]
+            "categoryIds": [
+              "entertainment.fitness"
+            ]
           },
           "priority": 88
         },
@@ -150,12 +171,22 @@
           "eligibility": "requires_user_selection",
           "eligibilityNote": "Choose up to two 5% categories each quarter; applies only to U.S. Bank's Select Clothing Stores allowlist.",
           "selectionGroupId": "cash-plus-5pct-choice",
-          "selectionAliases": ["shopping.apparel"],
+          "selectionAliases": [
+            "shopping.apparel"
+          ],
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "merchantIds": ["gap", "old-navy", "banana-republic", "j-crew", "american-eagle"]
+            "merchantIds": [
+              "gap",
+              "old-navy",
+              "banana-republic",
+              "j-crew",
+              "american-eagle"
+            ]
           },
-          "caveats": ["Applies strictly to U.S. Bank's Select Clothing Stores merchant list (e.g., Gap, Old Navy, Banana Republic, J.Crew, American Eagle); other clothing brands such as Nike earn 1%."],
+          "caveats": [
+            "Applies strictly to U.S. Bank's Select Clothing Stores merchant list (e.g., Gap, Old Navy, Banana Republic, J.Crew, American Eagle); other clothing brands such as Nike earn 1%."
+          ],
           "priority": 88
         },
         {
@@ -167,7 +198,10 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["travel.transit", "travel.rideshare"]
+            "categoryIds": [
+              "travel.transit",
+              "travel.rideshare"
+            ]
           },
           "priority": 88
         },
@@ -179,10 +213,23 @@
           "eligibilityNote": "Choose one unlimited 2% everyday category each quarter.",
           "selectionGroupId": "cash-plus-2pct-choice",
           "match": {
-            "categoryIds": ["groceries.supermarkets", "groceries.online"],
-            "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale", "hellofresh", "blue-apron"]
+            "categoryIds": [
+              "groceries.supermarkets",
+              "groceries.online"
+            ],
+            "excludeMerchantIds": [
+              "target",
+              "walmart-supercenter",
+              "costco",
+              "sams-club",
+              "bjs-wholesale",
+              "hellofresh",
+              "blue-apron"
+            ]
           },
-          "caveats": ["Includes standalone grocery stores and grocery delivery services (e.g., Instacart); excludes superstores like Walmart/Target, wholesale clubs, and meal-kit subscriptions."],
+          "caveats": [
+            "Includes standalone grocery stores and grocery delivery services (e.g., Instacart); excludes superstores like Walmart/Target, wholesale clubs, and meal-kit subscriptions."
+          ],
           "priority": 60
         },
         {
@@ -193,10 +240,16 @@
           "eligibilityNote": "Choose one unlimited 2% everyday category each quarter.",
           "selectionGroupId": "cash-plus-2pct-choice",
           "match": {
-            "categoryIds": ["gas"],
-            "excludeMerchantIds": ["costco-gas"]
+            "categoryIds": [
+              "gas"
+            ],
+            "excludeMerchantIds": [
+              "costco-gas"
+            ]
           },
-          "caveats": ["Excludes fuel purchased at wholesale clubs, grocery stores, or supercenters."],
+          "caveats": [
+            "Excludes fuel purchased at wholesale clubs, grocery stores, or supercenters."
+          ],
           "priority": 60
         },
         {
@@ -207,15 +260,25 @@
           "eligibilityNote": "Choose one unlimited 2% everyday category each quarter.",
           "selectionGroupId": "cash-plus-2pct-choice",
           "match": {
-            "categoryIds": ["dining"],
-            "excludeCategoryIds": ["dining.fast_food"]
+            "categoryIds": [
+              "dining"
+            ],
+            "excludeCategoryIds": [
+              "dining.fast_food"
+            ]
           },
-          "caveats": ["Excludes fast-food restaurants (MCC 5814), which are a separate 5% choice category."],
+          "caveats": [
+            "Excludes fast-food restaurants (MCC 5814), which are a separate 5% choice category."
+          ],
           "priority": 60
         }
       ],
       "cardType": "personal",
-      "highlights": ["5% Two Chosen Categories", "Utilities, Phone & Streaming", "$2,000 Qtr Cap · $0 AF"],
+      "highlights": [
+        "5% Two Chosen Categories",
+        "Utilities, Phone & Streaming",
+        "$2,000 Qtr Cap · $0 AF"
+      ],
       "keyPerks": [
         "One of the few no-annual-fee cards offering 5% on Home Utilities and Internet/Streaming"
       ],
@@ -229,6 +292,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/cash-plus-visa-signature-credit-card.html",
+        "externalIds": {
+          "creditCardBonusesApi": "78726438553c1f6b63383f3bac6df57b"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -264,7 +330,9 @@
           "eligibility": "unconditional",
           "capGroupId": "alt-go-dining-qtr",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 85
         },
@@ -274,13 +342,21 @@
           "rate": 2,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["groceries.supermarkets", "gas", "entertainment.streaming"]
+            "categoryIds": [
+              "groceries.supermarkets",
+              "gas",
+              "entertainment.streaming"
+            ]
           },
           "priority": 65
         }
       ],
       "cardType": "personal",
-      "highlights": ["4x Dining ($2k/qtr)", "2x Groceries, Gas & Streaming", "$0 AF · $0 FTF"],
+      "highlights": [
+        "4x Dining ($2k/qtr)",
+        "2x Groceries, Gas & Streaming",
+        "$0 AF · $0 FTF"
+      ],
       "keyPerks": [
         "$15 annual streaming service credit after 11 consecutive months",
         "No annual fee and no foreign transaction fees"
@@ -295,6 +371,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/altitude-go-visa-signature-credit-card.html",
+        "externalIds": {
+          "creditCardBonusesApi": "b523a3cc7d6d355737b1c4dda1eb7a04"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -329,8 +408,13 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.hotels", "travel.car_rental"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel.hotels",
+              "travel.car_rental"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 90
         },
@@ -341,9 +425,14 @@
           "eligibility": "unconditional",
           "capGroupId": "uar-mobile-wallet-monthly",
           "match": {
-            "paymentMethods": ["apple_pay", "google_pay"]
+            "paymentMethods": [
+              "apple_pay",
+              "google_pay"
+            ]
           },
-          "caveats": ["Capped at $5,000 per month in mobile wallet purchases, then 1x."],
+          "caveats": [
+            "Capped at $5,000 per month in mobile wallet purchases, then 1x."
+          ],
           "priority": 85
         },
         {
@@ -352,13 +441,19 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel"]
+            "categoryIds": [
+              "travel"
+            ]
           },
           "priority": 75
         }
       ],
       "cardType": "personal",
-      "highlights": ["3x Mobile Wallet ($5k/mo)", "3x Travel · Visa", "Legacy Card · $0 FTF"],
+      "highlights": [
+        "3x Mobile Wallet ($5k/mo)",
+        "3x Travel · Visa",
+        "Legacy Card · $0 FTF"
+      ],
       "keyPerks": [
         "No longer open to new applications; retained for existing cardholders",
         "3x on mobile wallet works at Costco in-store via Apple Pay/Google Pay (up to $5,000/month)"
@@ -373,6 +468,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/altitude-reserve-visa-infinite-credit-card.html",
+        "externalIds": {
+          "creditCardBonusesApi": "f81e751b8d46af2e7c84cc4cf4083dec"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "legacy_no_new_apps",

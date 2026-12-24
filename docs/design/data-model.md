@@ -213,6 +213,9 @@ export interface CardVisualTheme {
 export interface ProvenanceMetadata {
   authoritativeTermsUrl: string;     // Official issuer card terms / rewards guide (Source of Truth)
   secondarySourceIds?: string[];     // Optional community/feed cross-check IDs (advisory only)
+  externalIds?: {                    // Stable external advisory feed identifiers (never used for scoring)
+    creditCardBonusesApi?: string;   // Verified 32-char `cardId` in andenacitelli/credit-card-bonuses-api
+  };
   lastVerifiedAt: string;            // ISO-8601 date of last verified review against official terms
   verifiedBy: 'manual' | 'automated_pr_reviewed';
   status: 'active' | 'legacy_no_new_apps' | 'discontinued';

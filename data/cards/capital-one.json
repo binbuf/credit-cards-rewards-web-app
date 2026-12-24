@@ -20,8 +20,13 @@
           "rate": 10,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.hotels", "travel.car_rental"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel.hotels",
+              "travel.car_rental"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 95
         },
@@ -31,14 +36,22 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.flights"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel.flights"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 90
         }
       ],
       "cardType": "personal",
-      "highlights": ["2x Everything · Visa", "10x Portal Hotels/Cars", "$300 Travel Credit"],
+      "highlights": [
+        "2x Everything · Visa",
+        "10x Portal Hotels/Cars",
+        "$300 Travel Credit"
+      ],
       "keyPerks": [
         "$300 annual Capital One Travel credit + 10,000 anniversary bonus miles",
         "Capital One Lounge & Priority Pass access",
@@ -54,6 +67,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/venture-x/",
+        "externalIds": {
+          "creditCardBonusesApi": "9aa036266b8cc7e7512a630efdecae0b"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -79,14 +95,23 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.hotels", "travel.car_rental"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel.hotels",
+              "travel.car_rental"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 90
         }
       ],
       "cardType": "personal",
-      "highlights": ["2x Miles Everywhere", "5x Portal Hotels/Cars", "$0 FTF"],
+      "highlights": [
+        "2x Miles Everywhere",
+        "5x Portal Hotels/Cars",
+        "$0 FTF"
+      ],
       "keyPerks": [
         "Global Entry or TSA PreCheck credit",
         "Transfer miles to 15+ airline and hotel partners"
@@ -101,6 +126,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/venture/",
+        "externalIds": {
+          "creditCardBonusesApi": "4a7a8036e514f187ca7c41b31925251e"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -126,8 +154,13 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.hotels", "travel.car_rental"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel.hotels",
+              "travel.car_rental"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 90
         },
@@ -137,7 +170,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 75
         },
@@ -147,7 +182,10 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["entertainment.live", "entertainment.streaming"]
+            "categoryIds": [
+              "entertainment.live",
+              "entertainment.streaming"
+            ]
           },
           "priority": 75
         },
@@ -157,15 +195,29 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["groceries.supermarkets"],
-            "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
+            "categoryIds": [
+              "groceries.supermarkets"
+            ],
+            "excludeMerchantIds": [
+              "target",
+              "walmart-supercenter",
+              "costco",
+              "sams-club",
+              "bjs-wholesale"
+            ]
           },
-          "caveats": ["Excludes superstores like Walmart and Target."],
+          "caveats": [
+            "Excludes superstores like Walmart and Target."
+          ],
           "priority": 75
         }
       ],
       "cardType": "personal",
-      "highlights": ["3% Dining & Groceries", "3% Entertainment & Streaming", "$0 AF · $0 FTF"],
+      "highlights": [
+        "3% Dining & Groceries",
+        "3% Entertainment & Streaming",
+        "$0 AF · $0 FTF"
+      ],
       "keyPerks": [
         "No foreign transaction fees with uncapped 3% dining and groceries",
         "Cash back can convert to Capital One Miles when paired with a Venture card"
@@ -180,6 +232,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/savor/",
+        "externalIds": {
+          "creditCardBonusesApi": "2d16431e0caee645b420cc3d3255b2ee"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -205,14 +260,23 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.hotels", "travel.car_rental"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel.hotels",
+              "travel.car_rental"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 90
         }
       ],
       "cardType": "personal",
-      "highlights": ["1.5% Unlimited Cash Back", "$0 Annual Fee", "$0 Foreign Fees"],
+      "highlights": [
+        "1.5% Unlimited Cash Back",
+        "$0 Annual Fee",
+        "$0 Foreign Fees"
+      ],
       "keyPerks": [
         "Simple flat-rate cash back with no foreign transaction fees"
       ],
@@ -226,6 +290,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/quicksilver/",
+        "externalIds": {
+          "creditCardBonusesApi": "66f7413248c7f2c61ce1e8008685eac2"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"

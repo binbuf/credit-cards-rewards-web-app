@@ -83,9 +83,15 @@ export const CardVisualThemeSchema = z.object({
 });
 export type CardVisualTheme = z.infer<typeof CardVisualThemeSchema>;
 
+export const ExternalCardIdsSchema = z.object({
+	creditCardBonusesApi: z.string().min(4).optional()
+});
+export type ExternalCardIds = z.infer<typeof ExternalCardIdsSchema>;
+
 export const ProvenanceMetadataSchema = z.object({
 	authoritativeTermsUrl: z.string().url(),
 	secondarySourceIds: z.array(SlugSchema).optional(),
+	externalIds: ExternalCardIdsSchema.optional(),
 	lastVerifiedAt: IsoDateSchema,
 	verifiedBy: z.enum(['manual', 'automated_pr_reviewed']),
 	status: z.enum(['active', 'legacy_no_new_apps', 'discontinued']),

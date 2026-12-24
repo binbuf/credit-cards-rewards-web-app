@@ -43,14 +43,26 @@
               "entertainment.fitness",
               "entertainment.live"
             ],
-            "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
+            "excludeMerchantIds": [
+              "target",
+              "walmart-supercenter",
+              "costco",
+              "sams-club",
+              "bjs-wholesale"
+            ]
           },
-          "caveats": ["Capped at $500 per billing cycle; applies only to top eligible category."],
+          "caveats": [
+            "Capped at $500 per billing cycle; applies only to top eligible category."
+          ],
           "priority": 90
         }
       ],
       "cardType": "personal",
-      "highlights": ["5% Top Category ($500/cycle)", "Auto-Adjusting Bonus", "$0 Annual Fee"],
+      "highlights": [
+        "5% Top Category ($500/cycle)",
+        "Auto-Adjusting Bonus",
+        "$0 Annual Fee"
+      ],
       "keyPerks": [
         "Automatically adapts each billing cycle to your highest eligible spend category"
       ],
@@ -64,6 +76,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-custom-cash-credit-card",
+        "externalIds": {
+          "creditCardBonusesApi": "49fe6c73c0e823a89346979f50d5b981"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "legacy_no_new_apps",
@@ -90,8 +105,14 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.hotels", "travel.car_rental", "entertainment.live"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel.hotels",
+              "travel.car_rental",
+              "entertainment.live"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "caveats": [
             "Earns 5% total cash back (2% base + 3% bonus) on eligible hotels, car rentals, and attractions booked via Citi Travel; flights excluded."
@@ -100,7 +121,11 @@
         }
       ],
       "cardType": "personal",
-      "highlights": ["2% Flat Cash Back", "5% Citi Travel (Hotels/Cars)", "$0 Annual Fee"],
+      "highlights": [
+        "2% Flat Cash Back",
+        "5% Citi Travel (Hotels/Cars)",
+        "$0 Annual Fee"
+      ],
       "keyPerks": [
         "Earns 1% when you buy plus 1% as you pay with no cap",
         "Earns ThankYou Points transferable when paired with Strata Premier"
@@ -115,6 +140,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-double-cash-credit-card",
+        "externalIds": {
+          "creditCardBonusesApi": "06b9a384d710e73db7f0ded7613c9c4b"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -140,8 +168,13 @@
           "rate": 10,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.hotels", "travel.car_rental"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel.hotels",
+              "travel.car_rental"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 95
         },
@@ -151,7 +184,10 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel.flights", "travel.hotels"]
+            "categoryIds": [
+              "travel.flights",
+              "travel.hotels"
+            ]
           },
           "priority": 80
         },
@@ -161,7 +197,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 80
         },
@@ -171,8 +209,16 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["groceries.supermarkets"],
-            "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
+            "categoryIds": [
+              "groceries.supermarkets"
+            ],
+            "excludeMerchantIds": [
+              "target",
+              "walmart-supercenter",
+              "costco",
+              "sams-club",
+              "bjs-wholesale"
+            ]
           },
           "priority": 80
         },
@@ -182,13 +228,19 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["gas"]
+            "categoryIds": [
+              "gas"
+            ]
           },
           "priority": 80
         }
       ],
       "cardType": "personal",
-      "highlights": ["3x Groceries, Dining & Gas/EV", "3x Flights & Hotels", "$0 FTF"],
+      "highlights": [
+        "3x Groceries, Dining & Gas/EV",
+        "3x Flights & Hotels",
+        "$0 FTF"
+      ],
       "keyPerks": [
         "$100 annual hotel benefit on single $500+ Citi Travel stay",
         "Full 1:1 ThankYou transfer partner access"
@@ -203,6 +255,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-strata-premier-credit-card",
+        "externalIds": {
+          "creditCardBonusesApi": "d7e2e5b5e595ca6510c101349c914513"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -238,7 +293,9 @@
           "eligibility": "unconditional",
           "capGroupId": "costco-gas-annual",
           "match": {
-            "merchantIds": ["costco-gas"]
+            "merchantIds": [
+              "costco-gas"
+            ]
           },
           "priority": 92
         },
@@ -249,10 +306,16 @@
           "eligibility": "unconditional",
           "capGroupId": "costco-gas-annual",
           "match": {
-            "categoryIds": ["gas"],
-            "excludeMerchantIds": ["costco-gas"]
+            "categoryIds": [
+              "gas"
+            ],
+            "excludeMerchantIds": [
+              "costco-gas"
+            ]
           },
-          "caveats": ["Excludes gas purchased at superstores or competing warehouse clubs."],
+          "caveats": [
+            "Excludes gas purchased at superstores or competing warehouse clubs."
+          ],
           "priority": 85
         },
         {
@@ -261,7 +324,10 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining", "travel"]
+            "categoryIds": [
+              "dining",
+              "travel"
+            ]
           },
           "priority": 75
         },
@@ -271,13 +337,19 @@
           "rate": 2,
           "eligibility": "unconditional",
           "match": {
-            "merchantIds": ["costco"]
+            "merchantIds": [
+              "costco"
+            ]
           },
           "priority": 70
         }
       ],
       "cardType": "personal",
-      "highlights": ["5% Costco Gas · 4% Other Gas/EV", "3% Dining & Travel", "2% Costco · Visa"],
+      "highlights": [
+        "5% Costco Gas · 4% Other Gas/EV",
+        "3% Dining & Travel",
+        "2% Costco · Visa"
+      ],
       "keyPerks": [
         "$0 card annual fee with paid Costco membership",
         "No foreign transaction fees; rewards issued as annual Costco certificate"
@@ -292,6 +364,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.citi.com/credit-cards/costco-anywhere-visa-card",
+        "externalIds": {
+          "creditCardBonusesApi": "5fe8bf9df0f88d3dd13772292303f73e"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"

@@ -38,7 +38,9 @@
           "eligibility": "unconditional",
           "capGroupId": "amex-gold-dining-annual",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 85
         },
@@ -49,11 +51,22 @@
           "eligibility": "unconditional",
           "capGroupId": "amex-gold-grocery-annual",
           "match": {
-            "categoryIds": ["groceries.supermarkets"],
-            "excludeMerchantIds": ["target", "walmart-supercenter", "walmart-neighborhood-market", "costco", "sams-club", "bjs-wholesale"],
+            "categoryIds": [
+              "groceries.supermarkets"
+            ],
+            "excludeMerchantIds": [
+              "target",
+              "walmart-supercenter",
+              "walmart-neighborhood-market",
+              "costco",
+              "sams-club",
+              "bjs-wholesale"
+            ],
             "usOnly": true
           },
-          "caveats": ["US supermarkets only; excludes Target, Walmart, and wholesale clubs."],
+          "caveats": [
+            "US supermarkets only; excludes Target, Walmart, and wholesale clubs."
+          ],
           "priority": 85
         },
         {
@@ -62,7 +75,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel.flights"]
+            "categoryIds": [
+              "travel.flights"
+            ]
           },
           "priority": 75
         },
@@ -72,14 +87,22 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.hotels"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel.hotels"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 88
         }
       ],
       "cardType": "personal",
-      "highlights": ["4x Dining Worldwide", "4x US Supermarkets", "3x Flights · $0 FTF"],
+      "highlights": [
+        "4x Dining Worldwide",
+        "4x US Supermarkets",
+        "3x Flights · $0 FTF"
+      ],
       "keyPerks": [
         "$120 annual Uber Cash ($10/mo with enrollment)",
         "$120 annual Dining Credit & $100 Resy Credit (enrollment required)"
@@ -94,6 +117,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
+        "externalIds": {
+          "creditCardBonusesApi": "cafe43d37256bec116dff4be6cced2cf"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -129,7 +155,9 @@
           "eligibility": "unconditional",
           "capGroupId": "amex-plat-flights-annual",
           "match": {
-            "categoryIds": ["travel.flights"]
+            "categoryIds": [
+              "travel.flights"
+            ]
           },
           "priority": 90
         },
@@ -139,14 +167,22 @@
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.hotels"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel.hotels"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 90
         }
       ],
       "cardType": "personal",
-      "highlights": ["5x Flights Direct", "5x Prepaid Portal Hotels", "Centurion Lounge · $0 FTF"],
+      "highlights": [
+        "5x Flights Direct",
+        "5x Prepaid Portal Hotels",
+        "Centurion Lounge · $0 FTF"
+      ],
       "keyPerks": [
         "Centurion Lounge, Delta Sky Club (when flying Delta), and Priority Pass access",
         "Annual hotel, airline fee, Uber, CLEAR, and digital entertainment credits (enrollment required)"
@@ -161,6 +197,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+        "externalIds": {
+          "creditCardBonusesApi": "ec1872dfd8a65491a33bae2da4dd487f"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -196,11 +235,22 @@
           "eligibility": "unconditional",
           "capGroupId": "amex-bcp-grocery-annual",
           "match": {
-            "categoryIds": ["groceries.supermarkets"],
-            "excludeMerchantIds": ["target", "walmart-supercenter", "walmart-neighborhood-market", "costco", "sams-club", "bjs-wholesale"],
+            "categoryIds": [
+              "groceries.supermarkets"
+            ],
+            "excludeMerchantIds": [
+              "target",
+              "walmart-supercenter",
+              "walmart-neighborhood-market",
+              "costco",
+              "sams-club",
+              "bjs-wholesale"
+            ],
             "usOnly": true
           },
-          "caveats": ["US supermarkets only; excludes Target, Walmart, and wholesale clubs."],
+          "caveats": [
+            "US supermarkets only; excludes Target, Walmart, and wholesale clubs."
+          ],
           "priority": 90
         },
         {
@@ -209,7 +259,9 @@
           "rate": 6,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["entertainment.streaming"],
+            "categoryIds": [
+              "entertainment.streaming"
+            ],
             "usOnly": true
           },
           "priority": 90
@@ -220,7 +272,10 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel.transit", "travel.rideshare"]
+            "categoryIds": [
+              "travel.transit",
+              "travel.rideshare"
+            ]
           },
           "priority": 70
         },
@@ -230,14 +285,20 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["gas.stations"],
+            "categoryIds": [
+              "gas.stations"
+            ],
             "usOnly": true
           },
           "priority": 70
         }
       ],
       "cardType": "personal",
-      "highlights": ["6% US Supermarkets", "6% US Streaming", "3% Transit & US Gas"],
+      "highlights": [
+        "6% US Supermarkets",
+        "6% US Streaming",
+        "3% Transit & US Gas"
+      ],
       "keyPerks": [
         "$84 annual Disney Bundle statement credit ($7/mo with enrollment)"
       ],
@@ -251,6 +312,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/",
+        "externalIds": {
+          "creditCardBonusesApi": "04abf9273e03fbe626fe80a9ffd53523"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -302,8 +366,17 @@
           "eligibility": "unconditional",
           "capGroupId": "amex-bce-grocery-annual",
           "match": {
-            "categoryIds": ["groceries.supermarkets"],
-            "excludeMerchantIds": ["target", "walmart-supercenter", "walmart-neighborhood-market", "costco", "sams-club", "bjs-wholesale"],
+            "categoryIds": [
+              "groceries.supermarkets"
+            ],
+            "excludeMerchantIds": [
+              "target",
+              "walmart-supercenter",
+              "walmart-neighborhood-market",
+              "costco",
+              "sams-club",
+              "bjs-wholesale"
+            ],
             "usOnly": true
           },
           "priority": 75
@@ -315,11 +388,18 @@
           "eligibility": "unconditional",
           "capGroupId": "amex-bce-online-annual",
           "match": {
-            "categoryIds": ["shopping"],
-            "channels": ["online", "in_app"],
+            "categoryIds": [
+              "shopping"
+            ],
+            "channels": [
+              "online",
+              "in_app"
+            ],
             "usOnly": true
           },
-          "caveats": ["Applies to US online retail merchants; excludes travel, dining, and bills."],
+          "caveats": [
+            "Applies to US online retail merchants; excludes travel, dining, and bills."
+          ],
           "priority": 75
         },
         {
@@ -329,14 +409,20 @@
           "eligibility": "unconditional",
           "capGroupId": "amex-bce-gas-annual",
           "match": {
-            "categoryIds": ["gas.stations"],
+            "categoryIds": [
+              "gas.stations"
+            ],
             "usOnly": true
           },
           "priority": 75
         }
       ],
       "cardType": "personal",
-      "highlights": ["3% US Supermarkets", "3% US Online Retail", "3% US Gas · $0 AF"],
+      "highlights": [
+        "3% US Supermarkets",
+        "3% US Online Retail",
+        "3% US Gas · $0 AF"
+      ],
       "keyPerks": [
         "$84 annual Disney Bundle credit & Home Chef credit (enrollment required)"
       ],
@@ -350,6 +436,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-everyday/",
+        "externalIds": {
+          "creditCardBonusesApi": "6980c320c341292b63273e4362601aa8"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -375,7 +464,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel"]
+            "categoryIds": [
+              "travel"
+            ]
           },
           "priority": 75
         },
@@ -385,13 +476,19 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 75
         }
       ],
       "cardType": "personal",
-      "highlights": ["3x Travel & Transit", "3x Restaurants Worldwide", "$0 FTF"],
+      "highlights": [
+        "3x Travel & Transit",
+        "3x Restaurants Worldwide",
+        "$0 FTF"
+      ],
       "keyPerks": [
         "Annual CLEAR Plus credit (enrollment required)"
       ],
@@ -405,6 +502,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/green/",
+        "externalIds": {
+          "creditCardBonusesApi": "ad9a96ed5f730a79d0171f1f8ca92d0c"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"

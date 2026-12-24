@@ -255,5 +255,22 @@ describe('Seeded US catalog, verified official terms & deterministic compiler', 
 				(i) => i.severity === 'error' && i.message.includes('stackingMode "highest_only"')
 			)
 		).toBe(true);
+
+		// 4. Duplicate externalIds.creditCardBonusesApi across two cards
+		const dupExtCatalog = structuredClone(data!);
+		const cardA = dupExtCatalog.cards.find((c) => c.id === 'chase-freedom-flex')!;
+		const cardB = dupExtCatalog.cards.find((c) => c.id === 'chase-freedom-unlimited')!;
+		cardB.provenance.externalIds = {
+			creditCardBonusesApi: cardA.provenance.externalIds!.creditCardBonusesApi
+		};
+
+		const dupExtIssues = validateReferentialIntegrity(dupExtCatalog, '2026-12-24');
+		expect(
+			dupExtIssues.some(
+				(i) =>
+					i.severity === 'error' &&
+					i.message.includes('Duplicate provenance.externalIds.creditCardBonusesApi')
+			)
+		).toBe(true);
 	});
 });

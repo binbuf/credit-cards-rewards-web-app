@@ -38,11 +38,21 @@
           "eligibility": "requires_user_selection",
           "eligibilityNote": "Requires selecting Online Shopping as your monthly 3% choice category.",
           "selectionGroupId": "bofa-ccr-3pct-choice",
-          "selectionAliases": ["shopping.online", "online_shopping"],
+          "selectionAliases": [
+            "shopping.online",
+            "online_shopping"
+          ],
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
-            "channels": ["online", "in_app"],
-            "excludeCategoryIds": ["bills.rent", "health.medical", "other.general"]
+            "channels": [
+              "online",
+              "in_app"
+            ],
+            "excludeCategoryIds": [
+              "bills.rent",
+              "health.medical",
+              "other.general"
+            ]
           },
           "priority": 82
         },
@@ -55,7 +65,9 @@
           "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
-            "categoryIds": ["gas"]
+            "categoryIds": [
+              "gas"
+            ]
           },
           "priority": 80
         },
@@ -68,7 +80,9 @@
           "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 80
         },
@@ -81,7 +95,9 @@
           "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
-            "categoryIds": ["travel"]
+            "categoryIds": [
+              "travel"
+            ]
           },
           "priority": 80
         },
@@ -94,7 +110,9 @@
           "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
-            "categoryIds": ["health.drugstores"]
+            "categoryIds": [
+              "health.drugstores"
+            ]
           },
           "priority": 80
         },
@@ -107,7 +125,9 @@
           "selectionGroupId": "bofa-ccr-3pct-choice",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
-            "categoryIds": ["shopping.home_improvement"]
+            "categoryIds": [
+              "shopping.home_improvement"
+            ]
           },
           "priority": 80
         },
@@ -118,13 +138,20 @@
           "eligibility": "unconditional",
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
-            "categoryIds": ["groceries.supermarkets", "groceries.warehouse_clubs"]
+            "categoryIds": [
+              "groceries.supermarkets",
+              "groceries.warehouse_clubs"
+            ]
           },
           "priority": 65
         }
       ],
       "cardType": "personal",
-      "highlights": ["3% Choice Category", "2% Groceries & Wholesale", "$2,500 Qtr Combined Cap"],
+      "highlights": [
+        "3% Choice Category",
+        "2% Groceries & Wholesale",
+        "$2,500 Qtr Combined Cap"
+      ],
       "keyPerks": [
         "Change your 3% choice category once per calendar month",
         "Preferred Rewards tiers can boost earn rates by 25%–75%"
@@ -139,6 +166,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/cash-back-credit-card/",
+        "externalIds": {
+          "creditCardBonusesApi": "f2461735a56702c428c209486e2f9e55"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -159,7 +189,11 @@
       "capGroups": [],
       "rules": [],
       "cardType": "personal",
-      "highlights": ["1.5% Unlimited Cash Back", "Visa (Works at Costco)", "$0 Annual Fee"],
+      "highlights": [
+        "1.5% Unlimited Cash Back",
+        "Visa (Works at Costco)",
+        "$0 Annual Fee"
+      ],
       "keyPerks": [
         "Up to 2.625% flat cash back with Bank of America Preferred Rewards Platinum Honors"
       ],
@@ -173,6 +207,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/unlimited-cash-back-credit-card/",
+        "externalIds": {
+          "creditCardBonusesApi": "98db04658d4deee69293bd67bd2fd341"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -198,14 +235,22 @@
           "rate": 3,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel"],
-            "channels": ["travel_portal"]
+            "categoryIds": [
+              "travel"
+            ],
+            "channels": [
+              "travel_portal"
+            ]
           },
           "priority": 85
         }
       ],
       "cardType": "personal",
-      "highlights": ["3x BofA Travel Center", "1.5x Unlimited Points", "$0 AF · $0 FTF · Visa"],
+      "highlights": [
+        "3x BofA Travel Center",
+        "1.5x Unlimited Points",
+        "$0 AF · $0 FTF · Visa"
+      ],
       "keyPerks": [
         "No annual fee and no foreign transaction fees on the Visa network"
       ],
@@ -219,6 +264,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/travel-rewards-credit-card/",
+        "externalIds": {
+          "creditCardBonusesApi": "fecfaab2c32f3edd5d97eafd8f3f19d6"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"

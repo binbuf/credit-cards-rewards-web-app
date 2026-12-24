@@ -20,7 +20,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
           "priority": 75
         },
@@ -30,7 +32,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel"]
+            "categoryIds": [
+              "travel"
+            ]
           },
           "priority": 75
         },
@@ -40,7 +44,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["gas"]
+            "categoryIds": [
+              "gas"
+            ]
           },
           "priority": 75
         },
@@ -50,7 +56,9 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["entertainment.streaming"]
+            "categoryIds": [
+              "entertainment.streaming"
+            ]
           },
           "priority": 75
         },
@@ -60,13 +68,19 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["bills.telecom.phone"]
+            "categoryIds": [
+              "bills.telecom.phone"
+            ]
           },
           "priority": 75
         }
       ],
       "cardType": "personal",
-      "highlights": ["3x Dining, Travel & Transit", "3x Gas/EV, Streaming & Phone", "$0 AF · $0 FTF · Visa"],
+      "highlights": [
+        "3x Dining, Travel & Transit",
+        "3x Gas/EV, Streaming & Phone",
+        "$0 AF · $0 FTF · Visa"
+      ],
       "keyPerks": [
         "Cell phone protection up to $600 when paying monthly bill with card",
         "No annual fee and no foreign transaction fees"
@@ -81,6 +95,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/autograph-visa-credit-card/",
+        "externalIds": {
+          "creditCardBonusesApi": "ce08e0bddd774433cb77be87f5d6af76"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -101,7 +118,11 @@
       "capGroups": [],
       "rules": [],
       "cardType": "personal",
-      "highlights": ["2% Flat Cash Rewards", "Visa (Works at Costco)", "$0 Annual Fee"],
+      "highlights": [
+        "2% Flat Cash Rewards",
+        "Visa (Works at Costco)",
+        "$0 Annual Fee"
+      ],
       "keyPerks": [
         "Unlimited 2% cash rewards on purchases with cell phone protection",
         "Rewards can pool with Autograph cards for transfer partners"
@@ -116,6 +137,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/active-cash-credit-card/",
+        "externalIds": {
+          "creditCardBonusesApi": "df2960b75b50536daa6e05a33479b198"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
@@ -141,7 +165,9 @@
           "rate": 5,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel.hotels"]
+            "categoryIds": [
+              "travel.hotels"
+            ]
           },
           "priority": 90
         },
@@ -151,7 +177,9 @@
           "rate": 4,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel.flights"]
+            "categoryIds": [
+              "travel.flights"
+            ]
           },
           "priority": 85
         },
@@ -161,13 +189,20 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel", "dining"]
+            "categoryIds": [
+              "travel",
+              "dining"
+            ]
           },
           "priority": 70
         }
       ],
       "cardType": "personal",
-      "highlights": ["5x Hotels Direct", "4x Airlines Direct", "3x Travel & Dining · $0 FTF"],
+      "highlights": [
+        "5x Hotels Direct",
+        "4x Airlines Direct",
+        "3x Travel & Dining · $0 FTF"
+      ],
       "keyPerks": [
         "$50 annual statement credit on airfare purchases",
         "Cell phone protection and trip cancellation coverage"
@@ -182,6 +217,9 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/autograph-journey-visa-credit-card/",
+        "externalIds": {
+          "creditCardBonusesApi": "d1fcd95962c94d1b56d691fda30acead"
+        },
         "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
