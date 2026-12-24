@@ -1,0 +1,239 @@
+{
+  "rules": [
+    {
+      "id": "kw-restaurants",
+      "categoryId": "dining.restaurants",
+      "patterns": [
+        "pizza", "pizzeria", "sushi", "ramen", "taqueria", "tacos", "steakhouse",
+        "bistro", "trattoria", "osteria", "diner", "grill", "kitchen", "eatery",
+        "restaurant", "noodle", "pho", "curry", "bbq", "barbecue", "smokehouse",
+        "seafood", "oyster", "dim sum", "izakaya", "cantina", "brasserie", "chophouse",
+        "thai", "hibachi", "tapas", "gastropub", "pancake"
+      ],
+      "excludePatterns": ["frozen pizza", "grocery", "supermarket", "kitchen supply"],
+      "priority": 75
+    },
+    {
+      "id": "kw-fast-food",
+      "categoryId": "dining.fast_food",
+      "patterns": [
+        "burger", "burgers", "wings", "sandwich", "subs", "deli", "wrap", "burrito",
+        "fried chicken", "hot dog", "drive thru", "poke", "shawarma", "falafel"
+      ],
+      "priority": 70
+    },
+    {
+      "id": "kw-cafes",
+      "categoryId": "dining.cafes",
+      "patterns": [
+        "coffee", "cafe", "espresso", "roasters", "roastery", "bakery", "patisserie",
+        "bagel", "bagels", "donut", "donuts", "doughnut", "boba", "bubble tea",
+        "gelato", "ice cream", "creamery", "yogurt", "smoothie", "juice bar", "tea house"
+      ],
+      "priority": 80
+    },
+    {
+      "id": "kw-bars",
+      "categoryId": "dining.bars",
+      "patterns": [
+        "bar", "pub", "tavern", "brewery", "brewing", "taproom", "alehouse",
+        "cocktail", "saloon", "speakeasy", "wine bar", "beer garden", "nightclub"
+      ],
+      "excludePatterns": ["juice bar", "salad bar", "candy bar", "protein bar"],
+      "priority": 72
+    },
+    {
+      "id": "kw-supermarkets",
+      "categoryId": "groceries.supermarkets",
+      "patterns": [
+        "grocery", "groceries", "supermarket", "grocer", "produce", "farmers market",
+        "butcher", "meat market", "fish market", "food mart", "natural foods", "co-op market",
+        "organic market", "asian market", "mercado", "supermercado"
+      ],
+      "excludePatterns": ["flea market", "stock market"],
+      "priority": 82
+    },
+    {
+      "id": "kw-warehouse-clubs",
+      "categoryId": "groceries.warehouse_clubs",
+      "patterns": ["wholesale club", "warehouse club"],
+      "priority": 90
+    },
+    {
+      "id": "kw-gas-stations",
+      "categoryId": "gas.stations",
+      "patterns": [
+        "gas station", "fuel", "petrol", "service station", "travel center",
+        "truck stop", "gasoline", "diesel"
+      ],
+      "priority": 85
+    },
+    {
+      "id": "kw-ev-charging",
+      "categoryId": "gas.ev_charging",
+      "patterns": ["ev charging", "supercharger", "charging station", "ev charger"],
+      "priority": 90
+    },
+    {
+      "id": "kw-drugstores",
+      "categoryId": "health.drugstores",
+      "patterns": ["pharmacy", "drugstore", "apothecary", "rx", "chemist"],
+      "priority": 88
+    },
+    {
+      "id": "kw-medical",
+      "categoryId": "health.medical",
+      "patterns": [
+        "dental", "dentist", "orthodontics", "clinic", "hospital", "medical center",
+        "urgent care", "optometry", "optometrist", "chiropractic", "physical therapy",
+        "dermatology", "pediatrics", "doctor"
+      ],
+      "priority": 80
+    },
+    {
+      "id": "kw-hotels",
+      "categoryId": "travel.hotels",
+      "patterns": ["hotel", "motel", "inn", "resort", "lodge", "suites", "hostel", "bed and breakfast"],
+      "priority": 84
+    },
+    {
+      "id": "kw-flights",
+      "categoryId": "travel.flights",
+      "patterns": ["airlines", "airways", "airfare", "flight"],
+      "priority": 86
+    },
+    {
+      "id": "kw-car-rental",
+      "categoryId": "travel.car_rental",
+      "patterns": ["car rental", "rent-a-car", "rent a car", "auto rental"],
+      "priority": 86
+    },
+    {
+      "id": "kw-transit",
+      "categoryId": "travel.transit",
+      "patterns": [
+        "metro", "subway", "transit", "commuter", "parking", "garage", "toll",
+        "ferry", "rail", "bus pass", "train station"
+      ],
+      "priority": 76
+    },
+    {
+      "id": "kw-rideshare",
+      "categoryId": "travel.rideshare",
+      "patterns": ["taxi", "cab", "limo", "shuttle", "rideshare"],
+      "priority": 78
+    },
+    {
+      "id": "kw-home-improvement",
+      "categoryId": "shopping.home_improvement",
+      "patterns": [
+        "hardware", "lumber", "nursery", "garden center", "paint store", "flooring",
+        "lighting", "tile", "plumbing supply", "furniture", "mattress", "home decor"
+      ],
+      "priority": 78
+    },
+    {
+      "id": "kw-electronics",
+      "categoryId": "shopping.electronics",
+      "patterns": [
+        "electronics", "computer", "pc repair", "phone store", "camera shop",
+        "audio", "appliance", "appliances", "gaming store"
+      ],
+      "priority": 78
+    },
+    {
+      "id": "kw-apparel",
+      "categoryId": "shopping.apparel",
+      "patterns": [
+        "clothing", "apparel", "boutique", "menswear", "shoes", "footwear",
+        "sneakers", "tailor", "bridal", "thrift"
+      ],
+      "priority": 72
+    },
+    {
+      "id": "kw-sporting-goods",
+      "categoryId": "shopping.sporting_goods",
+      "patterns": [
+        "sporting goods", "bike shop", "bicycle", "cycling", "ski shop",
+        "golf shop", "running store", "outdoor gear", "camping", "surf shop"
+      ],
+      "priority": 78
+    },
+    {
+      "id": "kw-pets",
+      "categoryId": "shopping.pets",
+      "patterns": [
+        "pet store", "pet supply", "pet supplies", "pet grooming", "vet",
+        "veterinary", "veterinarian", "animal hospital", "doggy daycare", "kennel"
+      ],
+      "priority": 84
+    },
+    {
+      "id": "kw-office",
+      "categoryId": "shopping.office",
+      "patterns": ["office supply", "office supplies", "stationery", "print shop", "copy center"],
+      "priority": 80
+    },
+    {
+      "id": "kw-beauty",
+      "categoryId": "shopping.beauty",
+      "patterns": [
+        "salon", "barbershop", "barber", "nail salon", "spa", "cosmetics",
+        "beauty supply", "skincare", "waxing", "lash"
+      ],
+      "priority": 74
+    },
+    {
+      "id": "kw-movies-live",
+      "categoryId": "entertainment.live",
+      "patterns": [
+        "cinema", "movie theater", "theaters", "amphitheater", "concert hall",
+        "symphony", "museum", "aquarium", "zoo", "bowling", "arcade", "amusement park",
+        "water park", "stadium", "arena", "comedy club"
+      ],
+      "priority": 80
+    },
+    {
+      "id": "kw-fitness",
+      "categoryId": "entertainment.fitness",
+      "patterns": [
+        "gym", "fitness", "yoga", "pilates", "crossfit", "athletic club",
+        "health club", "climbing gym", "boxing gym", "spin studio", "barre"
+      ],
+      "priority": 82
+    },
+    {
+      "id": "kw-streaming",
+      "categoryId": "entertainment.streaming",
+      "patterns": ["streaming", "music subscription", "video subscription"],
+      "priority": 80
+    },
+    {
+      "id": "kw-utilities",
+      "categoryId": "bills.utilities",
+      "patterns": ["electric company", "power company", "water district", "municipal utility", "utility bill"],
+      "priority": 82
+    },
+    {
+      "id": "kw-telecom",
+      "categoryId": "bills.telecom",
+      "patterns": ["wireless", "mobile carrier", "fiber internet", "broadband", "cable tv", "internet provider"],
+      "priority": 82
+    },
+    {
+      "id": "kw-rent",
+      "categoryId": "bills.rent",
+      "patterns": ["rent", "apartments", "property management", "leasing office", "hoa"],
+      "priority": 75
+    },
+    {
+      "id": "kw-auto",
+      "categoryId": "auto",
+      "patterns": [
+        "auto repair", "mechanic", "oil change", "tire", "tires", "car wash",
+        "auto body", "collision", "auto parts", "smog check", "muffler", "brake"
+      ],
+      "priority": 82
+    }
+  ]
+}

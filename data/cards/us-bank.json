@@ -1,0 +1,262 @@
+{
+  "cards": [
+    {
+      "id": "us-bank-cash-plus",
+      "name": "U.S. Bank Cash+ Visa Signature",
+      "issuerId": "us-bank",
+      "issuerName": "U.S. Bank",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "usd-cash",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 3,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [
+        {
+          "id": "cash-plus-5pct-qtr",
+          "label": "$2,000 combined quarterly 5% cap",
+          "amountUsd": 2000,
+          "period": "quarterly",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $2,000 combined quarterly 5% cap available across your two chosen categories"
+        }
+      ],
+      "rules": [
+        {
+          "id": "cp-utilities",
+          "label": "Home Utilities (5% Choice)",
+          "rate": 5,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Choose up to two 5% categories each quarter.",
+          "capGroupId": "cash-plus-5pct-qtr",
+          "match": {
+            "categoryIds": ["bills.utilities"]
+          },
+          "priority": 88
+        },
+        {
+          "id": "cp-telecom-streaming",
+          "label": "TV, Internet, Streaming & Cell Phone (5% Choice)",
+          "rate": 5,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Choose up to two 5% categories each quarter.",
+          "capGroupId": "cash-plus-5pct-qtr",
+          "match": {
+            "categoryIds": ["bills.telecom", "entertainment.streaming"]
+          },
+          "priority": 88
+        },
+        {
+          "id": "cp-fast-food",
+          "label": "Fast Food (5% Choice)",
+          "rate": 5,
+          "eligibility": "requires_user_selection",
+          "capGroupId": "cash-plus-5pct-qtr",
+          "match": {
+            "categoryIds": ["dining.fast_food"]
+          },
+          "priority": 88
+        },
+        {
+          "id": "cp-department-electronics",
+          "label": "Department & Electronics Stores (5% Choice)",
+          "rate": 5,
+          "eligibility": "requires_user_selection",
+          "capGroupId": "cash-plus-5pct-qtr",
+          "match": {
+            "categoryIds": ["shopping.department", "shopping.electronics"]
+          },
+          "priority": 88
+        },
+        {
+          "id": "cp-sporting-fitness",
+          "label": "Sporting Goods & Gyms/Fitness (5% Choice)",
+          "rate": 5,
+          "eligibility": "requires_user_selection",
+          "capGroupId": "cash-plus-5pct-qtr",
+          "match": {
+            "categoryIds": ["shopping.sporting_goods", "entertainment.fitness"]
+          },
+          "priority": 88
+        },
+        {
+          "id": "cp-transit",
+          "label": "Ground Transportation (5% Choice)",
+          "rate": 5,
+          "eligibility": "requires_user_selection",
+          "capGroupId": "cash-plus-5pct-qtr",
+          "match": {
+            "categoryIds": ["travel.transit", "travel.rideshare"]
+          },
+          "priority": 88
+        },
+        {
+          "id": "cp-2pct-everyday",
+          "label": "Grocery, Gas/EV, or Restaurants (2% Choice)",
+          "rate": 2,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Choose one unlimited 2% everyday category each quarter.",
+          "match": {
+            "categoryIds": ["groceries.supermarkets", "gas", "dining"]
+          },
+          "priority": 60
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["5% Two Chosen Categories", "Utilities, Phone & Streaming", "$2,000 Qtr Cap · $0 AF"],
+      "keyPerks": [
+        "One of the few no-annual-fee cards offering 5% on Home Utilities and Internet/Streaming"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #172554 0%, #1e40af 55%, #dc2626 100%)",
+        "accentColor": "#93c5fd",
+        "textColor": "light",
+        "pattern": "geometric",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/cash-plus-visa-signature-credit-card.html",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "us-bank-altitude-go",
+      "name": "U.S. Bank Altitude Go Visa Signature",
+      "issuerId": "us-bank",
+      "issuerName": "U.S. Bank",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "usbank-altitude",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [
+        {
+          "id": "alt-go-dining-qtr",
+          "label": "$2,000 quarterly dining cap",
+          "amountUsd": 2000,
+          "period": "quarterly",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $2,000 quarterly dining cap available"
+        }
+      ],
+      "rules": [
+        {
+          "id": "alt-go-dining",
+          "label": "Dining, Takeout & Food Delivery",
+          "rate": 4,
+          "eligibility": "unconditional",
+          "capGroupId": "alt-go-dining-qtr",
+          "match": {
+            "categoryIds": ["dining"]
+          },
+          "priority": 85
+        },
+        {
+          "id": "alt-go-everyday",
+          "label": "Grocery Stores, Gas/EV & Streaming",
+          "rate": 2,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["groceries.supermarkets", "gas", "entertainment.streaming"]
+          },
+          "priority": 65
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["4x Dining ($2k/qtr)", "2x Groceries, Gas & Streaming", "$0 AF · $0 FTF"],
+      "keyPerks": [
+        "$15 annual streaming service credit after 11 consecutive months",
+        "No annual fee and no foreign transaction fees"
+      ],
+      "visual": {
+        "surface": "matte",
+        "backgroundCss": "linear-gradient(135deg, #0f172a 0%, #334155 55%, #ef4444 100%)",
+        "accentColor": "#f87171",
+        "textColor": "light",
+        "pattern": "mesh",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/altitude-go-visa-signature-credit-card.html",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "us-bank-altitude-reserve",
+      "name": "U.S. Bank Altitude Reserve (Legacy)",
+      "issuerId": "us-bank",
+      "issuerName": "U.S. Bank",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "usbank-altitude",
+      "annualFeeUsd": 400,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [
+        {
+          "id": "uar-portal",
+          "label": "Prepaid Hotels & Car Rentals via Rewards Center",
+          "rate": 5,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel.hotels", "travel.car_rental"],
+            "channels": ["travel_portal"]
+          },
+          "priority": 90
+        },
+        {
+          "id": "uar-mobile-wallet",
+          "label": "Mobile Wallet (Apple Pay / Google Pay)",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "paymentMethods": ["apple_pay", "google_pay"]
+          },
+          "caveats": ["Applies across virtually any merchant accepting Apple Pay or Google Pay, in-store or online."],
+          "priority": 85
+        },
+        {
+          "id": "uar-travel",
+          "label": "Direct Travel Purchases",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["travel"]
+          },
+          "priority": 75
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["3x Apple Pay & Google Pay", "3x Travel · Visa", "Legacy Card · $0 FTF"],
+      "keyPerks": [
+        "No longer open to new applications; retained for existing cardholders",
+        "3x on mobile wallet works at Costco in-store via Apple Pay/Google Pay"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #09090b 0%, #18181b 55%, #3f3f46 100%)",
+        "accentColor": "#e4e4e7",
+        "textColor": "light",
+        "pattern": "brushed",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/altitude-reserve-visa-infinite-credit-card.html",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "legacy_no_new_apps",
+        "notes": "Closed to new applicants; retained for existing cardholders via My Wallet."
+      }
+    }
+  ]
+}

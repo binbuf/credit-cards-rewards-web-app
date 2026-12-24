@@ -1,0 +1,212 @@
+{
+  "cards": [
+    {
+      "id": "capital-one-venture-x",
+      "name": "Capital One Venture X",
+      "issuerId": "capital-one",
+      "issuerName": "Capital One",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "c1-miles",
+      "annualFeeUsd": 395,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 2,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [
+        {
+          "id": "vx-portal-hotels-cars",
+          "label": "Capital One Travel Hotels & Rental Cars",
+          "rate": 10,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel.hotels", "travel.car_rental"],
+            "channels": ["travel_portal"]
+          },
+          "priority": 95
+        },
+        {
+          "id": "vx-portal-flights",
+          "label": "Capital One Travel Flights",
+          "rate": 5,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel.flights"],
+            "channels": ["travel_portal"]
+          },
+          "priority": 90
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["2x Everything · Visa", "10x Portal Hotels/Cars", "$300 Travel Credit"],
+      "keyPerks": [
+        "$300 annual Capital One Travel credit + 10,000 anniversary bonus miles",
+        "Capital One Lounge & Priority Pass access",
+        "Primary auto rental CDW and cell phone protection"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #090d16 0%, #172554 55%, #1e293b 100%)",
+        "accentColor": "#38bdf8",
+        "textColor": "light",
+        "pattern": "brushed",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/venture-x/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "capital-one-venture",
+      "name": "Capital One Venture Rewards",
+      "issuerId": "capital-one",
+      "issuerName": "Capital One",
+      "network": "mastercard",
+      "region": "US",
+      "currencyId": "c1-miles",
+      "annualFeeUsd": 95,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 2,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [
+        {
+          "id": "venture-portal-hotels-cars",
+          "label": "Capital One Travel Hotels & Rental Cars",
+          "rate": 5,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel.hotels", "travel.car_rental"],
+            "channels": ["travel_portal"]
+          },
+          "priority": 90
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["2x Miles Everywhere", "5x Portal Hotels/Cars", "$0 FTF"],
+      "keyPerks": [
+        "Global Entry or TSA PreCheck credit",
+        "Transfer miles to 15+ airline and hotel partners"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #1e293b 0%, #334155 55%, #475569 100%)",
+        "accentColor": "#94a3b8",
+        "textColor": "light",
+        "pattern": "brushed",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/venture/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "capital-one-savor",
+      "name": "Capital One Savor Cash Rewards",
+      "issuerId": "capital-one",
+      "issuerName": "Capital One",
+      "network": "mastercard",
+      "region": "US",
+      "currencyId": "usd-cash",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [
+        {
+          "id": "savor-dining",
+          "label": "Dining",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["dining"]
+          },
+          "priority": 75
+        },
+        {
+          "id": "savor-entertainment",
+          "label": "Entertainment & Popular Streaming",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["entertainment.live", "entertainment.streaming"]
+          },
+          "priority": 75
+        },
+        {
+          "id": "savor-grocery",
+          "label": "Grocery Stores",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["groceries.supermarkets"],
+            "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
+          },
+          "caveats": ["Excludes superstores like Walmart and Target."],
+          "priority": 75
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["3% Dining & Groceries", "3% Entertainment & Streaming", "$0 AF · $0 FTF"],
+      "keyPerks": [
+        "No foreign transaction fees with uncapped 3% dining and groceries",
+        "Cash back can convert to Capital One Miles when paired with a Venture card"
+      ],
+      "visual": {
+        "surface": "matte",
+        "backgroundCss": "linear-gradient(135deg, #7c2d12 0%, #c2410c 52%, #ea580c 100%)",
+        "accentColor": "#fdba74",
+        "textColor": "light",
+        "pattern": "mesh",
+        "chipStyle": "gold"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/savor/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "capital-one-quicksilver",
+      "name": "Capital One Quicksilver",
+      "issuerId": "capital-one",
+      "issuerName": "Capital One",
+      "network": "mastercard",
+      "region": "US",
+      "currencyId": "usd-cash",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1.5,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [],
+      "cardType": "personal",
+      "highlights": ["1.5% Unlimited Cash Back", "$0 Annual Fee", "$0 Foreign Fees"],
+      "keyPerks": [
+        "Simple flat-rate cash back with no foreign transaction fees"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #94a3b8 0%, #cbd5e1 50%, #64748b 100%)",
+        "accentColor": "#e2e8f0",
+        "textColor": "dark",
+        "pattern": "brushed",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/quicksilver/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    }
+  ]
+}

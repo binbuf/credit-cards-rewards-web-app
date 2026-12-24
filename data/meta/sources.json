@@ -1,0 +1,58 @@
+{
+  "sources": [
+    {
+      "id": "chase-freedom-calendar",
+      "kind": "rotation",
+      "name": "Chase Freedom 5% Quarterly Calendar",
+      "authoritative": true,
+      "targetFile": "data/rotations/schedules.json",
+      "scheduleId": "chase-freedom-flex-quarterly",
+      "adapter": "chase-calendar",
+      "url": "https://www.chase.com/personal/credit-cards/freedom/freedomfive",
+      "checkIntervalDays": 30,
+      "windowCheckIntervalDays": 3,
+      "announcementLeadDays": 18
+    },
+    {
+      "id": "discover-cashback-calendar",
+      "kind": "rotation",
+      "name": "Discover it 5% Cashback Calendar",
+      "authoritative": true,
+      "targetFile": "data/rotations/schedules.json",
+      "scheduleId": "discover-it-quarterly",
+      "adapter": "discover-calendar",
+      "url": "https://www.discover.com/credit-cards/cash-back/cashback-calendar.html",
+      "checkIntervalDays": 30,
+      "windowCheckIntervalDays": 3,
+      "announcementLeadDays": 30
+    },
+    {
+      "id": "usbank-cash-plus-categories",
+      "kind": "cards",
+      "name": "U.S. Bank Cash+ Category Reference",
+      "authoritative": true,
+      "targetFile": "data/cards/us-bank.json",
+      "adapter": "usbank-cash-plus",
+      "url": "https://cashplus.usbank.com/merchants",
+      "checkIntervalDays": 30
+    },
+    {
+      "id": "community-card-bonuses-signal",
+      "kind": "secondary_signal",
+      "name": "Open Community Credit Card Catalog (Advisory Signal Only)",
+      "authoritative": false,
+      "targetFile": "data/cards/",
+      "adapter": "community-json-diff",
+      "url": "https://github.com/andenacitelli/credit-card-bonuses-api",
+      "checkIntervalDays": 14
+    }
+  ],
+  "attribution": [
+    {
+      "name": "Official US Credit Card Issuer Terms & Rotating Calendars",
+      "license": "Public Product Terms (Authoritative Reference)",
+      "url": "https://www.chase.com/personal/credit-cards/freedom/freedomfive",
+      "datasetScope": "Credit card reward rates, caps, stacking rules, and rotating schedules"
+    }
+  ]
+}

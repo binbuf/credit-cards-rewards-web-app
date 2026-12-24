@@ -1,0 +1,414 @@
+{
+  "cards": [
+    {
+      "id": "amex-gold",
+      "name": "American Express Gold Card",
+      "issuerId": "amex",
+      "issuerName": "American Express",
+      "network": "amex",
+      "region": "US",
+      "currencyId": "amex-mr",
+      "annualFeeUsd": 325,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [
+        {
+          "id": "amex-gold-dining-annual",
+          "label": "$50,000 annual restaurant cap",
+          "amountUsd": 50000,
+          "period": "annual",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $50,000 annual dining cap available"
+        },
+        {
+          "id": "amex-gold-grocery-annual",
+          "label": "$25,000 annual US supermarket cap",
+          "amountUsd": 25000,
+          "period": "annual",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $25,000 annual US supermarket cap available"
+        }
+      ],
+      "rules": [
+        {
+          "id": "amex-gold-dining",
+          "label": "Restaurants Worldwide",
+          "rate": 4,
+          "eligibility": "unconditional",
+          "capGroupId": "amex-gold-dining-annual",
+          "match": {
+            "categoryIds": ["dining"]
+          },
+          "priority": 85
+        },
+        {
+          "id": "amex-gold-supermarkets",
+          "label": "US Supermarkets",
+          "rate": 4,
+          "eligibility": "unconditional",
+          "capGroupId": "amex-gold-grocery-annual",
+          "match": {
+            "categoryIds": ["groceries.supermarkets"],
+            "excludeMerchantIds": ["target", "walmart-supercenter", "walmart-neighborhood-market", "costco", "sams-club", "bjs-wholesale"],
+            "usOnly": true
+          },
+          "caveats": ["US supermarkets only; excludes Target, Walmart, and wholesale clubs."],
+          "priority": 85
+        },
+        {
+          "id": "amex-gold-flights",
+          "label": "Flights Direct or Amex Travel",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["travel.flights"]
+          },
+          "priority": 75
+        },
+        {
+          "id": "amex-gold-portal-travel",
+          "label": "Prepaid Hotels & Travel via Amex Travel",
+          "rate": 2,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel"],
+            "channels": ["travel_portal"]
+          },
+          "priority": 60
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["4x Dining Worldwide", "4x US Supermarkets", "3x Flights · $0 FTF"],
+      "keyPerks": [
+        "$120 annual Uber Cash ($10/mo with enrollment)",
+        "$120 annual Dining Credit & $100 Resy Credit (enrollment required)"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #b8860b 0%, #d4af37 48%, #f3e5ab 100%)",
+        "accentColor": "#fef08a",
+        "textColor": "dark",
+        "pattern": "brushed",
+        "chipStyle": "gold"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "amex-platinum",
+      "name": "The Platinum Card from American Express",
+      "issuerId": "amex",
+      "issuerName": "American Express",
+      "network": "amex",
+      "region": "US",
+      "currencyId": "amex-mr",
+      "annualFeeUsd": 695,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [
+        {
+          "id": "amex-plat-flights-annual",
+          "label": "$500,000 annual flight cap",
+          "amountUsd": 500000,
+          "period": "annual",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $500,000 annual flight cap available"
+        }
+      ],
+      "rules": [
+        {
+          "id": "amex-plat-flights",
+          "label": "Flights Booked Direct or Amex Travel",
+          "rate": 5,
+          "eligibility": "unconditional",
+          "capGroupId": "amex-plat-flights-annual",
+          "match": {
+            "categoryIds": ["travel.flights"]
+          },
+          "priority": 90
+        },
+        {
+          "id": "amex-plat-portal-hotels",
+          "label": "Prepaid Hotels via Amex Travel",
+          "rate": 5,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel.hotels"],
+            "channels": ["travel_portal"]
+          },
+          "priority": 90
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["5x Flights Direct", "5x Prepaid Portal Hotels", "Centurion Lounge · $0 FTF"],
+      "keyPerks": [
+        "Centurion Lounge, Delta Sky Club (when flying Delta), and Priority Pass access",
+        "Annual hotel, airline fee, Uber, CLEAR, and digital entertainment credits (enrollment required)"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #cbd5e1 0%, #e2e8f0 48%, #94a3b8 100%)",
+        "accentColor": "#f8fafc",
+        "textColor": "dark",
+        "pattern": "brushed",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "amex-blue-cash-preferred",
+      "name": "Blue Cash Preferred Card",
+      "issuerId": "amex",
+      "issuerName": "American Express",
+      "network": "amex",
+      "region": "US",
+      "currencyId": "usd-cash",
+      "annualFeeUsd": 95,
+      "foreignTransactionFeePct": 2.7,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [
+        {
+          "id": "amex-bcp-grocery-annual",
+          "label": "$6,000 annual US supermarket cap",
+          "amountUsd": 6000,
+          "period": "annual",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $6,000 annual US supermarket cap available"
+        }
+      ],
+      "rules": [
+        {
+          "id": "bcp-supermarkets",
+          "label": "US Supermarkets",
+          "rate": 6,
+          "eligibility": "unconditional",
+          "capGroupId": "amex-bcp-grocery-annual",
+          "match": {
+            "categoryIds": ["groceries.supermarkets"],
+            "excludeMerchantIds": ["target", "walmart-supercenter", "walmart-neighborhood-market", "costco", "sams-club", "bjs-wholesale"],
+            "usOnly": true
+          },
+          "caveats": ["US supermarkets only; excludes Target, Walmart, and wholesale clubs."],
+          "priority": 90
+        },
+        {
+          "id": "bcp-streaming",
+          "label": "Select US Streaming Subscriptions",
+          "rate": 6,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["entertainment.streaming"],
+            "usOnly": true
+          },
+          "priority": 90
+        },
+        {
+          "id": "bcp-transit",
+          "label": "Transit (Parking, Tolls, Trains, Rideshare)",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["travel.transit", "travel.rideshare"]
+          },
+          "priority": 70
+        },
+        {
+          "id": "bcp-gas",
+          "label": "US Gas Stations",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["gas.stations"],
+            "usOnly": true
+          },
+          "priority": 70
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["6% US Supermarkets", "6% US Streaming", "3% Transit & US Gas"],
+      "keyPerks": [
+        "$84 annual Disney Bundle statement credit ($7/mo with enrollment)"
+      ],
+      "visual": {
+        "surface": "glossy",
+        "backgroundCss": "linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #38bdf8 100%)",
+        "accentColor": "#7dd3fc",
+        "textColor": "light",
+        "pattern": "geometric",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "amex-blue-cash-everyday",
+      "name": "Blue Cash Everyday Card",
+      "issuerId": "amex",
+      "issuerName": "American Express",
+      "network": "amex",
+      "region": "US",
+      "currencyId": "usd-cash",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 2.7,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [
+        {
+          "id": "amex-bce-grocery-annual",
+          "label": "$6,000 annual US supermarket cap",
+          "amountUsd": 6000,
+          "period": "annual",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $6,000 annual US supermarket cap available"
+        },
+        {
+          "id": "amex-bce-online-annual",
+          "label": "$6,000 annual US online retail cap",
+          "amountUsd": 6000,
+          "period": "annual",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $6,000 annual US online retail cap available"
+        },
+        {
+          "id": "amex-bce-gas-annual",
+          "label": "$6,000 annual US gas cap",
+          "amountUsd": 6000,
+          "period": "annual",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $6,000 annual US gas station cap available"
+        }
+      ],
+      "rules": [
+        {
+          "id": "bce-supermarkets",
+          "label": "US Supermarkets",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "capGroupId": "amex-bce-grocery-annual",
+          "match": {
+            "categoryIds": ["groceries.supermarkets"],
+            "excludeMerchantIds": ["target", "walmart-supercenter", "walmart-neighborhood-market", "costco", "sams-club", "bjs-wholesale"],
+            "usOnly": true
+          },
+          "priority": 75
+        },
+        {
+          "id": "bce-online-retail",
+          "label": "US Online Retail Purchases",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "capGroupId": "amex-bce-online-annual",
+          "match": {
+            "categoryIds": ["shopping"],
+            "channels": ["online", "in_app"],
+            "usOnly": true
+          },
+          "caveats": ["Applies to US online retail merchants; excludes travel, dining, and bills."],
+          "priority": 75
+        },
+        {
+          "id": "bce-gas",
+          "label": "US Gas Stations",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "capGroupId": "amex-bce-gas-annual",
+          "match": {
+            "categoryIds": ["gas.stations"],
+            "usOnly": true
+          },
+          "priority": 75
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["3% US Supermarkets", "3% US Online Retail", "3% US Gas · $0 AF"],
+      "keyPerks": [
+        "$84 annual Disney Bundle credit & Home Chef credit (enrollment required)"
+      ],
+      "visual": {
+        "surface": "glossy",
+        "backgroundCss": "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #38bdf8 100%)",
+        "accentColor": "#0284c7",
+        "textColor": "dark",
+        "pattern": "mesh",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-everyday/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "amex-green",
+      "name": "American Express Green Card",
+      "issuerId": "amex",
+      "issuerName": "American Express",
+      "network": "amex",
+      "region": "US",
+      "currencyId": "amex-mr",
+      "annualFeeUsd": 150,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [
+        {
+          "id": "amex-green-travel",
+          "label": "Broad Travel & Transit",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["travel"]
+          },
+          "priority": 75
+        },
+        {
+          "id": "amex-green-dining",
+          "label": "Restaurants Worldwide",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["dining"]
+          },
+          "priority": 75
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["3x Travel & Transit", "3x Restaurants Worldwide", "$0 FTF"],
+      "keyPerks": [
+        "Annual CLEAR Plus credit (enrollment required)"
+      ],
+      "visual": {
+        "surface": "matte",
+        "backgroundCss": "linear-gradient(135deg, #14532d 0%, #15803d 52%, #22c55e 100%)",
+        "accentColor": "#86efac",
+        "textColor": "light",
+        "pattern": "geometric",
+        "chipStyle": "gold"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/green/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    }
+  ]
+}

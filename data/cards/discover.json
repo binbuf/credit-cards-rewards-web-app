@@ -1,0 +1,74 @@
+{
+  "cards": [
+    {
+      "id": "discover-it-cash-back",
+      "name": "Discover it Cash Back",
+      "issuerId": "discover",
+      "issuerName": "Discover",
+      "network": "discover",
+      "region": "US",
+      "currencyId": "discover-cash",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [],
+      "rotationalScheduleId": "discover-it-quarterly",
+      "cardType": "personal",
+      "highlights": ["5% Quarterly Rotating", "$1,500 Quarterly Cap", "$0 AF · $0 FTF"],
+      "keyPerks": [
+        "Cashback Match automatically matches all cash back earned in year one for new cardholders",
+        "No foreign transaction fees"
+      ],
+      "visual": {
+        "surface": "gradient",
+        "backgroundCss": "linear-gradient(135deg, #ea580c 0%, #f97316 55%, #fb923c 100%)",
+        "accentColor": "#fed7aa",
+        "textColor": "light",
+        "pattern": "waves",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.discover.com/credit-cards/cash-back/it-card.html",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "discover-it-miles",
+      "name": "Discover it Miles",
+      "issuerId": "discover",
+      "issuerName": "Discover",
+      "network": "discover",
+      "region": "US",
+      "currencyId": "discover-cash",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1.5,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [],
+      "cardType": "personal",
+      "highlights": ["1.5x Unlimited Miles", "$0 Annual Fee", "$0 Foreign Fees"],
+      "keyPerks": [
+        "Miles redeem for travel statement credits or cash at 1 cent per mile"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #0c4a6e 0%, #0369a1 55%, #38bdf8 100%)",
+        "accentColor": "#7dd3fc",
+        "textColor": "light",
+        "pattern": "mesh",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.discover.com/credit-cards/travel/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    }
+  ]
+}

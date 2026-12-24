@@ -1,0 +1,273 @@
+{
+  "cards": [
+    {
+      "id": "citi-custom-cash",
+      "name": "Citi Custom Cash Card",
+      "issuerId": "citi",
+      "issuerName": "Citi",
+      "network": "mastercard",
+      "region": "US",
+      "currencyId": "citi-ty",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 3,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [
+        {
+          "id": "ccc-top-category-cycle",
+          "label": "$500 billing-cycle top category cap",
+          "amountUsd": 500,
+          "period": "billing_cycle",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $500 billing-cycle cap available on top eligible category"
+        }
+      ],
+      "rules": [
+        {
+          "id": "ccc-auto-top-5pct",
+          "label": "Top Eligible Spend Category (Auto)",
+          "rate": 5,
+          "eligibility": "auto_highest_category",
+          "eligibilityNote": "Earns 5% automatically ONLY on your single highest eligible spend category each billing cycle.",
+          "capGroupId": "ccc-top-category-cycle",
+          "match": {
+            "categoryIds": [
+              "dining",
+              "gas.stations",
+              "groceries.supermarkets",
+              "travel",
+              "travel.transit",
+              "entertainment.streaming",
+              "health.drugstores",
+              "shopping.home_improvement",
+              "entertainment.fitness",
+              "entertainment.live"
+            ],
+            "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
+          },
+          "caveats": ["Capped at $500 per billing cycle; applies only to top eligible category."],
+          "priority": 90
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["5% Top Category ($500/cycle)", "Auto-Adjusting Bonus", "$0 Annual Fee"],
+      "keyPerks": [
+        "Automatically adapts each billing cycle to your highest eligible spend category"
+      ],
+      "visual": {
+        "surface": "gradient",
+        "backgroundCss": "linear-gradient(135deg, #065f46 0%, #0d9488 52%, #2dd4bf 100%)",
+        "accentColor": "#5eead4",
+        "textColor": "light",
+        "pattern": "waves",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-custom-cash-credit-card",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "citi-double-cash",
+      "name": "Citi Double Cash Card",
+      "issuerId": "citi",
+      "issuerName": "Citi",
+      "network": "mastercard",
+      "region": "US",
+      "currencyId": "citi-ty",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 3,
+      "baseRate": 2,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [],
+      "cardType": "personal",
+      "highlights": ["2% Flat Cash Back", "1% Buy + 1% Pay", "$0 Annual Fee"],
+      "keyPerks": [
+        "Earns 1% when you buy plus 1% as you pay with no cap",
+        "Earns ThankYou Points transferable when paired with Strata Premier"
+      ],
+      "visual": {
+        "surface": "gradient",
+        "backgroundCss": "linear-gradient(135deg, #164e63 0%, #0e7490 50%, #22c55e 100%)",
+        "accentColor": "#67e8f9",
+        "textColor": "light",
+        "pattern": "geometric",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-double-cash-credit-card",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "citi-strata-premier",
+      "name": "Citi Strata Premier Card",
+      "issuerId": "citi",
+      "issuerName": "Citi",
+      "network": "mastercard",
+      "region": "US",
+      "currencyId": "citi-ty",
+      "annualFeeUsd": 95,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [
+        {
+          "id": "strata-portal-hotels-cars",
+          "label": "Citi Travel Hotels, Car Rentals & Attractions",
+          "rate": 10,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel.hotels", "travel.car_rental"],
+            "channels": ["travel_portal"]
+          },
+          "priority": 95
+        },
+        {
+          "id": "strata-flights-hotels",
+          "label": "Air Travel & Other Hotels",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["travel.flights", "travel.hotels"]
+          },
+          "priority": 80
+        },
+        {
+          "id": "strata-dining",
+          "label": "Restaurants",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["dining"]
+          },
+          "priority": 80
+        },
+        {
+          "id": "strata-supermarkets",
+          "label": "Supermarkets",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["groceries.supermarkets"],
+            "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
+          },
+          "priority": 80
+        },
+        {
+          "id": "strata-gas-ev",
+          "label": "Gas & EV Charging Stations",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["gas"]
+          },
+          "priority": 80
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["3x Groceries, Dining & Gas/EV", "3x Flights & Hotels", "$0 FTF"],
+      "keyPerks": [
+        "$100 annual hotel benefit on single $500+ Citi Travel stay",
+        "Full 1:1 ThankYou transfer partner access"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%)",
+        "accentColor": "#38bdf8",
+        "textColor": "light",
+        "pattern": "brushed",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-strata-premier-credit-card",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "citi-costco-anywhere",
+      "name": "Costco Anywhere Visa Card by Citi",
+      "issuerId": "citi",
+      "issuerName": "Citi",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "usd-cash",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [
+        {
+          "id": "costco-gas-annual",
+          "label": "$7,000 annual gas & EV charging cap",
+          "amountUsd": 7000,
+          "period": "annual",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $7,000 annual gas & EV charging cap available"
+        }
+      ],
+      "rules": [
+        {
+          "id": "costco-gas-ev",
+          "label": "Eligible Gas & EV Charging Worldwide",
+          "rate": 4,
+          "eligibility": "unconditional",
+          "capGroupId": "costco-gas-annual",
+          "match": {
+            "categoryIds": ["gas"]
+          },
+          "caveats": ["Excludes gas purchased at superstores or competing warehouse clubs."],
+          "priority": 85
+        },
+        {
+          "id": "costco-dining-travel",
+          "label": "Restaurants & Eligible Travel Worldwide",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["dining", "travel"]
+          },
+          "priority": 75
+        },
+        {
+          "id": "costco-warehouse",
+          "label": "All Purchases at Costco & Costco.com",
+          "rate": 2,
+          "eligibility": "unconditional",
+          "match": {
+            "merchantIds": ["costco"]
+          },
+          "priority": 70
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["4% Gas & EV ($7k/yr)", "3% Dining & Travel", "2% Costco · Visa"],
+      "keyPerks": [
+        "$0 card annual fee with paid Costco membership",
+        "No foreign transaction fees; rewards issued as annual Costco certificate"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #334155 0%, #475569 55%, #b91c1c 100%)",
+        "accentColor": "#f87171",
+        "textColor": "light",
+        "pattern": "brushed",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-costco-anywhere-visa-credit-card",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    }
+  ]
+}

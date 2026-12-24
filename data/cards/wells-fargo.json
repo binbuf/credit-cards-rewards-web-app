@@ -1,0 +1,191 @@
+{
+  "cards": [
+    {
+      "id": "wells-fargo-autograph",
+      "name": "Wells Fargo Autograph Card",
+      "issuerId": "wells-fargo",
+      "issuerName": "Wells Fargo",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "wf-rewards",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [
+        {
+          "id": "wfa-dining",
+          "label": "Restaurants",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["dining"]
+          },
+          "priority": 75
+        },
+        {
+          "id": "wfa-travel-transit",
+          "label": "Travel & Transit",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["travel"]
+          },
+          "priority": 75
+        },
+        {
+          "id": "wfa-gas-ev",
+          "label": "Gas Stations & EV Charging",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["gas"]
+          },
+          "priority": 75
+        },
+        {
+          "id": "wfa-streaming",
+          "label": "Popular Streaming Services",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["entertainment.streaming"]
+          },
+          "priority": 75
+        },
+        {
+          "id": "wfa-phone",
+          "label": "Phone Plans",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["bills.telecom"]
+          },
+          "priority": 75
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["3x Dining, Travel & Transit", "3x Gas/EV, Streaming & Phone", "$0 AF · $0 FTF · Visa"],
+      "keyPerks": [
+        "Cell phone protection up to $600 when paying monthly bill with card",
+        "No annual fee and no foreign transaction fees"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 55%, #dc2626 100%)",
+        "accentColor": "#fca5a5",
+        "textColor": "light",
+        "pattern": "brushed",
+        "chipStyle": "gold"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/autograph-visa-credit-card/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "wells-fargo-active-cash",
+      "name": "Wells Fargo Active Cash Card",
+      "issuerId": "wells-fargo",
+      "issuerName": "Wells Fargo",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "wf-rewards",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 3,
+      "baseRate": 2,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [],
+      "cardType": "personal",
+      "highlights": ["2% Flat Cash Rewards", "Visa (Works at Costco)", "$0 Annual Fee"],
+      "keyPerks": [
+        "Unlimited 2% cash rewards on purchases with cell phone protection",
+        "Rewards can pool with Autograph cards for transfer partners"
+      ],
+      "visual": {
+        "surface": "gradient",
+        "backgroundCss": "linear-gradient(135deg, #4c1d95 0%, #6d28d9 52%, #a855f7 100%)",
+        "accentColor": "#d8b4fe",
+        "textColor": "light",
+        "pattern": "geometric",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/active-cash-credit-card/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "wells-fargo-autograph-journey",
+      "name": "Wells Fargo Autograph Journey",
+      "issuerId": "wells-fargo",
+      "issuerName": "Wells Fargo",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "wf-rewards",
+      "annualFeeUsd": 95,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [
+        {
+          "id": "wfaj-hotels",
+          "label": "Hotels Direct",
+          "rate": 5,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["travel.hotels"]
+          },
+          "priority": 90
+        },
+        {
+          "id": "wfaj-airlines",
+          "label": "Airlines Direct",
+          "rate": 4,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["travel.flights"]
+          },
+          "priority": 85
+        },
+        {
+          "id": "wfaj-travel-dining",
+          "label": "Other Travel & Restaurants",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["travel", "dining"]
+          },
+          "priority": 70
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["5x Hotels Direct", "4x Airlines Direct", "3x Travel & Dining · $0 FTF"],
+      "keyPerks": [
+        "$50 annual statement credit on airfare purchases",
+        "Cell phone protection and trip cancellation coverage"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #18181b 0%, #3f3f46 50%, #991b1b 100%)",
+        "accentColor": "#f87171",
+        "textColor": "light",
+        "pattern": "brushed",
+        "chipStyle": "gold"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/autograph-journey-visa-credit-card/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    }
+  ]
+}

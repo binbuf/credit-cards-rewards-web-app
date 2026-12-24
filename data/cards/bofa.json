@@ -1,0 +1,201 @@
+{
+  "cards": [
+    {
+      "id": "bofa-customized-cash",
+      "name": "Bank of America Customized Cash Rewards",
+      "issuerId": "bofa",
+      "issuerName": "Bank of America",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "bofa-cash",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 3,
+      "baseRate": 1,
+      "stackingMode": "highest_only",
+      "capGroups": [
+        {
+          "id": "bofa-ccr-quarterly-combined",
+          "label": "$2,500 combined quarterly 3%/2% cap",
+          "amountUsd": 2500,
+          "period": "quarterly",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $2,500 combined quarterly cap available across 3% choice and 2% grocery/wholesale"
+        }
+      ],
+      "rules": [
+        {
+          "id": "bofa-ccr-choice-online",
+          "label": "Online Shopping (3% Choice Category)",
+          "rate": 3,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Requires selecting Online Shopping as your monthly 3% choice category.",
+          "capGroupId": "bofa-ccr-quarterly-combined",
+          "match": {
+            "channels": ["online", "in_app"],
+            "excludeCategoryIds": ["bills.rent", "health.medical", "other.general"]
+          },
+          "priority": 82
+        },
+        {
+          "id": "bofa-ccr-choice-gas",
+          "label": "Gas & EV Charging (3% Choice Category)",
+          "rate": 3,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Requires selecting Gas & EV Charging as your 3% choice category.",
+          "capGroupId": "bofa-ccr-quarterly-combined",
+          "match": {
+            "categoryIds": ["gas"]
+          },
+          "priority": 80
+        },
+        {
+          "id": "bofa-ccr-choice-dining",
+          "label": "Dining (3% Choice Category)",
+          "rate": 3,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Requires selecting Dining as your 3% choice category.",
+          "capGroupId": "bofa-ccr-quarterly-combined",
+          "match": {
+            "categoryIds": ["dining"]
+          },
+          "priority": 80
+        },
+        {
+          "id": "bofa-ccr-choice-travel",
+          "label": "Travel (3% Choice Category)",
+          "rate": 3,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Requires selecting Travel as your 3% choice category.",
+          "capGroupId": "bofa-ccr-quarterly-combined",
+          "match": {
+            "categoryIds": ["travel"]
+          },
+          "priority": 80
+        },
+        {
+          "id": "bofa-ccr-choice-drugstores",
+          "label": "Drug Stores & Pharmacies (3% Choice Category)",
+          "rate": 3,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Requires selecting Drug Stores as your 3% choice category.",
+          "capGroupId": "bofa-ccr-quarterly-combined",
+          "match": {
+            "categoryIds": ["health.drugstores"]
+          },
+          "priority": 80
+        },
+        {
+          "id": "bofa-ccr-choice-home",
+          "label": "Home Improvement & Furnishings (3% Choice Category)",
+          "rate": 3,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Requires selecting Home Improvement as your 3% choice category.",
+          "capGroupId": "bofa-ccr-quarterly-combined",
+          "match": {
+            "categoryIds": ["shopping.home_improvement"]
+          },
+          "priority": 80
+        },
+        {
+          "id": "bofa-ccr-grocery-wholesale",
+          "label": "Grocery Stores & Wholesale Clubs",
+          "rate": 2,
+          "eligibility": "unconditional",
+          "capGroupId": "bofa-ccr-quarterly-combined",
+          "match": {
+            "categoryIds": ["groceries.supermarkets", "groceries.warehouse_clubs"]
+          },
+          "priority": 65
+        }
+      ],
+      "cardType": "personal",
+      "highlights": ["3% Choice Category", "2% Groceries & Wholesale", "$2,500 Qtr Combined Cap"],
+      "keyPerks": [
+        "Change your 3% choice category once per calendar month",
+        "Preferred Rewards tiers can boost earn rates by 25%–75%"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #991b1b 0%, #dc2626 52%, #ef4444 100%)",
+        "accentColor": "#fecaca",
+        "textColor": "light",
+        "pattern": "geometric",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/cash-back-credit-card/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "bofa-unlimited-cash",
+      "name": "Bank of America Unlimited Cash Rewards",
+      "issuerId": "bofa",
+      "issuerName": "Bank of America",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "bofa-cash",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 3,
+      "baseRate": 1.5,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [],
+      "cardType": "personal",
+      "highlights": ["1.5% Unlimited Cash Back", "Visa (Works at Costco)", "$0 Annual Fee"],
+      "keyPerks": [
+        "Up to 2.625% flat cash back with Bank of America Preferred Rewards Platinum Honors"
+      ],
+      "visual": {
+        "surface": "matte",
+        "backgroundCss": "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #b91c1c 100%)",
+        "accentColor": "#93c5fd",
+        "textColor": "light",
+        "pattern": "brushed",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/unlimited-cash-back-credit-card/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    },
+    {
+      "id": "bofa-travel-rewards",
+      "name": "Bank of America Travel Rewards",
+      "issuerId": "bofa",
+      "issuerName": "Bank of America",
+      "network": "visa",
+      "region": "US",
+      "currencyId": "bofa-cash",
+      "annualFeeUsd": 0,
+      "foreignTransactionFeePct": 0,
+      "baseRate": 1.5,
+      "stackingMode": "highest_only",
+      "capGroups": [],
+      "rules": [],
+      "cardType": "personal",
+      "highlights": ["1.5x Unlimited Points", "$0 Annual Fee", "$0 Foreign Fees · Visa"],
+      "keyPerks": [
+        "No annual fee and no foreign transaction fees on the Visa network"
+      ],
+      "visual": {
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #0f172a 0%, #1e40af 55%, #0284c7 100%)",
+        "accentColor": "#7dd3fc",
+        "textColor": "light",
+        "pattern": "waves",
+        "chipStyle": "silver"
+      },
+      "provenance": {
+        "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/travel-rewards-credit-card/",
+        "lastVerifiedAt": "2026-12-23",
+        "verifiedBy": "manual",
+        "status": "active"
+      }
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "currencies": [
+    {
+      "id": "usd-cash",
+      "name": "Cash Back (USD)",
+      "shortName": "Cash",
+      "kind": "cash_back",
+      "region": "US",
+      "unitLabel": "%",
+      "valuations": {
+        "cashValueCpp": 1.0,
+        "travelValueCpp": 1.0
+      },
+      "notes": "Direct statement credit or bank deposit at 1 cent per percent."
+    },
+    {
+      "id": "chase-ur",
+      "name": "Chase Ultimate Rewards",
+      "shortName": "UR pts",
+      "kind": "transferable_points",
+      "region": "US",
+      "unitLabel": "pts",
+      "valuations": {
+        "cashValueCpp": 1.0,
+        "travelValueCpp": 2.0
+      },
+      "transferPartners": [
+        "World of Hyatt",
+        "United MileagePlus",
+        "Southwest Rapid Rewards",
+        "Air Canada Aeroplan",
+        "Air France/KLM Flying Blue",
+        "British Airways Executive Club",
+        "Virgin Atlantic Flying Club"
+      ],
+      "notes": "Redeemable at 1.0 cpp for cash back; higher value via Sapphire transfer partners."
+    },
+    {
+      "id": "amex-mr",
+      "name": "American Express Membership Rewards",
+      "shortName": "MR pts",
+      "kind": "transferable_points",
+      "region": "US",
+      "unitLabel": "pts",
+      "valuations": {
+        "cashValueCpp": 0.6,
+        "travelValueCpp": 2.0
+      },
+      "transferPartners": [
+        "Delta SkyMiles",
+        "ANA Mileage Club",
+        "Air Canada Aeroplan",
+        "Air France/KLM Flying Blue",
+        "British Airways Executive Club",
+        "Hilton Honors",
+        "Virgin Atlantic Flying Club"
+      ],
+      "notes": "Statement credit baseline is 0.6 cpp; airline transfer partners typically yield higher travel value."
+    },
+    {
+      "id": "c1-miles",
+      "name": "Capital One Miles",
+      "shortName": "C1 miles",
+      "kind": "transferable_points",
+      "region": "US",
+      "unitLabel": "miles",
+      "valuations": {
+        "cashValueCpp": 0.5,
+        "travelValueCpp": 1.85
+      },
+      "transferPartners": [
+        "Air Canada Aeroplan",
+        "Air France/KLM Flying Blue",
+        "British Airways Executive Club",
+        "Turkish Airlines Miles&Smiles",
+        "Virgin Red",
+        "Wyndham Rewards"
+      ],
+      "notes": "Direct cash statement credit is 0.5 cpp; travel purchase eraser is 1.0 cpp; transfer partners target higher travel value."
+    },
+    {
+      "id": "citi-ty",
+      "name": "Citi ThankYou Points",
+      "shortName": "TY pts",
+      "kind": "transferable_points",
+      "region": "US",
+      "unitLabel": "pts",
+      "valuations": {
+        "cashValueCpp": 1.0,
+        "travelValueCpp": 1.8
+      },
+      "transferPartners": [
+        "Air France/KLM Flying Blue",
+        "Avianca LifeMiles",
+        "Choice Privileges",
+        "JetBlue TrueBlue",
+        "Turkish Airlines Miles&Smiles",
+        "Virgin Atlantic Flying Club"
+      ],
+      "notes": "1.0 cpp cash redemption on Custom Cash, Double Cash, and Strata Premier; full transfer partner access with Strata Premier."
+    },
+    {
+      "id": "wf-rewards",
+      "name": "Wells Fargo Rewards",
+      "shortName": "WF pts",
+      "kind": "transferable_points",
+      "region": "US",
+      "unitLabel": "pts",
+      "valuations": {
+        "cashValueCpp": 1.0,
+        "travelValueCpp": 1.5
+      },
+      "transferPartners": [
+        "Air France/KLM Flying Blue",
+        "Avianca LifeMiles",
+        "British Airways Executive Club",
+        "Choice Privileges",
+        "Virgin Atlantic Flying Club"
+      ],
+      "notes": "1.0 cpp cash back baseline; Autograph cards unlock airline and hotel transfers."
+    },
+    {
+      "id": "discover-cash",
+      "name": "Discover Cashback Bonus",
+      "shortName": "Cash",
+      "kind": "cash_back",
+      "region": "US",
+      "unitLabel": "%",
+      "valuations": {
+        "cashValueCpp": 1.0,
+        "travelValueCpp": 1.0
+      },
+      "notes": "Redeemable for statement credit or bank deposit at 1.0 cpp with no minimum."
+    },
+    {
+      "id": "bofa-cash",
+      "name": "Bank of America Cash Rewards",
+      "shortName": "Cash",
+      "kind": "cash_back",
+      "region": "US",
+      "unitLabel": "%",
+      "valuations": {
+        "cashValueCpp": 1.0,
+        "travelValueCpp": 1.0
+      },
+      "notes": "Redeemable for statement credit or BofA deposit; Preferred Rewards members may earn higher multipliers."
+    },
+    {
+      "id": "usbank-altitude",
+      "name": "U.S. Bank Altitude Points",
+      "shortName": "USB pts",
+      "kind": "transferable_points",
+      "region": "US",
+      "unitLabel": "pts",
+      "valuations": {
+        "cashValueCpp": 1.0,
+        "travelValueCpp": 1.5
+      },
+      "notes": "1.0 cpp cash value; Altitude Reserve Real-Time Rewards travel redemptions yield up to 1.5 cpp."
+    },
+    {
+      "id": "bilt-pts",
+      "name": "Bilt Rewards Points",
+      "shortName": "Bilt pts",
+      "kind": "transferable_points",
+      "region": "US",
+      "unitLabel": "pts",
+      "valuations": {
+        "cashValueCpp": 0.55,
+        "travelValueCpp": 2.05
+      },
+      "transferPartners": [
+        "World of Hyatt",
+        "Alaska Airlines Mileage Plan",
+        "United MileagePlus",
+        "Air Canada Aeroplan",
+        "Air France/KLM Flying Blue",
+        "Virgin Atlantic Flying Club"
+      ],
+      "notes": "Best value via 1:1 airline and hotel transfer partners; rent credit/cash baseline is lower."
+    },
+    {
+      "id": "apple-cash",
+      "name": "Apple Daily Cash",
+      "shortName": "Daily Cash",
+      "kind": "cash_back",
+      "region": "US",
+      "unitLabel": "%",
+      "valuations": {
+        "cashValueCpp": 1.0,
+        "travelValueCpp": 1.0
+      },
+      "notes": "Paid daily to Apple Cash or high-yield Apple Savings account at 1.0 cpp."
+    }
+  ]
+}

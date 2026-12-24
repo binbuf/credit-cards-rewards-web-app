@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate data schemas & referential integrity
+        run: npm run validate:data
+
+      - name: Build static catalog & search index
+        run: npm run build:catalog
+
+      - name: Typecheck (svelte-check & tsc)
+        run: npm run check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run unit tests (Vitest)
+        run: npm run test
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E smoke tests
+        run: npm run test:e2e
