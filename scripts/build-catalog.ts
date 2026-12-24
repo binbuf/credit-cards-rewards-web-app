@@ -11,29 +11,13 @@ import {
 	type Gazetteer
 } from '../src/lib/schemas/index.js';
 import { loadRawCatalog } from './lib/load-raw-data.js';
+import {
+	SEARCH_INDEX_OPTIONS,
+	type SearchIndexDocument
+} from '../src/lib/search/index-config.js';
 
 export const CATALOG_COMPILER_VERSION = '1.0.0';
-
-export interface SearchIndexDocument {
-	id: string;
-	kind: 'category' | 'merchant';
-	entityId: string;
-	name: string;
-	shortName: string;
-	aliases: string;
-	mccCodes: string;
-	categoryId: string;
-}
-
-export const SEARCH_INDEX_OPTIONS = {
-	fields: ['name', 'shortName', 'aliases', 'mccCodes'],
-	storeFields: ['kind', 'entityId', 'name', 'shortName', 'categoryId'],
-	searchOptions: {
-		boost: { name: 3, shortName: 2.5, mccCodes: 4, aliases: 2 },
-		fuzzy: 0.2,
-		prefix: true
-	}
-};
+export { SEARCH_INDEX_OPTIONS, type SearchIndexDocument };
 
 function sha256Hex(content: string): string {
 	return createHash('sha256').update(content, 'utf-8').digest('hex');

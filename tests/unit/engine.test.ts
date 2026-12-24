@@ -1,0 +1,775 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildStaticCatalog } from '../../scripts/build-catalog.js';
+import {
+	buildCatalogIndexes,
+	createDefaultEvaluationContext,
+	evaluateCard,
+	evaluateCatalog,
+	type CatalogIndexes
+} from '../../src/lib/engine/index.js';
+import {
+	CompiledCatalogSchema,
+	makeCapOverrideKey,
+	makeRotationActivationKey,
+	type CompiledCatalog
+} from '../../src/lib/schemas/index.js';
+
+let tempOutDir = '';
+let catalog: CompiledCatalog;
+let indexes: CatalogIndexes;
+
+beforeAll(() => {
+	tempOutDir = mkdtempSync(join(tmpdir(), 'cardwise-engine-test-'));
+	const manifest = buildStaticCatalog({ outDir: tempOutDir });
+	const raw = readFileSync(join(tempOutDir, manifest.artifacts.catalog.file), 'utf-8');
+	catalog = CompiledCatalogSchema.parse(JSON.parse(raw));
+	indexes = buildCatalogIndexes(catalog);
+});
+
+afterAll(() => {
+	if (tempOutDir) {
+		rmSync(tempOutDir, { recursive: true, force: true });
+	}
+});
+
+function getCard(id: string) {
+	const card = indexes.cardById.get(id);
+	if (!card) throw new Error(`Missing test card: ${id}`);
+	return card;
+}
+
+function getMerchant(id: string) {
+	const merchant = indexes.merchantById.get(id);
+	if (!merchant) throw new Error(`Missing test merchant: ${id}`);
+	return merchant;
+}
+
+describe('Deterministic Scoring Engine', () => {
+	describe('Discontinued card exclusion', () => {
+		it('excludes discontinued cards (bilt-mastercard) from evaluateCatalog recommendations', () => {
+			const ctx = createDefaultEvaluationContext({
+				categoryId: 'bills.rent',
+				referenceDate: '2026-12-24'
+			});
+			const result = evaluateCatalog(indexes, ctx);
+			expect(result.evaluations.some((e) => e.card.id === 'bilt-mastercard')).toBe(false);
+		});
+
+		it('marks a discontinued card as ineligible/excluded if evaluated directly', () => {
+			const ctx = createDefaultEvaluationContext({
+				categoryId: 'dining.restaurants',
+				referenceDate: '2026-12-24'
+			});
+			const ev = evaluateCard(getCard('bilt-mastercard'), ctx, indexes);
+			expect(ev.eligible).toBe(false);
+			expect(ev.tier).toBe('excluded');
+			expect(ev.ineligibleReason).toMatch(/discontinued/i);
+		});
+	});
+
+	describe('Quarter boundaries & rotation schedules', () => {
+		it('transitions cleanly across Q4 2026 -> Q1 2027 -> Q2 2027 boundaries', () => {
+			const cff = getCard('chase-freedom-flex');
+			const discover = getCard('discover-it-cash-back');
+
+			// Q4 2026 last day (2026-12-31): Dining matches Chase Q4 & Discover Q4
+			const q4Dining = evaluateCard(
+				discover,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					referenceDate: '2026-12-31',
+					rotationActivationByPeriod: {
+						[makeRotationActivationKey('discover-it-cash-back', 'discover-it-quarterly', '2026-Q4')]:
+							'activated'
+					}
+				}),
+				indexes
+			);
+			expect(q4Dining.effectiveRate).toBe(5);
+
+			// Q1 2027 first day (2027-01-01): Dining no longer rotating on Discover or Chase;
+			// Streaming matches Chase Q1; Home Improvement matches Discover Q1
+			const q1DiningDiscover = evaluateCard(
+				discover,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					referenceDate: '2027-01-01',
+					rotationActivationByPeriod: {
+						[makeRotationActivationKey('discover-it-cash-back', 'discover-it-quarterly', '2027-Q1')]:
+							'activated'
+					}
+				}),
+				indexes
+			);
+			expect(q1DiningDiscover.effectiveRate).toBe(1);
+
+			const q1StreamingCff = evaluateCard(
+				cff,
+				createDefaultEvaluationContext({
+					categoryId: 'entertainment.streaming',
+					referenceDate: '2027-01-01',
+					rotationActivationByPeriod: {
+						[makeRotationActivationKey(
+							'chase-freedom-flex',
+							'chase-freedom-flex-quarterly',
+							'2027-Q1'
+						)]: 'activated'
+					}
+				}),
+				indexes
+			);
+			expect(q1StreamingCff.effectiveRate).toBe(5);
+
+			// Q2 2027 (2027-04-01): Chase Q2 announced_upcoming covers Gas/EV/Transit/Live Entertainment;
+			// Discover Q2 is pending_announcement -> never applies stale Q1 categories & warns user
+			const q2GasCff = evaluateCard(
+				cff,
+				createDefaultEvaluationContext({
+					categoryId: 'gas.stations',
+					referenceDate: '2027-04-01',
+					rotationActivationByPeriod: {
+						[makeRotationActivationKey(
+							'chase-freedom-flex',
+							'chase-freedom-flex-quarterly',
+							'2027-Q2'
+						)]: 'activated'
+					}
+				}),
+				indexes
+			);
+			expect(q2GasCff.effectiveRate).toBe(5);
+
+			const q2GroceryDiscover = evaluateCard(
+				discover,
+				createDefaultEvaluationContext({
+					categoryId: 'groceries.supermarkets',
+					referenceDate: '2027-04-01',
+					includeConditionalBonuses: true
+				}),
+				indexes
+			);
+			expect(q2GroceryDiscover.effectiveRate).toBe(1);
+			expect(q2GroceryDiscover.conditionalPotential).toBeUndefined();
+			expect(q2GroceryDiscover.warnings.some((w) => /pending verification/i.test(w))).toBe(true);
+		});
+
+		it('Discover Q4 2026 includes live entertainment but excludes streaming (Netflix) and gyms', () => {
+			const discover = getCard('discover-it-cash-back');
+			const q4Activated = {
+				[makeRotationActivationKey('discover-it-cash-back', 'discover-it-quarterly', '2026-Q4')]:
+					'activated' as const
+			};
+
+			const amc = evaluateCard(
+				discover,
+				createDefaultEvaluationContext({
+					categoryId: 'entertainment.live',
+					merchant: getMerchant('amc-theatres'),
+					referenceDate: '2026-11-15',
+					rotationActivationByPeriod: q4Activated
+				}),
+				indexes
+			);
+			expect(amc.effectiveRate).toBe(5);
+
+			const netflix = evaluateCard(
+				discover,
+				createDefaultEvaluationContext({
+					categoryId: 'entertainment.streaming',
+					merchant: getMerchant('netflix'),
+					referenceDate: '2026-11-15',
+					rotationActivationByPeriod: q4Activated
+				}),
+				indexes
+			);
+			expect(netflix.effectiveRate).toBe(1);
+
+			const gym = evaluateCard(
+				discover,
+				createDefaultEvaluationContext({
+					categoryId: 'entertainment.fitness',
+					referenceDate: '2026-11-15',
+					rotationActivationByPeriod: q4Activated
+				}),
+				indexes
+			);
+			expect(gym.effectiveRate).toBe(1);
+		});
+	});
+
+	describe('Three-state activation deadline logic & unconditional-first ranking', () => {
+		it('keeps unactivated/unknown conditional bonuses out of default ranking before deadline', () => {
+			const ctx = createDefaultEvaluationContext({
+				categoryId: 'dining.restaurants',
+				referenceDate: '2026-11-10', // before Dec 14 deadline
+				valuationMode: 'cash'
+			});
+			const result = evaluateCatalog(indexes, ctx);
+			const cffEval = result.evaluations.find((e) => e.card.id === 'chase-freedom-flex')!;
+			const altGoEval = result.evaluations.find((e) => e.card.id === 'us-bank-altitude-go')!;
+
+			// Unconditional 4% Altitude Go must outrank unconfirmed Freedom Flex (3% guaranteed, 7% conditional)
+			expect(altGoEval.effectiveReturnPct).toBe(4);
+			expect(cffEval.effectiveReturnPct).toBe(3);
+			expect(cffEval.hasConditionalBonus).toBe(false);
+			expect(cffEval.conditionalPotential).toBeDefined();
+			expect(cffEval.conditionalPotential?.potentialReturnPct).toBe(7);
+			expect(cffEval.conditionalPotential?.requirements[0]?.activationState).toBe('unknown');
+			expect(cffEval.conditionalPotential?.requirements[0]?.postDeadlineCaveat).toBeUndefined();
+			expect(result.evaluations.indexOf(altGoEval)).toBeLessThan(result.evaluations.indexOf(cffEval));
+		});
+
+		it('distinguishes activated, unactivated (missed), and unknown (post-deadline caveat) after Dec 14 deadline', () => {
+			const cff = getCard('chase-freedom-flex');
+			const activationKey = makeRotationActivationKey(
+				'chase-freedom-flex',
+				'chase-freedom-flex-quarterly',
+				'2026-Q4'
+			);
+
+			// 1. Confirmed activated before deadline -> STILL eligible through Dec 31!
+			const activatedPostDeadline = evaluateCard(
+				cff,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					itemCostUsd: 2000,
+					referenceDate: '2026-12-20', // after Dec 14 deadline, before Dec 31 end
+					rotationActivationByPeriod: { [activationKey]: 'activated' }
+				}),
+				indexes
+			);
+			expect(activatedPostDeadline.isStacked).toBe(true);
+			expect(activatedPostDeadline.nominalRate).toBe(7);
+			expect(activatedPostDeadline.effectiveRate).toBe(6);
+			expect(activatedPostDeadline.effectiveReturnPct).toBe(6);
+			expect(activatedPostDeadline.netRewardUsd).toBe(120);
+			expect(activatedPostDeadline.missedActivationNotices).toHaveLength(0);
+
+			// 2. Confirmed unactivated after deadline -> missed activation, excluded even when includeConditionalBonuses = true
+			const missedPostDeadline = evaluateCard(
+				cff,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					itemCostUsd: 2000,
+					referenceDate: '2026-12-20',
+					includeConditionalBonuses: true,
+					rotationActivationByPeriod: { [activationKey]: 'unactivated' }
+				}),
+				indexes
+			);
+			expect(missedPostDeadline.isStacked).toBe(false);
+			expect(missedPostDeadline.effectiveRate).toBe(3);
+			expect(missedPostDeadline.netRewardUsd).toBe(60);
+			expect(missedPostDeadline.conditionalPotential).toBeUndefined();
+			expect(missedPostDeadline.missedActivationNotices.length).toBe(1);
+			expect(missedPostDeadline.missedActivationNotices[0]).toMatch(/Dec 14/i);
+
+			// 3. Unknown after deadline -> guaranteed 3% active + conditionalPotential with postDeadlineCaveat: true
+			const unknownPostDeadline = evaluateCard(
+				cff,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					itemCostUsd: 2000,
+					referenceDate: '2026-12-20'
+				}),
+				indexes
+			);
+			expect(unknownPostDeadline.effectiveRate).toBe(3);
+			expect(unknownPostDeadline.netRewardUsd).toBe(60);
+			expect(unknownPostDeadline.conditionalPotential?.potentialReturnPct).toBe(6);
+			expect(unknownPostDeadline.conditionalPotential?.potentialNetRewardUsd).toBe(120);
+			expect(unknownPostDeadline.conditionalPotential?.requirements[0]?.postDeadlineCaveat).toBe(
+				true
+			);
+		});
+	});
+
+	describe('Card-scoped activation & cap override isolation', () => {
+		it('isolates activation state and cap overrides between Freedom Flex and Legacy Freedom', () => {
+			const cff = getCard('chase-freedom-flex');
+			const legacy = getCard('chase-freedom-legacy');
+
+			const cffActivationKey = makeRotationActivationKey(
+				'chase-freedom-flex',
+				'chase-freedom-flex-quarterly',
+				'2026-Q4'
+			);
+			const legacyActivationKey = makeRotationActivationKey(
+				'chase-freedom-legacy',
+				'chase-freedom-flex-quarterly',
+				'2026-Q4'
+			);
+			const cffCapKey = makeCapOverrideKey('chase-freedom-flex', 'cff-2026-q4-cap');
+
+			// Activate ONLY Freedom Flex -> Legacy Freedom remains unknown (1% active, 5% conditional)
+			const ctxOnlyCff = createDefaultEvaluationContext({
+				categoryId: 'groceries.supermarkets',
+				referenceDate: '2026-11-10',
+				rotationActivationByPeriod: { [cffActivationKey]: 'activated' }
+			});
+			expect(evaluateCard(cff, ctxOnlyCff, indexes).effectiveRate).toBe(5);
+			const legacyEval = evaluateCard(legacy, ctxOnlyCff, indexes);
+			expect(legacyEval.effectiveRate).toBe(1);
+			expect(legacyEval.conditionalPotential?.potentialReturnPct).toBe(5);
+
+			// Activate BOTH, exhaust ONLY Freedom Flex's cap -> Legacy Freedom still has full $1,500 cap!
+			const ctxBothActivatedCffExhausted = createDefaultEvaluationContext({
+				categoryId: 'groceries.supermarkets',
+				itemCostUsd: 500,
+				referenceDate: '2026-11-10',
+				rotationActivationByPeriod: {
+					[cffActivationKey]: 'activated',
+					[legacyActivationKey]: 'activated'
+				},
+				ephemeralCapUsedByGroup: {
+					[cffCapKey]: 1500
+				}
+			});
+			expect(evaluateCard(cff, ctxBothActivatedCffExhausted, indexes).effectiveRate).toBe(1);
+			expect(evaluateCard(legacy, ctxBothActivatedCffExhausted, indexes).effectiveRate).toBe(5);
+		});
+
+		it('preserves shared cap groups across multiple rules within the same card', () => {
+			const costcoCard = getCard('citi-costco-anywhere');
+			const sharedGasCapKey = makeCapOverrideKey('citi-costco-anywhere', 'costco-gas-annual');
+
+			// Full cap available: 5% at Costco Gas, 4% at other gas stations
+			const costcoGasFull = evaluateCard(
+				costcoCard,
+				createDefaultEvaluationContext({
+					categoryId: 'gas.stations',
+					merchant: getMerchant('costco-gas'),
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(costcoGasFull.effectiveRate).toBe(5);
+
+			// Exhaust shared $7,000 cap -> BOTH 5% Costco Gas and 4% Shell drop to 1%
+			const exhaustedOverrides = { [sharedGasCapKey]: 7000 };
+			const costcoGasExhausted = evaluateCard(
+				costcoCard,
+				createDefaultEvaluationContext({
+					categoryId: 'gas.stations',
+					merchant: getMerchant('costco-gas'),
+					referenceDate: '2026-12-24',
+					ephemeralCapUsedByGroup: exhaustedOverrides
+				}),
+				indexes
+			);
+			expect(costcoGasExhausted.effectiveRate).toBe(1);
+
+			const otherGasExhausted = evaluateCard(
+				costcoCard,
+				createDefaultEvaluationContext({
+					categoryId: 'gas.stations',
+					referenceDate: '2026-12-24',
+					ephemeralCapUsedByGroup: exhaustedOverrides
+				}),
+				indexes
+			);
+			expect(otherGasExhausted.effectiveRate).toBe(1);
+		});
+	});
+
+	describe('Cap straddling, billing-cycle caps & minimal-input mode', () => {
+		it('omits dollar fields in minimal-input mode and computes exact straddling when itemCostUsd is set', () => {
+			const ccc = getCard('citi-custom-cash');
+
+			// Minimal input mode (no itemCostUsd), conditional bonuses OFF
+			const minimal = evaluateCard(
+				ccc,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(minimal.effectiveRate).toBe(1);
+			expect(minimal.pointsEarned).toBeUndefined();
+			expect(minimal.netRewardUsd).toBeUndefined();
+			expect(minimal.conditionalPotential?.potentialReturnPct).toBe(5);
+			expect(minimal.conditionalPotential?.potentialNetRewardUsd).toBeUndefined();
+
+			// Exact straddling on $800 over $500 billing-cycle cap when conditional bonuses ON
+			const straddled = evaluateCard(
+				ccc,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					itemCostUsd: 800,
+					includeConditionalBonuses: true,
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			// ($500 * 5 + $300 * 1) / 800 = 2800 / 800 = 3.5% ($28.00)
+			expect(straddled.nominalRate).toBe(5);
+			expect(straddled.effectiveRate).toBe(3.5);
+			expect(straddled.pointsEarned).toBe(2800);
+			expect(straddled.netRewardUsd).toBe(28);
+			expect(straddled.hasConditionalBonus).toBe(true);
+		});
+	});
+
+	describe('Independent channel x paymentMethod, wildcards & merchant rules', () => {
+		it('handles Target online via Apple Pay with omitted-dimension wildcard rules and BofA choice toggle', () => {
+			const target = getMerchant('target');
+
+			// Without BofA Online Shopping chosen
+			const ctxUnselected = createDefaultEvaluationContext({
+				categoryId: target.primaryCategoryId,
+				merchant: target,
+				channel: 'online',
+				paymentMethod: 'apple_pay',
+				referenceDate: '2026-12-24'
+			});
+
+			const uar = evaluateCard(getCard('us-bank-altitude-reserve'), ctxUnselected, indexes);
+			const apple = evaluateCard(getCard('apple-card'), ctxUnselected, indexes);
+			const bofaUnselected = evaluateCard(getCard('bofa-customized-cash'), ctxUnselected, indexes);
+			const bcp = evaluateCard(getCard('amex-blue-cash-preferred'), ctxUnselected, indexes);
+
+			expect(uar.effectiveReturnPct).toBe(3); // paymentMethods wildcard matches without categoryIds/channels
+			expect(apple.effectiveReturnPct).toBe(2);
+			expect(bofaUnselected.effectiveReturnPct).toBe(1);
+			expect(bofaUnselected.conditionalPotential?.potentialReturnPct).toBe(3);
+			expect(bcp.effectiveReturnPct).toBe(1);
+			expect(bcp.warnings.some((w) => /excludes Target/i.test(w))).toBe(true);
+
+			// With BofA Online Shopping explicitly chosen in wallet prefs
+			const bofaSelected = evaluateCard(
+				getCard('bofa-customized-cash'),
+				{
+					...ctxUnselected,
+					chosenCategoriesByCard: { 'bofa-customized-cash': ['shopping.online'] }
+				},
+				indexes
+			);
+			expect(bofaSelected.effectiveReturnPct).toBe(3);
+			expect(bofaSelected.conditionalPotential).toBeUndefined();
+		});
+
+		it('enforces Costco Visa-only in-store vs Visa/MC/Discover online network acceptance', () => {
+			const costco = getMerchant('costco');
+			const inStore = evaluateCatalog(
+				indexes,
+				createDefaultEvaluationContext({
+					categoryId: costco.primaryCategoryId,
+					merchant: costco,
+					channel: 'in_store',
+					referenceDate: '2026-12-24'
+				})
+			);
+
+			const doubleCashInStore = inStore.evaluations.find((e) => e.card.id === 'citi-double-cash')!;
+			const fidelityInStore = inStore.evaluations.find((e) => e.card.id === 'fidelity-rewards-visa')!;
+			expect(doubleCashInStore.eligible).toBe(false);
+			expect(doubleCashInStore.tier).toBe('excluded');
+			expect(doubleCashInStore.ineligibleReason).toMatch(/only accepts Visa/i);
+			expect(fidelityInStore.eligible).toBe(true);
+			expect(fidelityInStore.effectiveReturnPct).toBe(2);
+
+			const online = evaluateCatalog(
+				indexes,
+				createDefaultEvaluationContext({
+					categoryId: costco.primaryCategoryId,
+					merchant: costco,
+					channel: 'online',
+					referenceDate: '2026-12-24'
+				})
+			);
+			const doubleCashOnline = online.evaluations.find((e) => e.card.id === 'citi-double-cash')!;
+			const amexOnline = online.evaluations.find((e) => e.card.id === 'amex-gold')!;
+			expect(doubleCashOnline.eligible).toBe(true);
+			expect(amexOnline.eligible).toBe(false);
+		});
+
+		it('evaluates Apple Card direct Apple, Apple Pay partners, conditional Booking.com link, and methodTip', () => {
+			const appleCard = getCard('apple-card');
+
+			// Direct Apple Store earns 3% even with physical card
+			const appleDirect = evaluateCard(
+				appleCard,
+				createDefaultEvaluationContext({
+					categoryId: 'shopping.electronics',
+					merchant: getMerchant('apple-store'),
+					paymentMethod: 'physical_card',
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(appleDirect.effectiveReturnPct).toBe(3);
+
+			// Nike earns 3% with Apple Pay, 1% with physical card, and gets a 3% methodTip on 'any'
+			const nikeApplePay = evaluateCard(
+				appleCard,
+				createDefaultEvaluationContext({
+					categoryId: 'shopping.apparel',
+					merchant: getMerchant('nike'),
+					paymentMethod: 'apple_pay',
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(nikeApplePay.effectiveReturnPct).toBe(3);
+
+			const nikeAny = evaluateCard(
+				appleCard,
+				createDefaultEvaluationContext({
+					categoryId: 'shopping.apparel',
+					merchant: getMerchant('nike'),
+					paymentMethod: 'any',
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(nikeAny.effectiveReturnPct).toBe(1);
+			expect(nikeAny.methodTip).toMatch(/Apple Pay.*1%.*3%/i);
+
+			// Booking.com via Apple Pay earns 2% unconditionally, with 3% conditionalPotential (requires_merchant_condition)
+			const bookingDefault = evaluateCard(
+				appleCard,
+				createDefaultEvaluationContext({
+					categoryId: 'travel.hotels',
+					merchant: getMerchant('booking-com'),
+					channel: 'online',
+					paymentMethod: 'apple_pay',
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(bookingDefault.effectiveReturnPct).toBe(2);
+			expect(bookingDefault.conditionalPotential?.potentialReturnPct).toBe(3);
+			expect(bookingDefault.conditionalPotential?.requirements[0]?.eligibility).toBe(
+				'requires_merchant_condition'
+			);
+		});
+
+		it('evaluates Citi Double Cash 5% Citi Travel portal on hotels/cars but 2% on flights', () => {
+			const cdc = getCard('citi-double-cash');
+			const portalHotel = evaluateCard(
+				cdc,
+				createDefaultEvaluationContext({
+					categoryId: 'travel.hotels',
+					channel: 'travel_portal',
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(portalHotel.effectiveReturnPct).toBe(5);
+
+			const portalFlight = evaluateCard(
+				cdc,
+				createDefaultEvaluationContext({
+					categoryId: 'travel.flights',
+					channel: 'travel_portal',
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(portalFlight.effectiveReturnPct).toBe(2);
+		});
+	});
+
+	describe('Foreign transactions, usOnly rules, valuations & tie-breaking', () => {
+		it('deducts foreign transaction fees and disables usOnly rules on international spend', () => {
+			const bcp = getCard('amex-blue-cash-preferred');
+			const cff = getCard('chase-freedom-flex');
+			const cfu = getCard('chase-freedom-unlimited');
+
+			const intlGrocery = createDefaultEvaluationContext({
+				categoryId: 'groceries.supermarkets',
+				isForeignTransaction: true,
+				itemCostUsd: 100,
+				referenceDate: '2026-12-24'
+			});
+
+			// BCP: US Supermarkets rule is usOnly: true -> drops to 1% base - 2.7% FTF = -1.7%
+			const bcpEval = evaluateCard(bcp, intlGrocery, indexes);
+			expect(bcpEval.effectiveRate).toBe(1);
+			expect(bcpEval.foreignFeePct).toBe(2.7);
+			expect(bcpEval.effectiveReturnPct).toBe(-1.7);
+			expect(bcpEval.netRewardUsd).toBe(-1.7);
+
+			// Freedom Flex has 0% FTF, Freedom Unlimited has 3% FTF
+			const intlDining = createDefaultEvaluationContext({
+				categoryId: 'dining.restaurants',
+				isForeignTransaction: true,
+				referenceDate: '2026-12-24'
+			});
+			expect(evaluateCard(cff, intlDining, indexes).foreignFeePct).toBe(0);
+			expect(evaluateCard(cff, intlDining, indexes).effectiveReturnPct).toBe(3);
+			expect(evaluateCard(cfu, intlDining, indexes).foreignFeePct).toBe(3);
+			expect(evaluateCard(cfu, intlDining, indexes).effectiveReturnPct).toBe(0);
+		});
+
+		it('supports Cash Value vs Travel Value and custom cpp overrides', () => {
+			const amexGold = getCard('amex-gold');
+
+			const cash = evaluateCard(
+				amexGold,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					valuationMode: 'cash',
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			// Amex MR cashValueCpp = 0.6 -> 4 * 0.6 = 2.4%
+			expect(cash.cppUsed).toBe(0.6);
+			expect(cash.effectiveReturnPct).toBe(2.4);
+
+			const travel = evaluateCard(
+				amexGold,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					valuationMode: 'travel',
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			// Amex MR travelValueCpp = 2.0 -> 4 * 2.0 = 8.0%
+			expect(travel.cppUsed).toBe(2.0);
+			expect(travel.effectiveReturnPct).toBe(8);
+
+			const custom = evaluateCard(
+				amexGold,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					valuationMode: 'cash',
+					customCppByCurrency: { 'amex-mr': 1.5 },
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(custom.cppUsed).toBe(1.5);
+			expect(custom.effectiveReturnPct).toBe(6);
+		});
+
+		it('breaks exact and near ties (within 0.05%) in favor of lower annual fee', () => {
+			// On general spend (Cash mode): Fidelity Visa ($0 AF, 2%), Citi Double Cash ($0 AF, 2%),
+			// WF Active Cash ($0 AF, 2%) should outrank Capital One Venture X ($395 AF, 1% cash) and
+			// in Travel mode, check $0 AF vs $95 AF tie on dining (3% Savor $0 AF vs 3% CSP $95 AF in cash mode)
+			const diningCash = evaluateCatalog(
+				indexes,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					valuationMode: 'cash',
+					referenceDate: '2026-12-24'
+				})
+			);
+			const savorIdx = diningCash.evaluations.findIndex((e) => e.card.id === 'capital-one-savor');
+			const cspIdx = diningCash.evaluations.findIndex((e) => e.card.id === 'chase-sapphire-preferred');
+			expect(savorIdx).toBeGreaterThan(-1);
+			expect(cspIdx).toBeGreaterThan(-1);
+			// Both earn 3% in cash mode, Savor has $0 AF vs CSP $95 AF
+			expect(savorIdx).toBeLessThan(cspIdx);
+		});
+
+		it('handles partial ephemeral cap overrides during additive stacking and merchant-specific Q4 rotations', () => {
+			const cff = getCard('chase-freedom-flex');
+			const q4Key = makeRotationActivationKey(
+				'chase-freedom-flex',
+				'chase-freedom-flex-quarterly',
+				'2026-Q4'
+			);
+			const q4CapKey = makeCapOverrideKey('chase-freedom-flex', 'cff-2026-q4-cap');
+
+			// $1,000 already used of $1,500 Q4 cap -> $500 remaining on $2,000 dining purchase:
+			// 1% * 2000 + 2% * 2000 + 4% * 500 = 8,000 pts -> 4.0% ($80.00)
+			const partial = evaluateCard(
+				cff,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					itemCostUsd: 2000,
+					referenceDate: '2026-11-10',
+					rotationActivationByPeriod: { [q4Key]: 'activated' },
+					ephemeralCapUsedByGroup: { [q4CapKey]: 1000 }
+				}),
+				indexes
+			);
+			expect(partial.isStacked).toBe(true);
+			expect(partial.effectiveRate).toBe(4);
+			expect(partial.netRewardUsd).toBe(80);
+
+			// Merchant-specific Q4 2026 rotation: American Red Cross earns 5% when activated
+			const redCross = evaluateCard(
+				cff,
+				createDefaultEvaluationContext({
+					categoryId: 'other.general',
+					merchant: getMerchant('american-red-cross'),
+					referenceDate: '2026-11-10',
+					rotationActivationByPeriod: { [q4Key]: 'activated' }
+				}),
+				indexes
+			);
+			expect(redCross.effectiveRate).toBe(5);
+			expect(redCross.isStacked).toBe(false);
+		});
+
+		it('enforces issuer-specific merchant overrides (Walmart Neighborhood Market) and Cash+ chosen categories', () => {
+			const wnm = getMerchant('walmart-neighborhood-market');
+			const ctxWnm = createDefaultEvaluationContext({
+				categoryId: wnm.primaryCategoryId,
+				merchant: wnm,
+				referenceDate: '2026-12-24'
+			});
+
+			// Amex excludes Walmart Neighborhood Market from US Supermarkets via issuer override
+			const bcp = evaluateCard(getCard('amex-blue-cash-preferred'), ctxWnm, indexes);
+			expect(bcp.effectiveRate).toBe(1);
+			expect(bcp.warnings.some((w) => /Walmart Neighborhood Market/i.test(w))).toBe(true);
+
+			// Capital One Savor earns 3% (no override or exclusion on Walmart Neighborhood Market)
+			const savor = evaluateCard(getCard('capital-one-savor'), ctxWnm, indexes);
+			expect(savor.effectiveRate).toBe(3);
+
+			// U.S. Bank Cash+ chosen utilities active 5%, unchosen fast food stays conditional
+			const cashPlus = getCard('us-bank-cash-plus');
+			const chosenUtilities = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'bills.utilities',
+					chosenCategoriesByCard: { 'us-bank-cash-plus': ['bills.utilities', 'bills.telecom'] },
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(chosenUtilities.effectiveReturnPct).toBe(5);
+			expect(chosenUtilities.conditionalPotential).toBeUndefined();
+
+			const unchosenFastFood = evaluateCard(
+				cashPlus,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.fast_food',
+					chosenCategoriesByCard: { 'us-bank-cash-plus': ['bills.utilities', 'bills.telecom'] },
+					referenceDate: '2026-12-24'
+				}),
+				indexes
+			);
+			expect(unchosenFastFood.effectiveReturnPct).toBe(1);
+			expect(unchosenFastFood.conditionalPotential?.potentialReturnPct).toBe(5);
+		});
+
+		it('populates walletEvaluations and uses wallet membership on exact ties', () => {
+			const res = evaluateCatalog(
+				indexes,
+				createDefaultEvaluationContext({
+					categoryId: 'other.general',
+					valuationMode: 'cash',
+					walletCardIds: new Set(['wells-fargo-active-cash']),
+					referenceDate: '2026-12-24'
+				})
+			);
+			expect(res.walletEvaluations).toHaveLength(1);
+			expect(res.walletEvaluations[0]?.card.id).toBe('wells-fargo-active-cash');
+			// All $0 AF 2% flat cards tie on active return & fee; wallet card should rank ahead of non-wallet 2% peers
+			const wfIdx = res.evaluations.findIndex((e) => e.card.id === 'wells-fargo-active-cash');
+			const fidelityIdx = res.evaluations.findIndex((e) => e.card.id === 'fidelity-rewards-visa');
+			expect(wfIdx).toBeLessThan(fidelityIdx);
+		});
+	});
+});

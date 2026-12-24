@@ -7,7 +7,7 @@ export const LocalUserPreferencesSchema = z.object({
 	walletOnlyDefault: z.boolean().default(false),
 	valuationMode: z.enum(['cash', 'travel']).default('cash'),
 	customCppByCurrency: z.record(SlugSchema, z.number().positive().max(20)).default({}),
-	chosenCategoriesByCard: z.record(SlugSchema, z.array(CategoryIdSchema)).default({}),
+	chosenCategoriesByCard: z.record(SlugSchema, z.array(z.union([CategoryIdSchema, SlugSchema]))).default({}),
 	// Optional local-only confirmation per "<cardId>:<scheduleId>:<periodId>"; omitted = "unknown"
 	rotationActivationByPeriod: z
 		.record(RotationActivationKeySchema, z.enum(['activated', 'unactivated']))
