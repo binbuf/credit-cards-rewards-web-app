@@ -96,12 +96,77 @@ export function parseQuarterlySelectionKey(
 export const CapOverrideKeySchema = z
 	.string()
 	.regex(
-		/^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$/,
-		'Must follow <cardId>:<capGroupId> format'
+		/^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*(?::(?:\d{4}(?:-(?:Q[1-4]|0[1-9]|1[0-2]))?))?$/,
+		'Must follow <cardId>:<capGroupId> or <cardId>:<capGroupId>:<YYYY|YYYY-MM|YYYY-Q[1-4]> format'
 	);
 
 export function makeCapOverrideKey(cardId: string, capGroupId: string): string {
 	return `${cardId}:${capGroupId}`;
+}
+
+export function getCapPeriodKey(period: CapPeriod, isoDate: string): string | null {
+	const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(isoDate);
+	if (!match) {
+		throw new Error(`Invalid ISO date for cap period lookup: ${isoDate}`);
+	}
+	const year = match[1]!;
+	const month = match[2]!;
+	switch (period) {
+		case 'monthly':
+			return `${year}-${month}`;
+		case 'quarterly':
+			return getCalendarQuarterId(isoDate);
+		case 'annual':
+			return year;
+		case 'billing_cycle':
+		case 'none':
+			return null;
+	}
+}
+
+export function makeScopedCapOverrideKey(
+	cardId: string,
+	capGroupId: string,
+	periodKey?: string | null
+): string {
+	return periodKey ? `${cardId}:${capGroupId}:${periodKey}` : `${cardId}:${capGroupId}`;
+}
+
+/**
+ * Removes temporary cap overrides whose calendar period (YYYY-MM, YYYY-Q[1-4], or YYYY)
+ * no longer matches `referenceDate`, while preserving overrides whose periods remain active
+ * (including non-calendar-bound `billing_cycle` / `none` overrides).
+ */
+export function pruneExpiredCapOverrides(
+	overrides: Record<string, number>,
+	referenceDate: string
+): Record<string, number> {
+	const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(referenceDate);
+	if (!match) return overrides;
+	const activeYear = match[1]!;
+	const activeMonth = `${activeYear}-${match[2]!}`;
+	const activeQuarter = getCalendarQuarterId(referenceDate);
+
+	const next: Record<string, number> = {};
+	for (const [key, value] of Object.entries(overrides)) {
+		const parts = key.split(':');
+		if (parts.length < 3) {
+			// Unscoped (e.g. billing_cycle / none): preserve
+			next[key] = value;
+			continue;
+		}
+		const periodSuffix = parts[2] ?? '';
+		if (/^\d{4}-Q[1-4]$/.test(periodSuffix)) {
+			if (periodSuffix === activeQuarter) next[key] = value;
+		} else if (/^\d{4}-\d{2}$/.test(periodSuffix)) {
+			if (periodSuffix === activeMonth) next[key] = value;
+		} else if (/^\d{4}$/.test(periodSuffix)) {
+			if (periodSuffix === activeYear) next[key] = value;
+		} else {
+			next[key] = value;
+		}
+	}
+	return next;
 }
 
 export const IsoDateTimeSchema = z.string().datetime({ offset: true });

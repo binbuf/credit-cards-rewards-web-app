@@ -72,8 +72,8 @@
 				preferencesStore.reconfirmPreviousQuarterChoices(card, sessionStore.referenceDate)}
 			onSetRotationActivation={(cardId, schedId, perId, state) =>
 				preferencesStore.setRotationActivation(cardId, schedId, perId, state)}
-			onSetCapUsed={(cardId, capGroupId, amount) =>
-				sessionStore.setCapUsed(cardId, capGroupId, amount)}
+			onSetCapUsed={(cardId, capGroup, amount) =>
+				sessionStore.setCapUsed(cardId, capGroup, amount)}
 		/>
 	</div>
 </div>

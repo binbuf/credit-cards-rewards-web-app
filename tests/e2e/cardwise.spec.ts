@@ -659,23 +659,40 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		}
 	});
 
-	test('Cash+ quarterly choices expire and refresh referenceDate when a suspended tab resumes across a quarter boundary', async ({
+	test('Cash+ quarterly choices and calendar-bound cap overrides expire on quarter rollover while still-active cap periods persist', async ({
 		page
 	}) => {
 		// Install deterministic browser clock on the last minutes of Q4 2026
 		await page.clock.install({ time: new Date('2026-12-31T23:55:00') });
 		await page.goto('/');
 
-		// Open U.S. Bank Cash+ detail sheet and select Home Utilities (5%) for Q4 2026
+		// 1. Open U.S. Bank Cash+ detail sheet: select Home Utilities (5%) AND exhaust its $2,000 Q4 cap
 		await page.getByRole('link', { name: /U\.S\. Bank Cash\+/i }).first().click();
 		const dialog = page.getByRole('dialog');
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByText('Q4 2026').first()).toBeVisible();
 		await dialog.getByRole('button', { name: /Home Utilities \(5% Choice\)/i }).click();
+
+		const cashPlusSlider = dialog.locator('input[type="range"]').first();
+		await cashPlusSlider.fill('2000');
+		await cashPlusSlider.dispatchEvent('input');
+		await expect(dialog.getByText(/Cap exhausted/i).first()).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(dialog).toBeHidden();
 
-		// Confirm preference is stored strictly under 2026-Q4 (not unscoped chosenCategoriesByCard)
+		// 2. Also exhaust Citi Custom Cash's billing-cycle cap ($500) — legacy card, non-calendar-bound, should survive rollover
+		await page.getByLabel('Legacy').check();
+		await page.getByRole('link', { name: /Citi Custom Cash/i }).first().click();
+		const cccDialog = page.getByRole('dialog');
+		await expect(cccDialog).toBeVisible();
+		const cccSlider = cccDialog.locator('input[type="range"]').first();
+		await cccSlider.fill('500');
+		await cccSlider.dispatchEvent('input');
+		await expect(cccDialog.getByText(/Cap exhausted/i).first()).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(cccDialog).toBeHidden();
+
+		// Confirm Cash+ preference is stored strictly under 2026-Q4 (not unscoped chosenCategoriesByCard)
 		const storedQ4 = await page.evaluate(() =>
 			JSON.parse(localStorage.getItem('cardwise:v1:prefs') ?? '{}')
 		);
@@ -684,36 +701,76 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		);
 		expect(storedQ4.chosenCategoriesByCard?.['us-bank-cash-plus']).toBeUndefined();
 
-		// Search Home Utilities -> Cash+ ranks #1 at 5.0% active on Dec 31, 2026
+		// Search Home Utilities on Dec 31: Cash+ Q4 cap is exhausted so it cannot win at 5.0%
 		const combobox = page.getByRole('combobox', {
 			name: /Search category, store, US city, or 4-digit MCC/i
 		});
 		await combobox.fill('utilities');
 		await page.getByRole('option', { name: /Home Utilities/i }).first().click();
 		const hero = page.getByRole('article', { name: 'Best credit card pick' });
-		await expect(hero).toContainText('U.S. Bank Cash+');
-		await expect(hero).toContainText('5.0%');
+		await expect(hero).not.toContainText('U.S. Bank Cash+');
 
-		// Simulate suspended mobile tab crossing midnight into Q1 2027 and resuming focus/visibility
+		// 3. Simulate suspended mobile tab crossing midnight into Q1 2027 (2027-01-01) and resuming
 		await page.clock.setFixedTime(new Date('2027-01-01T00:10:00'));
 		await page.evaluate(() => {
 			document.dispatchEvent(new Event('visibilitychange'));
 			window.dispatchEvent(new Event('focus'));
 		});
 
-		// Cash+ Q4 2026 choice automatically expires -> no longer 5.0% guaranteed #1 pick
-		await expect(hero).not.toContainText('U.S. Bank Cash+');
-
-		// Open Cash+ via Wallet Drawer / Detail Sheet -> prompts to reconfirm Q4 2026 choices for Q1 2027
+		// Open Cash+ -> Q4 2026 choices expired AND Q4 2026 $2,000 cap override expired (slider back at $0!)
 		await page.getByRole('button', { name: /Other eligible cards/i }).click();
 		await page.getByRole('link', { name: /U\.S\. Bank Cash\+/i }).first().click();
 		const q1Dialog = page.getByRole('dialog');
 		await expect(q1Dialog.getByText(/Your Q4 2026 category selections expired/i)).toBeVisible();
+		await expect(q1Dialog.locator('input[type="range"]').first()).toHaveValue('0');
 
-		// Explicit one-tap reconfirmation restores 5.0% for Q1 2027
+		// Explicit one-tap reconfirmation restores full 5.0% for Q1 2027 (December exhaustion did NOT carry over)
 		await q1Dialog.getByRole('button', { name: /Reconfirm Q4 2026 choices for Q1 2027/i }).click();
 		await page.keyboard.press('Escape');
 		await expect(hero).toContainText('U.S. Bank Cash+');
 		await expect(hero).toContainText('5.0%');
+
+		// Verify Citi Custom Cash's billing-cycle override survived the calendar rollover
+		await page.getByRole('button', { name: 'All Cards' }).click();
+		await page.getByRole('link', { name: /Citi Custom Cash/i }).first().click();
+		const cccAfterJan1 = page.getByRole('dialog');
+		await expect(cccAfterJan1.locator('input[type="range"]').first()).toHaveValue('500');
+		await page.keyboard.press('Escape');
+
+		// 4. Mid-year quarter rollover (2027-03-31 -> 2027-04-01):
+		//    Exhaust Cash+ Q1 quarterly cap ($2,000) AND Amex BCP 2027 annual cap ($6,000);
+		//    after crossing into Q2 2027, Cash+ quarterly cap expires while BCP annual cap stays active!
+		await page.clock.setFixedTime(new Date('2027-03-31T23:55:00'));
+		await page.evaluate(() => {
+			document.dispatchEvent(new Event('visibilitychange'));
+		});
+
+		await page.getByRole('link', { name: /U\.S\. Bank Cash\+/i }).first().click();
+		const q1EndCashPlus = page.getByRole('dialog');
+		await q1EndCashPlus.locator('input[type="range"]').first().fill('2000');
+		await q1EndCashPlus.locator('input[type="range"]').first().dispatchEvent('input');
+		await page.keyboard.press('Escape');
+
+		await page.getByRole('link', { name: /Blue Cash Preferred/i }).first().click();
+		const bcpDialog = page.getByRole('dialog');
+		await bcpDialog.locator('input[type="range"]').first().fill('6000');
+		await bcpDialog.locator('input[type="range"]').first().dispatchEvent('input');
+		await page.keyboard.press('Escape');
+
+		// Cross into Q2 2027 (2027-04-01) within the same calendar year 2027
+		await page.clock.setFixedTime(new Date('2027-04-01T00:10:00'));
+		await page.evaluate(() => {
+			document.dispatchEvent(new Event('visibilitychange'));
+		});
+
+		// Cash+ quarterly cap expired back to $0
+		await page.getByRole('link', { name: /U\.S\. Bank Cash\+/i }).first().click();
+		await expect(page.getByRole('dialog').locator('input[type="range"]').first()).toHaveValue('0');
+		await page.keyboard.press('Escape');
+
+		// Amex Blue Cash Preferred annual 2027 cap remains active at $6,000
+		await page.getByRole('link', { name: /Blue Cash Preferred/i }).first().click();
+		await expect(page.getByRole('dialog').locator('input[type="range"]').first()).toHaveValue('6000');
+		await page.keyboard.press('Escape');
 	});
 });

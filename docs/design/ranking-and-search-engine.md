@@ -113,9 +113,10 @@ export interface EvaluationContext {
   // Optional local-only activation state per "<cardId>:<scheduleId>:<periodId>"; omitted = "unknown"
   // Card-scoped so cards sharing a schedule (e.g., Freedom Flex & legacy Freedom) track activation independently.
   rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
-  // Strictly ephemeral (in-memory only), keyed by "<cardId>:<capGroupId>"
-  // Card-scoped so cards sharing a rotation schedule (e.g. Freedom Flex & legacy Freedom)
-  // never leak cap usage between cards while preserving shared caps within each card.
+  // Strictly ephemeral (in-memory only), keyed by "<cardId>:<capGroupId>:<periodKey>"
+  // for calendar-bound caps (YYYY-MM / YYYY-Q[1-4] / YYYY) or "<cardId>:<capGroupId>"
+  // for billing_cycle/none caps. Calendar-bound overrides expire automatically when
+  // referenceDate advances past their period while still-active periods are preserved.
   ephemeralCapUsedByGroup: Record<string, number>;
   // Defaults to FALSE: rank by guaranteed unconditional earnings (plus user's explicitly
   // selected categories in chosenCategoriesByCard and locally confirmed "activated" periods).
@@ -232,8 +233,8 @@ For each card in the catalog:
 5. **Rule Resolution — `highest_only` vs. `additive_over_base` Stacking:**
    - **Case A (`stackingMode === 'highest_only'`):** Evaluate each candidate rule + base rate independently (accounting for its `capGroupId` and `ephemeralCapUsedByGroup`) and select the single rule maximizing effective return.
    - **Case B (`stackingMode === 'additive_over_base'`):** Start from `card.baseRate` and collect all mutually stackable candidate rules (as explicitly permitted by `stackableWithIds` / `stackableWithStaticRules`). Each component applies its `additiveBonusDelta` over its own `capGroupId` ceiling!
-6. **Cap-Straddling Math (Per Card × Cap Group):**
-   - Resolve `capKey = `${card.id}:${capGroup.id}`` so shared caps apply across all rules referencing `capGroup.id` on the same card while remaining isolated from other cards sharing the same rotational schedule.
+6. **Cap-Straddling Math (Per Card × Cap Group × Active Period):**
+   - Resolve `periodKey = getCapPeriodKey(capGroup.period, context.referenceDate)` (`YYYY-MM`, `YYYY-Q[1-4]`, `YYYY`, or `null` for `billing_cycle`/`none`) and `capKey = periodKey ? `${card.id}:${capGroup.id}:${periodKey}` : `${card.id}:${capGroup.id}``. Shared caps apply across all rules referencing `capGroup.id` on the same card while remaining isolated from other cards sharing the same rotational schedule, and calendar-bound overrides expire cleanly when `referenceDate` moves into a new period (preserving overrides whose periods remain active).
    - Let `capUsed = ephemeralCapUsedByGroup[capKey] ?? 0` and remaining cap $R = \max(0, L - \text{capUsed})$.
    - **When `itemCostUsd` is omitted (minimal input mode):**
      - If $R > 0$: apply full bonus rate and record `assumptions.push(capGroup.assumptionDisclosure)` (e.g., *"Assumes $500 billing-cycle cap available"*).

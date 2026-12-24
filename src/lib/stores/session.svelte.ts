@@ -1,4 +1,11 @@
-import type { PaymentMethod, PurchaseChannel } from '$lib/schemas/index.js';
+import {
+	getCapPeriodKey,
+	makeScopedCapOverrideKey,
+	pruneExpiredCapOverrides,
+	type CapGroup,
+	type PaymentMethod,
+	type PurchaseChannel
+} from '$lib/schemas/index.js';
 import type { LocationHint, SearchResultItem } from '$lib/search/index.js';
 import { getLocalIsoDate } from '$lib/utils/format.js';
 
@@ -21,8 +28,10 @@ class SessionStore {
 	includeConditionalBonuses = $state(false);
 
 	/**
-	 * Ephemeral per-card cap overrides keyed by `<cardId>:<capGroupId>`.
-	 * Resets automatically when the tab closes; never written to localStorage.
+	 * Ephemeral per-card cap overrides keyed by `<cardId>:<capGroupId>:<periodKey>`
+	 * for calendar-bound caps (monthly/quarterly/annual) or `<cardId>:<capGroupId>`
+	 * for billing_cycle/none caps. Expired calendar-period overrides are pruned
+	 * automatically when `referenceDate` changes; resets when the tab closes.
 	 */
 	ephemeralCapUsedByGroup = $state<Record<string, number>>({});
 
@@ -38,6 +47,7 @@ class SessionStore {
 		const next = getLocalIsoDate(now);
 		if (next !== this.referenceDate) {
 			this.referenceDate = next;
+			this.ephemeralCapUsedByGroup = pruneExpiredCapOverrides(this.ephemeralCapUsedByGroup, next);
 			return true;
 		}
 		return false;
@@ -88,12 +98,15 @@ class SessionStore {
 		}
 	}
 
-	getCapUsed(cardId: string, capGroupId: string): number {
-		return this.ephemeralCapUsedByGroup[`${cardId}:${capGroupId}`] ?? 0;
+	getCapUsed(cardId: string, capGroup: CapGroup): number {
+		const periodKey = getCapPeriodKey(capGroup.period, this.referenceDate);
+		const key = makeScopedCapOverrideKey(cardId, capGroup.id, periodKey);
+		return this.ephemeralCapUsedByGroup[key] ?? 0;
 	}
 
-	setCapUsed(cardId: string, capGroupId: string, amountUsd: number): void {
-		const key = `${cardId}:${capGroupId}`;
+	setCapUsed(cardId: string, capGroup: CapGroup, amountUsd: number): void {
+		const periodKey = getCapPeriodKey(capGroup.period, this.referenceDate);
+		const key = makeScopedCapOverrideKey(cardId, capGroup.id, periodKey);
 		const next = { ...this.ephemeralCapUsedByGroup };
 		if (!Number.isFinite(amountUsd) || amountUsd <= 0) {
 			delete next[key];

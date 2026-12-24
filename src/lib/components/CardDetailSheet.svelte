@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { CardEvaluation } from '$lib/engine/index.js';
-	import type { CreditCard, RewardCurrency, RotationalSchedule } from '$lib/schemas/index.js';
+	import type {
+		CapGroup,
+		CreditCard,
+		RewardCurrency,
+		RotationalSchedule
+	} from '$lib/schemas/index.js';
 	import type { PreviousQuarterChoices } from '$lib/stores/preferences.svelte.js';
 	import { createFocusTrap } from '$lib/utils/focus-trap.js';
 	import CardDetailContent from './CardDetailContent.svelte';
@@ -28,7 +33,7 @@
 			periodId: string,
 			state: 'unknown' | 'activated' | 'unactivated'
 		) => void;
-		onSetCapUsed: (cardId: string, capGroupId: string, amountUsd: number) => void;
+		onSetCapUsed: (cardId: string, capGroup: CapGroup, amountUsd: number) => void;
 	}
 
 	let {

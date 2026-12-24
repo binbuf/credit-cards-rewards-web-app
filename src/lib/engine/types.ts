@@ -38,9 +38,10 @@ export interface EvaluationContext {
 	 */
 	rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
 	/**
-	 * Strictly ephemeral (in-memory only), keyed by "<cardId>:<capGroupId>".
-	 * Card-scoped so cards sharing a rotation schedule never leak cap usage between cards
-	 * while preserving shared caps across rules within each card.
+	 * Strictly ephemeral (in-memory only), keyed by "<cardId>:<capGroupId>:<periodKey>"
+	 * for calendar-bound caps (monthly/quarterly/annual) or "<cardId>:<capGroupId>" for
+	 * billing_cycle/none caps. Card-scoped so cards sharing a rotation schedule never leak
+	 * cap usage between cards while preserving shared caps across rules within each card.
 	 */
 	ephemeralCapUsedByGroup: Record<string, number>;
 	/**

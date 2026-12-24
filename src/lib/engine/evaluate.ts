@@ -1,7 +1,9 @@
 import {
 	formatQuarterLabel,
+	getCapPeriodKey,
 	makeCapOverrideKey,
 	makeRotationActivationKey,
+	makeScopedCapOverrideKey,
 	type ActivationConfirmation,
 	type BonusEligibility,
 	type CapGroup,
@@ -174,11 +176,29 @@ function doesRuleMatch(
 
 function readCapUsed(
 	cardId: string,
-	capGroupId: string,
+	capGroup: CapGroup,
+	referenceDate: string,
 	ephemeralCapUsedByGroup: Record<string, number>
 ): number {
-	const key = makeCapOverrideKey(cardId, capGroupId);
-	const raw = ephemeralCapUsedByGroup[key];
+	const periodKey = getCapPeriodKey(capGroup.period, referenceDate);
+	const unscopedKey = makeCapOverrideKey(cardId, capGroup.id);
+
+	if (periodKey) {
+		const scopedKey = makeScopedCapOverrideKey(cardId, capGroup.id, periodKey);
+		const scopedRaw = ephemeralCapUsedByGroup[scopedKey];
+		if (typeof scopedRaw === 'number' && Number.isFinite(scopedRaw) && scopedRaw > 0) {
+			return scopedRaw;
+		}
+		// If a period-scoped override exists for a DIFFERENT calendar period, treat it as expired
+		const scopedPrefix = `${unscopedKey}:`;
+		for (const key of Object.keys(ephemeralCapUsedByGroup)) {
+			if (key.startsWith(scopedPrefix)) {
+				return 0;
+			}
+		}
+	}
+
+	const raw = ephemeralCapUsedByGroup[unscopedKey];
 	if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) {
 		return 0;
 	}
@@ -259,7 +279,12 @@ function evaluateSingleHighestOnly(
 		let capExhausted = false;
 
 		if (cand.capGroup) {
-			capUsedUsd = readCapUsed(card.id, cand.capGroup.id, context.ephemeralCapUsedByGroup);
+			capUsedUsd = readCapUsed(
+				card.id,
+				cand.capGroup,
+				context.referenceDate,
+				context.ephemeralCapUsedByGroup
+			);
 			const remainingCap = Math.max(0, cand.capGroup.amountUsd - capUsedUsd);
 
 			if (remainingCap <= 0) {
@@ -388,7 +413,12 @@ function evaluateAdditiveSubset(
 		if (delta <= 0) continue;
 
 		if (cand.capGroup) {
-			const capUsed = readCapUsed(card.id, cand.capGroup.id, context.ephemeralCapUsedByGroup);
+			const capUsed = readCapUsed(
+				card.id,
+				cand.capGroup,
+				context.referenceDate,
+				context.ephemeralCapUsedByGroup
+			);
 			const remaining =
 				remainingByCapGroup.get(cand.capGroup.id) ?? Math.max(0, cand.capGroup.amountUsd - capUsed);
 

@@ -79,11 +79,11 @@ export function createFocusTrap(options: FocusTrapOptions = {}): Attachment<HTML
 			}
 		}
 
-		node.addEventListener('keydown', handleKeydown);
+		document.addEventListener('keydown', handleKeydown);
 
 		return () => {
 			clearTimeout(focusTimer);
-			node.removeEventListener('keydown', handleKeydown);
+			document.removeEventListener('keydown', handleKeydown);
 			if (options.restoreFocus !== false && previousFocus && previousFocus.isConnected) {
 				previousFocus.focus();
 			}

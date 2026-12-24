@@ -12,8 +12,11 @@ import {
 } from '../../src/lib/engine/index.js';
 import {
 	CompiledCatalogSchema,
+	getCapPeriodKey,
 	makeCapOverrideKey,
 	makeRotationActivationKey,
+	makeScopedCapOverrideKey,
+	pruneExpiredCapOverrides,
 	type CompiledCatalog
 } from '../../src/lib/schemas/index.js';
 
@@ -869,6 +872,147 @@ describe('Deterministic Scoring Engine', () => {
 				indexes
 			);
 			expect(bofaOnJan1.effectiveReturnPct).toBe(3);
+		});
+
+		it('expires temporary calendar-bound cap overrides when their period rolls over while preserving still-active periods', () => {
+			const cashPlus = getCard('us-bank-cash-plus');
+			const bcp = getCard('amex-blue-cash-preferred');
+			const ccc = getCard('citi-custom-cash');
+			const uar = getCard('us-bank-altitude-reserve');
+
+			const cashPlusQ4Cap = makeScopedCapOverrideKey(
+				cashPlus.id,
+				'cash-plus-5pct-qtr',
+				getCapPeriodKey('quarterly', '2026-12-31')
+			);
+			const cashPlusQ1Cap = makeScopedCapOverrideKey(
+				cashPlus.id,
+				'cash-plus-5pct-qtr',
+				getCapPeriodKey('quarterly', '2027-03-31')
+			);
+			const uarMarCap = makeScopedCapOverrideKey(
+				uar.id,
+				'uar-mobile-wallet-monthly',
+				getCapPeriodKey('monthly', '2027-03-31')
+			);
+			const bcp2026Cap = makeScopedCapOverrideKey(
+				bcp.id,
+				'amex-bcp-grocery-annual',
+				getCapPeriodKey('annual', '2026-12-31')
+			);
+			const bcp2027Cap = makeScopedCapOverrideKey(
+				bcp.id,
+				'amex-bcp-grocery-annual',
+				getCapPeriodKey('annual', '2027-03-31')
+			);
+			const cccCycleCap = makeScopedCapOverrideKey(
+				ccc.id,
+				'ccc-top-category-cycle',
+				getCapPeriodKey('billing_cycle', '2026-12-31')
+			);
+
+			// 1. Year-end rollover (2026-12-31 -> 2027-01-01):
+			//    Quarterly (2026-Q4) and annual (2026) expire; billing_cycle is preserved.
+			const yearEndOverrides = {
+				[cashPlusQ4Cap]: 2000,
+				[bcp2026Cap]: 6000,
+				[cccCycleCap]: 500
+			};
+
+			// On 2026-12-31, Cash+ Q4 cap is exhausted -> 1%
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: 'bills.utilities',
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['cp-utilities'] },
+						ephemeralCapUsedByGroup: yearEndOverrides,
+						referenceDate: '2026-12-31'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(1);
+
+			// On 2027-01-01, Cash+ Q4 cap override has expired -> full 5% once Q1 2027 is confirmed
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: 'bills.utilities',
+						chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2027-Q1': ['cp-utilities'] },
+						ephemeralCapUsedByGroup: yearEndOverrides,
+						referenceDate: '2027-01-01'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(5);
+
+			// On 2027-01-01, BCP 2026 annual cap has expired -> full 6%, while Citi Custom Cash billing_cycle stays exhausted
+			expect(
+				evaluateCard(
+					bcp,
+					createDefaultEvaluationContext({
+						categoryId: 'groceries.supermarkets',
+						ephemeralCapUsedByGroup: yearEndOverrides,
+						referenceDate: '2027-01-01'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(6);
+
+			const cccOnJan1 = evaluateCard(
+				ccc,
+				createDefaultEvaluationContext({
+					categoryId: 'dining.restaurants',
+					includeConditionalBonuses: true,
+					ephemeralCapUsedByGroup: yearEndOverrides,
+					referenceDate: '2027-01-01'
+				}),
+				indexes
+			);
+			expect(cccOnJan1.effectiveReturnPct).toBe(1);
+
+			const prunedJan1 = pruneExpiredCapOverrides(yearEndOverrides, '2027-01-01');
+			expect(prunedJan1).toEqual({ [cccCycleCap]: 500 });
+
+			// 2. Mid-year quarter rollover (2027-03-31 -> 2027-04-01):
+			//    Quarterly (2027-Q1) and monthly (2027-03) expire; annual (2027) and billing_cycle stay preserved!
+			const midYearOverrides = {
+				[cashPlusQ1Cap]: 2000,
+				[uarMarCap]: 5000,
+				[bcp2027Cap]: 6000,
+				[cccCycleCap]: 500
+			};
+			const prunedApr1 = pruneExpiredCapOverrides(midYearOverrides, '2027-04-01');
+			expect(prunedApr1).toEqual({
+				[bcp2027Cap]: 6000,
+				[cccCycleCap]: 500
+			});
+
+			// Verify BCP annual cap remains exhausted on 2027-04-01 while UAR monthly cap resets to 3%
+			expect(
+				evaluateCard(
+					bcp,
+					createDefaultEvaluationContext({
+						categoryId: 'groceries.supermarkets',
+						ephemeralCapUsedByGroup: midYearOverrides,
+						referenceDate: '2027-04-01'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(1);
+			expect(
+				evaluateCard(
+					uar,
+					createDefaultEvaluationContext({
+						categoryId: 'other.general',
+						paymentMethod: 'apple_pay',
+						ephemeralCapUsedByGroup: midYearOverrides,
+						referenceDate: '2027-04-01'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(3);
 		});
 
 		it('prevents Cash+ selection leakage across sibling categories and enforces issuer choice limits', () => {

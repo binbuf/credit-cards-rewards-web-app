@@ -4,6 +4,8 @@
 	import {
 		formatQuarterLabel,
 		getCalendarQuarterId,
+		getCapPeriodKey,
+		makeScopedCapOverrideKey,
 		type CapGroup,
 		type CreditCard,
 		type RewardCurrency,
@@ -42,7 +44,7 @@
 			periodId: string,
 			state: 'unknown' | 'activated' | 'unactivated'
 		) => void;
-		onSetCapUsed: (cardId: string, capGroupId: string, amountUsd: number) => void;
+		onSetCapUsed: (cardId: string, capGroup: CapGroup, amountUsd: number) => void;
 	}
 
 	let {
@@ -118,7 +120,9 @@
 			}
 		}
 		return list.map((capGroup) => {
-			const used = ephemeralCapUsedByGroup[`${card.id}:${capGroup.id}`] ?? 0;
+			const periodKey = getCapPeriodKey(capGroup.period, referenceDate);
+			const scopedKey = makeScopedCapOverrideKey(card.id, capGroup.id, periodKey);
+			const used = ephemeralCapUsedByGroup[scopedKey] ?? 0;
 			return {
 				capGroup,
 				used,
@@ -360,7 +364,7 @@
 						step={entry.step}
 						value={entry.used}
 						oninput={(e) =>
-							onSetCapUsed(card.id, entry.capGroup.id, Number((e.currentTarget as HTMLInputElement).value))}
+							onSetCapUsed(card.id, entry.capGroup, Number((e.currentTarget as HTMLInputElement).value))}
 						class="h-11 w-full cursor-pointer accent-sky-600"
 					/>
 
@@ -377,7 +381,7 @@
 						{#if entry.used > 0}
 							<button
 								type="button"
-								onclick={() => onSetCapUsed(card.id, entry.capGroup.id, 0)}
+								onclick={() => onSetCapUsed(card.id, entry.capGroup, 0)}
 								class="min-h-11 px-2 font-semibold text-sky-700 hover:underline dark:text-sky-400"
 							>
 								Reset to $0
