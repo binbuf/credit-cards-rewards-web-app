@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+	IsoDateSchema,
 	LocalUserPreferencesSchema,
+	makeRotationActivationKey,
 	RewardRuleSchema,
 	RotationPeriodSchema,
 	StatePoiPackSchema
@@ -42,13 +44,24 @@ describe('Domain Zod schemas', () => {
 		expect(onlineChannelRule.success).toBe(true);
 	});
 
-	it('rejects a RotationPeriod where activationDeadline is after endDate or startDate > endDate', () => {
-		const badDeadline = RotationPeriodSchema.safeParse({
+	it('rejects invalid calendar dates (e.g. Feb 29 in non-leap year, Apr 31, month 13)', () => {
+		expect(IsoDateSchema.safeParse('2026-02-29').success).toBe(false);
+		expect(IsoDateSchema.safeParse('2026-02-31').success).toBe(false);
+		expect(IsoDateSchema.safeParse('2026-04-31').success).toBe(false);
+		expect(IsoDateSchema.safeParse('2026-13-01').success).toBe(false);
+		expect(IsoDateSchema.safeParse('2026-00-10').success).toBe(false);
+
+		expect(IsoDateSchema.safeParse('2024-02-29').success).toBe(true);
+		expect(IsoDateSchema.safeParse('2026-12-24').success).toBe(true);
+	});
+
+	it('rejects a RotationPeriod where activationDeadline > endDate, startDate > endDate, or confirmed without verifiedAt', () => {
+		const basePeriod = {
 			id: '2027-Q1',
 			label: 'Q1 2027',
 			startDate: '2027-01-01',
 			endDate: '2027-03-31',
-			activationDeadline: '2027-04-02',
+			activationDeadline: '2027-03-14',
 			rate: 5,
 			additiveBonusDelta: 4,
 			stackableWithStaticRules: true,
@@ -56,31 +69,60 @@ describe('Domain Zod schemas', () => {
 				id: 'q1-cap',
 				label: '$1,500 cap',
 				amountUsd: 1500,
-				period: 'quarterly',
+				period: 'quarterly' as const,
 				postCapRate: 1,
 				assumptionDisclosure: 'Assumes $1,500 quarterly cap available'
 			},
-			status: 'confirmed',
+			status: 'confirmed' as const,
 			categories: [{ label: 'Groceries', categoryIds: ['groceries.supermarkets'] }],
-			authoritativeSourceUrl: 'https://www.chase.com/personal/credit-cards/freedom/freedomfive'
-		});
-		expect(badDeadline.success).toBe(false);
+			authoritativeSourceUrl: 'https://media.chase.com/news/chase-freedom-2027-q1-categories',
+			verifiedAt: '2026-12-24'
+		};
+
+		expect(RotationPeriodSchema.safeParse(basePeriod).success).toBe(true);
+		expect(
+			RotationPeriodSchema.safeParse({ ...basePeriod, activationDeadline: '2027-04-02' }).success
+		).toBe(false);
+		expect(
+			RotationPeriodSchema.safeParse({ ...basePeriod, startDate: '2027-04-01' }).success
+		).toBe(false);
+
+		const { verifiedAt: _omit, ...missingVerifiedAt } = basePeriod;
+		void _omit;
+		expect(RotationPeriodSchema.safeParse(missingVerifiedAt).success).toBe(false);
 	});
 
-	it('supports local-only three-state rotation activation preferences without sensitive data', () => {
+	it('enforces card-scoped activation keys (<cardId>:<scheduleId>:<periodId>) and rejects schedule-only keys', () => {
+		const cffKey = makeRotationActivationKey(
+			'chase-freedom-flex',
+			'chase-freedom-flex-quarterly',
+			'2026-Q4'
+		);
+		const legacyKey = makeRotationActivationKey(
+			'chase-freedom-legacy',
+			'chase-freedom-flex-quarterly',
+			'2026-Q4'
+		);
+
 		const parsed = LocalUserPreferencesSchema.parse({
 			schemaVersion: 1,
-			walletCardIds: ['chase-freedom-flex', 'amex-gold'],
+			walletCardIds: ['chase-freedom-flex', 'chase-freedom-legacy'],
 			rotationActivationByPeriod: {
-				'chase-freedom-flex-quarterly:2026-Q4': 'activated',
-				'discover-it-quarterly:2026-Q4': 'unactivated'
+				[cffKey]: 'activated',
+				[legacyKey]: 'unactivated'
 			}
 		});
-		expect(parsed.walletCardIds).toEqual(['chase-freedom-flex', 'amex-gold']);
-		expect(parsed.rotationActivationByPeriod['chase-freedom-flex-quarterly:2026-Q4']).toBe(
-			'activated'
-		);
-		expect(parsed.valuationMode).toBe('cash');
+		expect(parsed.rotationActivationByPeriod[cffKey]).toBe('activated');
+		expect(parsed.rotationActivationByPeriod[legacyKey]).toBe('unactivated');
+
+		// Schedule-only key without cardId must be rejected so activation state cannot leak between cards
+		const leakedKey = LocalUserPreferencesSchema.safeParse({
+			schemaVersion: 1,
+			rotationActivationByPeriod: {
+				'chase-freedom-flex-quarterly:2026-Q4': 'activated'
+			}
+		});
+		expect(leakedKey.success).toBe(false);
 	});
 
 	it('preserves source-specific licensing in StatePoiPack attribution', () => {

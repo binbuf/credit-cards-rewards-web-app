@@ -2394,10 +2394,7 @@
       "mccByChannel": {
         "in_store": "5814",
         "online": "5814"
-      },
-      "coBrandCardIds": [
-        "apple-card"
-      ]
+      }
     },
     {
       "id": "panda-express",
@@ -11024,6 +11021,38 @@
       ],
       "mccByChannel": {
         "in_store": "7542"
+      }
+    },
+    {
+      "id": "american-red-cross",
+      "name": "American Red Cross",
+      "aliases": [
+        "Red Cross",
+        "American Red Cross Donations"
+      ],
+      "region": "US",
+      "primaryCategoryId": "other.general",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "american red cross",
+        "red cross"
+      ],
+      "mccByChannel": {
+        "online": "8398"
       }
     }
   ]

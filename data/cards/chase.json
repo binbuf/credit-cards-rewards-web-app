@@ -58,6 +58,26 @@
           "priority": 70
         },
         {
+          "id": "csp-gas-ev",
+          "label": "Gas Stations & EV Charging",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "categoryIds": ["gas"]
+          },
+          "priority": 70
+        },
+        {
+          "id": "csp-vacation-homes",
+          "label": "Select Vacation Homes (Airbnb, Vrbo)",
+          "rate": 3,
+          "eligibility": "unconditional",
+          "match": {
+            "merchantIds": ["airbnb", "vrbo"]
+          },
+          "priority": 72
+        },
+        {
           "id": "csp-travel",
           "label": "Other Travel",
           "rate": 2,
@@ -69,7 +89,7 @@
         }
       ],
       "cardType": "personal",
-      "highlights": ["5x Chase Travel", "3x Dining & Online Grocery", "2x Travel · $0 FTF"],
+      "highlights": ["5x Chase Travel", "3x Dining, Gas/EV & Online Grocery", "2x Travel · $0 FTF"],
       "keyPerks": [
         "$50 annual Chase Travel hotel credit",
         "Primary auto rental collision damage waiver",
@@ -85,7 +105,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/rewards-credit-cards/sapphire/preferred",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -98,44 +118,33 @@
       "network": "visa",
       "region": "US",
       "currencyId": "chase-ur",
-      "annualFeeUsd": 550,
+      "annualFeeUsd": 795,
       "foreignTransactionFeePct": 0,
       "baseRate": 1,
       "stackingMode": "highest_only",
       "capGroups": [],
       "rules": [
         {
-          "id": "csr-portal-hotels-cars",
-          "label": "Chase Travel Hotels & Car Rentals",
-          "rate": 10,
+          "id": "csr-chase-travel",
+          "label": "Chase Travel Portal",
+          "rate": 8,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel.hotels", "travel.car_rental"],
+            "categoryIds": ["travel"],
             "channels": ["travel_portal"]
           },
           "priority": 95
         },
         {
-          "id": "csr-portal-flights",
-          "label": "Chase Travel Flights",
-          "rate": 5,
-          "eligibility": "requires_issuer_portal",
-          "match": {
-            "categoryIds": ["travel.flights"],
-            "channels": ["travel_portal"]
-          },
-          "priority": 90
-        },
-        {
-          "id": "csr-travel",
-          "label": "Travel Worldwide",
-          "rate": 3,
+          "id": "csr-flights-hotels-direct",
+          "label": "Flights & Hotels Booked Direct",
+          "rate": 4,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel"]
+            "categoryIds": ["travel.flights", "travel.hotels"]
           },
           "caveats": ["Applies after $300 annual travel credit is used."],
-          "priority": 70
+          "priority": 85
         },
         {
           "id": "csr-dining",
@@ -149,7 +158,7 @@
         }
       ],
       "cardType": "personal",
-      "highlights": ["10x Portal Hotels/Cars", "3x Travel & Dining", "$300 Travel Credit"],
+      "highlights": ["8x Chase Travel", "4x Direct Flights & Hotels", "3x Dining · $300 Travel Credit"],
       "keyPerks": [
         "$300 annual automatic travel credit",
         "Priority Pass Select & Chase Sapphire Lounge access",
@@ -165,7 +174,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -238,7 +247,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -305,7 +314,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/cash-back-credit-cards/freedom/unlimited",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -340,7 +349,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.chase.com/personal/credit-cards/freedom/freedomfive",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "legacy_no_new_apps",
         "notes": "Retained in catalog for existing cardholders via My Wallet."
@@ -362,7 +371,7 @@
       "rules": [
         {
           "id": "prime-amazon-wf",
-          "label": "Amazon.com & Whole Foods Market",
+          "label": "Amazon.com, Amazon Fresh & Whole Foods Market",
           "rate": 5,
           "eligibility": "unconditional",
           "match": {
@@ -370,6 +379,18 @@
           },
           "caveats": ["Requires eligible Amazon Prime membership (3% without Prime)."],
           "priority": 95
+        },
+        {
+          "id": "prime-chase-travel",
+          "label": "Chase Travel Portal",
+          "rate": 5,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel"],
+            "channels": ["travel_portal"]
+          },
+          "caveats": ["Requires eligible Amazon Prime membership."],
+          "priority": 90
         },
         {
           "id": "prime-dining",
@@ -418,7 +439,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/cash-back-credit-cards/amazon/prime",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -493,7 +514,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/business-credit-cards/ink/cash",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }

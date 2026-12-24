@@ -28,20 +28,21 @@
           "status": "confirmed",
           "categories": [
             {
-              "label": "PayPal",
-              "paymentMethods": ["paypal"]
+              "label": "Grocery Stores (excluding Walmart and Target)",
+              "categoryIds": ["groceries.supermarkets"],
+              "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
             },
             {
-              "label": "Department Stores",
-              "categoryIds": ["shopping.department"]
+              "label": "Dining",
+              "categoryIds": ["dining"]
             },
             {
-              "label": "Old Navy & Select Charities",
-              "merchantIds": ["old-navy"]
+              "label": "American Red Cross Donations",
+              "merchantIds": ["american-red-cross"]
             }
           ],
-          "authoritativeSourceUrl": "https://www.chase.com/personal/credit-cards/freedom/freedomfive",
-          "verifiedAt": "2026-12-23"
+          "authoritativeSourceUrl": "https://media.chase.com/news/chase-freedom-2026-q4-categories",
+          "verifiedAt": "2026-12-24"
         },
         {
           "id": "2027-Q1",
@@ -63,21 +64,17 @@
           "status": "confirmed",
           "categories": [
             {
-              "label": "Grocery Stores (excluding Target & Walmart)",
+              "label": "Grocery Stores (excluding Walmart and Target)",
               "categoryIds": ["groceries.supermarkets"],
               "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
             },
             {
-              "label": "Fitness Clubs & Gym Memberships",
-              "categoryIds": ["entertainment.fitness"]
-            },
-            {
-              "label": "Norwegian Cruise Line",
-              "merchantIds": ["norwegian-cruise-line"]
+              "label": "Select Streaming Services",
+              "categoryIds": ["entertainment.streaming"]
             }
           ],
-          "authoritativeSourceUrl": "https://www.chase.com/personal/credit-cards/freedom/freedomfive",
-          "verifiedAt": "2026-12-23"
+          "authoritativeSourceUrl": "https://media.chase.com/news/chase-freedom-2027-q1-categories",
+          "verifiedAt": "2026-12-24"
         },
         {
           "id": "2027-Q2",
@@ -130,16 +127,20 @@
           "status": "confirmed",
           "categories": [
             {
-              "label": "Amazon.com",
-              "merchantIds": ["amazon"]
+              "label": "Restaurants",
+              "categoryIds": ["dining"]
             },
             {
-              "label": "Target",
-              "merchantIds": ["target"]
+              "label": "Entertainment",
+              "categoryIds": ["entertainment"]
+            },
+            {
+              "label": "Utilities",
+              "categoryIds": ["bills.utilities"]
             }
           ],
           "authoritativeSourceUrl": "https://www.discover.com/credit-cards/cash-back/cashback-calendar.html",
-          "verifiedAt": "2026-12-23"
+          "verifiedAt": "2026-12-24"
         },
         {
           "id": "2027-Q1",
@@ -161,20 +162,21 @@
           "status": "confirmed",
           "categories": [
             {
-              "label": "Restaurants",
-              "categoryIds": ["dining"]
+              "label": "Grocery Stores (excluding Walmart, Target & wholesale clubs)",
+              "categoryIds": ["groceries.supermarkets"],
+              "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
             },
             {
               "label": "Home Improvement Stores",
               "categoryIds": ["shopping.home_improvement"]
             },
             {
-              "label": "Select Streaming Services",
-              "categoryIds": ["entertainment.streaming"]
+              "label": "Department Stores",
+              "categoryIds": ["shopping.department"]
             }
           ],
           "authoritativeSourceUrl": "https://www.discover.com/credit-cards/cash-back/cashback-calendar.html",
-          "verifiedAt": "2026-12-23"
+          "verifiedAt": "2026-12-24"
         },
         {
           "id": "2027-Q2",

@@ -124,7 +124,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/cash-back-credit-card/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -158,7 +158,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/unlimited-cash-back-credit-card/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -176,9 +176,21 @@
       "baseRate": 1.5,
       "stackingMode": "highest_only",
       "capGroups": [],
-      "rules": [],
+      "rules": [
+        {
+          "id": "bofa-tr-portal",
+          "label": "Bank of America Travel Center",
+          "rate": 3,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel"],
+            "channels": ["travel_portal"]
+          },
+          "priority": 85
+        }
+      ],
       "cardType": "personal",
-      "highlights": ["1.5x Unlimited Points", "$0 Annual Fee", "$0 Foreign Fees · Visa"],
+      "highlights": ["3x BofA Travel Center", "1.5x Unlimited Points", "$0 AF · $0 FTF · Visa"],
       "keyPerks": [
         "No annual fee and no foreign transaction fees on the Visa network"
       ],
@@ -192,7 +204,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/travel-rewards-credit-card/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }

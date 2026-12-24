@@ -67,15 +67,15 @@
           "priority": 75
         },
         {
-          "id": "amex-gold-portal-travel",
-          "label": "Prepaid Hotels & Travel via Amex Travel",
-          "rate": 2,
+          "id": "amex-gold-portal-hotels",
+          "label": "Prepaid Hotels via Amex Travel",
+          "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
-            "categoryIds": ["travel"],
+            "categoryIds": ["travel.hotels"],
             "channels": ["travel_portal"]
           },
-          "priority": 60
+          "priority": 88
         }
       ],
       "cardType": "personal",
@@ -94,7 +94,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -107,7 +107,7 @@
       "network": "amex",
       "region": "US",
       "currencyId": "amex-mr",
-      "annualFeeUsd": 695,
+      "annualFeeUsd": 895,
       "foreignTransactionFeePct": 0,
       "baseRate": 1,
       "stackingMode": "highest_only",
@@ -161,7 +161,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -251,7 +251,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -350,7 +350,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-everyday/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -405,7 +405,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/green/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }

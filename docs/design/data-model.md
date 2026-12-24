@@ -311,11 +311,11 @@ export interface StatePoiPack {
 ## 4. Build-Time Data Compilation & Local Storage Schema
 
 ### 4.1 Atomic Versioned Core Dataset (`static/data/` -> hashed into build)
-The core dataset triad is versioned and updated **atomically as a single compatible release** (`datasetVersion`):
-- **`catalog.<datasetVersion>.json`**: Validated cards, currencies, categories, curated US merchants, keyword inference rules, active/upcoming rotational schedules, and `buildMeta` (`generatedAt`, `datasetVersion`, `attribution`).
+The core dataset triad is versioned and updated **atomically as a single compatible release** (`datasetVersion`), computed deterministically from all canonical data files, `attribution`, `schemaVersion`, search index configuration, and `compilerVersion` (with zero wall-clock timestamps in hashed artifacts so repeated builds are byte-for-byte reproducible):
+- **`catalog.<datasetVersion>.json`**: Validated cards, currencies, categories, curated US merchants, keyword inference rules, active/upcoming rotational schedules, and `buildMeta` (`datasetVersion`, `compilerVersion`, `latestVerifiedAt`, `attribution`).
 - **`search-index.<datasetVersion>.json`**: Prebuilt MiniSearch index for Layer 1 categories, MCCs, and curated merchants (guaranteed ID-compatible with `catalog.<datasetVersion>.json`).
 - **`gazetteer-us.<datasetVersion>.json`**: Compact US City / State / 3-digit ZIP lookup table used solely on-device to recognize US locations and suggest relevant optional state packs (never auto-downloading them).
-- **`manifest.json`**: Tiny version pointer containing `datasetVersion` plus exact URLs and SHA-256 digests for all three core files so the Service Worker downloads, verifies, and activates all three atomically (or rolls back cleanly).
+- **`manifest.json`**: Tiny version pointer containing `datasetVersion`, `compilerVersion`, `latestVerifiedAt`, and exact URLs and SHA-256 digests for all three core files so the Service Worker downloads, verifies, and activates all three atomically (or rolls back cleanly).
 
 ### 4.2 Device-Only Local State (`localStorage` — Minimal & Non-Sensitive)
 
@@ -331,7 +331,8 @@ export interface LocalUserPreferences {
   valuationMode: 'cash' | 'travel';
   customCppByCurrency: Record<string, number>;
   chosenCategoriesByCard: Record<string, string[]>; // e.g., { "bofa-customized-cash": ["online_shopping"] }
-  // Optional local-only confirmation per "<scheduleId>:<periodId>"; omitted key means "unknown"
+  // Optional local-only confirmation per "<cardId>:<scheduleId>:<periodId>"; omitted key means "unknown"
+  // Includes cardId so cards sharing a rotational schedule (e.g. Freedom Flex & legacy Freedom) never leak activation state.
   rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
   theme: 'system' | 'light' | 'dark';
 }

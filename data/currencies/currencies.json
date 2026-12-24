@@ -154,9 +154,15 @@
       "unitLabel": "pts",
       "valuations": {
         "cashValueCpp": 1.0,
-        "travelValueCpp": 1.5
+        "travelValueCpp": 1.2
       },
-      "notes": "1.0 cpp cash value; Altitude Reserve Real-Time Rewards travel redemptions yield up to 1.5 cpp."
+      "transferPartners": [
+        "Air France/KLM Flying Blue",
+        "Avianca LifeMiles",
+        "Qantas Frequent Flyer",
+        "Accor Live Limitless"
+      ],
+      "notes": "1.0 cpp baseline after Real-Time Rewards travel devaluation; select airline/hotel transfer partners offer modest upside."
     },
     {
       "id": "bilt-pts",

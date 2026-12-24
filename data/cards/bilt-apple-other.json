@@ -2,7 +2,7 @@
   "cards": [
     {
       "id": "bilt-mastercard",
-      "name": "Bilt Mastercard",
+      "name": "Bilt Mastercard (Retired Wells Fargo Edition)",
       "issuerId": "bilt",
       "issuerName": "Bilt",
       "network": "mastercard",
@@ -72,10 +72,11 @@
         "chipStyle": "silver"
       },
       "provenance": {
-        "authoritativeTermsUrl": "https://www.biltrewards.com/card",
-        "lastVerifiedAt": "2026-12-23",
+        "authoritativeTermsUrl": "https://support.biltrewards.com/hc/en-us/articles/40834037331085-Bilt-Card-2-0-Transition",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
-        "status": "active"
+        "status": "discontinued",
+        "notes": "Original Wells Fargo Bilt Mastercard was retired on February 6, 2026 during the transition to Bilt Card 2.0."
       }
     },
     {
@@ -98,7 +99,7 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "merchantIds": ["apple-store", "nike", "uber", "uber-eats", "walgreens", "exxon-mobil", "ace-hardware", "panera-bread"],
+            "merchantIds": ["apple-store", "nike", "uber", "uber-eats", "walgreens", "exxon-mobil", "ace-hardware", "chargepoint", "booking-com"],
             "paymentMethods": ["apple_pay"]
           },
           "priority": 90
@@ -130,7 +131,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.apple.com/apple-card/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -165,7 +166,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.fidelity.com/spend-save/visa-signature-card",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }

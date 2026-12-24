@@ -64,9 +64,10 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-custom-cash-credit-card",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
-        "status": "active"
+        "status": "legacy_no_new_apps",
+        "notes": "Closed to new applicants on May 28, 2026; retained for existing cardholders via My Wallet."
       }
     },
     {
@@ -99,7 +100,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-double-cash-credit-card",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -187,7 +188,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-strata-premier-credit-card",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -207,22 +208,34 @@
       "capGroups": [
         {
           "id": "costco-gas-annual",
-          "label": "$7,000 annual gas & EV charging cap",
+          "label": "$7,000 combined annual gas & EV charging cap",
           "amountUsd": 7000,
           "period": "annual",
           "postCapRate": 1,
-          "assumptionDisclosure": "Assumes $7,000 annual gas & EV charging cap available"
+          "assumptionDisclosure": "Assumes $7,000 combined annual cap available across 5% Costco gas and 4% other gas/EV"
         }
       ],
       "rules": [
         {
+          "id": "costco-gas-5pct",
+          "label": "Gas at Costco",
+          "rate": 5,
+          "eligibility": "unconditional",
+          "capGroupId": "costco-gas-annual",
+          "match": {
+            "merchantIds": ["costco-gas"]
+          },
+          "priority": 92
+        },
+        {
           "id": "costco-gas-ev",
-          "label": "Eligible Gas & EV Charging Worldwide",
+          "label": "Other Eligible Gas & EV Charging Worldwide",
           "rate": 4,
           "eligibility": "unconditional",
           "capGroupId": "costco-gas-annual",
           "match": {
-            "categoryIds": ["gas"]
+            "categoryIds": ["gas"],
+            "excludeMerchantIds": ["costco-gas"]
           },
           "caveats": ["Excludes gas purchased at superstores or competing warehouse clubs."],
           "priority": 85
@@ -249,7 +262,7 @@
         }
       ],
       "cardType": "personal",
-      "highlights": ["4% Gas & EV ($7k/yr)", "3% Dining & Travel", "2% Costco · Visa"],
+      "highlights": ["5% Costco Gas · 4% Other Gas/EV", "3% Dining & Travel", "2% Costco · Visa"],
       "keyPerks": [
         "$0 card annual fee with paid Costco membership",
         "No foreign transaction fees; rewards issued as annual Costco certificate"
@@ -263,8 +276,8 @@
         "chipStyle": "silver"
       },
       "provenance": {
-        "authoritativeTermsUrl": "https://www.citi.com/credit-cards/citi-costco-anywhere-visa-credit-card",
-        "lastVerifiedAt": "2026-12-23",
+        "authoritativeTermsUrl": "https://www.citi.com/credit-cards/costco-anywhere-visa-card",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }

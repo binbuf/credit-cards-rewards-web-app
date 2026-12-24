@@ -118,7 +118,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/cash-plus-visa-signature-credit-card.html",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -184,7 +184,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/altitude-go-visa-signature-credit-card.html",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -201,11 +201,20 @@
       "foreignTransactionFeePct": 0,
       "baseRate": 1,
       "stackingMode": "highest_only",
-      "capGroups": [],
+      "capGroups": [
+        {
+          "id": "uar-mobile-wallet-monthly",
+          "label": "$5,000 monthly mobile wallet cap",
+          "amountUsd": 5000,
+          "period": "monthly",
+          "postCapRate": 1,
+          "assumptionDisclosure": "Assumes $5,000 monthly mobile wallet cap available"
+        }
+      ],
       "rules": [
         {
           "id": "uar-portal",
-          "label": "Prepaid Hotels & Car Rentals via Rewards Center",
+          "label": "Prepaid Hotels & Car Rentals via Travel Center",
           "rate": 5,
           "eligibility": "requires_issuer_portal",
           "match": {
@@ -219,10 +228,11 @@
           "label": "Mobile Wallet (Apple Pay / Google Pay)",
           "rate": 3,
           "eligibility": "unconditional",
+          "capGroupId": "uar-mobile-wallet-monthly",
           "match": {
             "paymentMethods": ["apple_pay", "google_pay"]
           },
-          "caveats": ["Applies across virtually any merchant accepting Apple Pay or Google Pay, in-store or online."],
+          "caveats": ["Capped at $5,000 per month in mobile wallet purchases, then 1x."],
           "priority": 85
         },
         {
@@ -237,10 +247,10 @@
         }
       ],
       "cardType": "personal",
-      "highlights": ["3x Apple Pay & Google Pay", "3x Travel · Visa", "Legacy Card · $0 FTF"],
+      "highlights": ["3x Mobile Wallet ($5k/mo)", "3x Travel · Visa", "Legacy Card · $0 FTF"],
       "keyPerks": [
         "No longer open to new applications; retained for existing cardholders",
-        "3x on mobile wallet works at Costco in-store via Apple Pay/Google Pay"
+        "3x on mobile wallet works at Costco in-store via Apple Pay/Google Pay (up to $5,000/month)"
       ],
       "visual": {
         "surface": "metallic",
@@ -252,7 +262,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/altitude-reserve-visa-infinite-credit-card.html",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "legacy_no_new_apps",
         "notes": "Closed to new applicants; retained for existing cardholders via My Wallet."

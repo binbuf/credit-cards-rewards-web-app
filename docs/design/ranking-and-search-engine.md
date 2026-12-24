@@ -108,7 +108,8 @@ export interface EvaluationContext {
   customCppByCurrency: Record<string, number>;
   walletCardIds: Set<string>;
   chosenCategoriesByCard: Record<string, string[]>;
-  // Optional local-only activation state per "<scheduleId>:<periodId>"; omitted = "unknown"
+  // Optional local-only activation state per "<cardId>:<scheduleId>:<periodId>"; omitted = "unknown"
+  // Card-scoped so cards sharing a schedule (e.g., Freedom Flex & legacy Freedom) track activation independently.
   rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
   // Strictly ephemeral (in-memory only), keyed by CapGroup.id
   ephemeralCapUsedByGroup: Record<string, number>;
@@ -197,7 +198,7 @@ For each card in the catalog:
    - **Quarter Boundary & Three-State Activation Deadline Logic:**
      - For rotating schedules, find the `RotationPeriod` where `startDate <= context.referenceDate <= endDate`.
      - If no confirmed period covers `referenceDate` (or status is `pending_announcement`), do **not** apply stale prior-quarter categories; attach a warning (`"Current quarter rotating categories pending verification"`).
-     - Per issuer terms (e.g., [Chase Freedom Flex activation terms](https://www.chase.com/personal/credit-cards/education/chase-cards/how-to-activate-chase-freedom-flex-rewards-categories)), cardholders who activated **on or before** `activationDeadline` remain eligible through `period.endDate`. Resolve `activationState = context.rotationActivationByPeriod[periodKey] ?? 'unknown'` and `isPastDeadline = Boolean(period.activationDeadline && context.referenceDate > period.activationDeadline)`:
+     - Per issuer terms (e.g., [Chase Freedom Flex activation terms](https://www.chase.com/personal/credit-cards/education/chase-cards/how-to-activate-chase-freedom-flex-rewards-categories)), cardholders who activated **on or before** `activationDeadline` remain eligible through `period.endDate`. Resolve `activationKey = `${card.id}:${schedule.id}:${period.id}``, `activationState = context.rotationActivationByPeriod[activationKey] ?? 'unknown'`, and `isPastDeadline = Boolean(period.activationDeadline && context.referenceDate > period.activationDeadline)`:
        - **`activated`:** Eligible in the **Guaranteed / Confirmed Active Bucket** through `period.endDate` (including dates after `activationDeadline`, e.g., Mar 15–31!).
        - **`unactivated`:**
          - If `!isPastDeadline`: placed in the **Conditional Potential Bucket** (`"Activate by <deadline> to earn bonus"`).

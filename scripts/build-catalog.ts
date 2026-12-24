@@ -12,6 +12,8 @@ import {
 } from '../src/lib/schemas/index.js';
 import { loadRawCatalog } from './lib/load-raw-data.js';
 
+export const CATALOG_COMPILER_VERSION = '1.0.0';
+
 export interface SearchIndexDocument {
 	id: string;
 	kind: 'category' | 'merchant';
@@ -37,13 +39,23 @@ function sha256Hex(content: string): string {
 	return createHash('sha256').update(content, 'utf-8').digest('hex');
 }
 
+function computeLatestVerifiedAt(dates: string[]): string {
+	const sorted = [...dates].sort();
+	const latest = sorted[sorted.length - 1];
+	if (!latest) {
+		throw new Error('Cannot determine latestVerifiedAt from empty dataset');
+	}
+	return latest;
+}
+
 export function buildStaticCatalog(options?: {
 	dataDir?: string;
 	outDir?: string;
-	generatedAt?: string;
+	compilerVersion?: string;
 }): DatasetManifest {
 	const dataDir = options?.dataDir ?? resolve(process.cwd(), 'data');
 	const outDir = options?.outDir ?? resolve(process.cwd(), 'static', 'data');
+	const compilerVersion = options?.compilerVersion ?? CATALOG_COMPILER_VERSION;
 
 	const { data, issues } = loadRawCatalog(dataDir);
 	const errors = issues.filter((i) => i.severity === 'error');
@@ -52,8 +64,22 @@ export function buildStaticCatalog(options?: {
 		throw new Error(`Cannot build catalog — validation failed:\n${summary}`);
 	}
 
-	// Deterministic datasetVersion derived from canonical data content
+	const verifiedDates: string[] = [
+		...data.cards.map((c) => c.provenance.lastVerifiedAt),
+		...data.rotations.flatMap((s) =>
+			s.periods.flatMap((p) => (p.verifiedAt ? [p.verifiedAt] : []))
+		)
+	];
+	const latestVerifiedAt = computeLatestVerifiedAt(verifiedDates);
+
+	// Deterministic datasetVersion derived from ALL canonical data inputs, attribution,
+	// schema version, search index options, and compilerVersion (zero wall-clock inputs).
 	const canonicalPayload = JSON.stringify({
+		schemaVersion: 1,
+		compilerVersion,
+		searchIndexOptions: SEARCH_INDEX_OPTIONS,
+		latestVerifiedAt,
+		attribution: data.attribution,
 		currencies: data.currencies,
 		categories: data.categories,
 		keywordRules: data.keywordRules,
@@ -63,13 +89,13 @@ export function buildStaticCatalog(options?: {
 		gazetteerStates: data.gazetteerStates
 	});
 	const datasetVersion = sha256Hex(canonicalPayload).slice(0, 12);
-	const generatedAt = options?.generatedAt ?? new Date().toISOString();
 
 	const compiledCatalog: CompiledCatalog = CompiledCatalogSchema.parse({
 		schemaVersion: 1,
 		buildMeta: {
 			datasetVersion,
-			generatedAt,
+			compilerVersion,
+			latestVerifiedAt,
 			region: 'US',
 			counts: {
 				cards: data.cards.length,
@@ -89,7 +115,7 @@ export function buildStaticCatalog(options?: {
 		rotations: data.rotations
 	});
 
-	// Build Layer 1 MiniSearch index
+	// Build Layer 1 MiniSearch index deterministically
 	const categoryById = new Map(data.categories.map((c) => [c.id, c]));
 	const docs: SearchIndexDocument[] = [];
 	for (const cat of data.categories) {
@@ -142,7 +168,8 @@ export function buildStaticCatalog(options?: {
 	const manifest: DatasetManifest = DatasetManifestSchema.parse({
 		schemaVersion: 1,
 		datasetVersion,
-		generatedAt,
+		compilerVersion,
+		latestVerifiedAt,
 		artifacts: {
 			catalog: {
 				file: catalogFile,
@@ -182,7 +209,7 @@ export function buildStaticCatalog(options?: {
 if (process.argv[1] && resolve(process.argv[1]).endsWith('build-catalog.ts')) {
 	const manifest = buildStaticCatalog();
 	console.log(
-		`Built atomic dataset v${manifest.datasetVersion}:\n` +
+		`Built atomic dataset v${manifest.datasetVersion} (compiler ${manifest.compilerVersion}, verified ${manifest.latestVerifiedAt}):\n` +
 			`  - ${manifest.artifacts.catalog.file} (${(manifest.artifacts.catalog.bytes / 1024).toFixed(1)} KB)\n` +
 			`  - ${manifest.artifacts.searchIndex.file} (${(manifest.artifacts.searchIndex.bytes / 1024).toFixed(1)} KB)\n` +
 			`  - ${manifest.artifacts.gazetteer.file} (${(manifest.artifacts.gazetteer.bytes / 1024).toFixed(1)} KB)`

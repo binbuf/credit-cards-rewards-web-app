@@ -316,7 +316,10 @@ export function validateReferentialIntegrity(
 		}
 	}
 
-	// Cards -> currencyId, rotationalScheduleId, capGroups, rules
+	// Cards -> currencyId, rotationalScheduleId, capGroups, rules, stacking references
+	const globalCapGroupIds = new Set<string>();
+	const scheduleMap = new Map(catalog.rotations.map((s) => [s.id, s]));
+
 	for (const card of catalog.cards) {
 		if (!currencyIds.has(card.currencyId)) {
 			issues.push({
@@ -325,15 +328,34 @@ export function validateReferentialIntegrity(
 				message: `Unknown currencyId "${card.currencyId}"`
 			});
 		}
-		if (card.rotationalScheduleId && !rotationIds.has(card.rotationalScheduleId)) {
-			issues.push({
-				severity: 'error',
-				scope: `card:${card.id}`,
-				message: `Unknown rotationalScheduleId "${card.rotationalScheduleId}"`
-			});
+		if (card.rotationalScheduleId) {
+			const sched = scheduleMap.get(card.rotationalScheduleId);
+			if (!sched) {
+				issues.push({
+					severity: 'error',
+					scope: `card:${card.id}`,
+					message: `Unknown rotationalScheduleId "${card.rotationalScheduleId}"`
+				});
+			} else if (!sched.cardIds.includes(card.id)) {
+				issues.push({
+					severity: 'error',
+					scope: `card:${card.id}`,
+					message: `Card references rotationalScheduleId "${card.rotationalScheduleId}" which does not list "${card.id}" in cardIds`
+				});
+			}
 		}
 		const capGroupIds = assertUniqueIds(card.capGroups, `card:${card.id}:capGroups`, issues);
-		assertUniqueIds(card.rules, `card:${card.id}:rules`, issues);
+		for (const cgId of capGroupIds) {
+			if (globalCapGroupIds.has(cgId)) {
+				issues.push({
+					severity: 'error',
+					scope: `card:${card.id}:capGroups`,
+					message: `CapGroup id "${cgId}" is not globally unique across cards/rotations`
+				});
+			}
+			globalCapGroupIds.add(cgId);
+		}
+		const ruleIds = assertUniqueIds(card.rules, `card:${card.id}:rules`, issues);
 
 		for (const rule of card.rules) {
 			if (rule.capGroupId && !capGroupIds.has(rule.capGroupId)) {
@@ -342,6 +364,45 @@ export function validateReferentialIntegrity(
 					scope: `card:${card.id}:rule:${rule.id}`,
 					message: `Unknown capGroupId "${rule.capGroupId}"`
 				});
+			}
+			// Validate stacking configuration and references
+			if (rule.stackableWithIds && rule.stackableWithIds.length > 0) {
+				if (card.stackingMode !== 'additive_over_base') {
+					issues.push({
+						severity: 'error',
+						scope: `card:${card.id}:rule:${rule.id}`,
+						message: `Rule defines stackableWithIds on a card with stackingMode "${card.stackingMode}"`
+					});
+				}
+				if (rule.additiveBonusDelta === undefined) {
+					issues.push({
+						severity: 'error',
+						scope: `card:${card.id}:rule:${rule.id}`,
+						message: `Stackable rule on additive_over_base card must define additiveBonusDelta`
+					});
+				} else if (Math.abs(card.baseRate + rule.additiveBonusDelta - rule.rate) > 1e-6) {
+					issues.push({
+						severity: 'error',
+						scope: `card:${card.id}:rule:${rule.id}`,
+						message: `additiveBonusDelta (${rule.additiveBonusDelta}) + baseRate (${card.baseRate}) does not equal rule.rate (${rule.rate})`
+					});
+				}
+				for (const targetId of rule.stackableWithIds) {
+					if (targetId === '*') continue;
+					if (targetId === rule.id) {
+						issues.push({
+							severity: 'error',
+							scope: `card:${card.id}:rule:${rule.id}`,
+							message: `Rule cannot reference itself in stackableWithIds ("${targetId}")`
+						});
+					} else if (!ruleIds.has(targetId) && targetId !== card.rotationalScheduleId) {
+						issues.push({
+							severity: 'error',
+							scope: `card:${card.id}:rule:${rule.id}`,
+							message: `Unknown stackableWithIds target "${targetId}"`
+						});
+					}
+				}
 			}
 			for (const cid of [
 				...(rule.match.categoryIds ?? []),
@@ -370,17 +431,36 @@ export function validateReferentialIntegrity(
 		}
 	}
 
-	// Rotations -> cardIds, category/merchant refs, non-overlapping periods, date coverage
+	// Rotations -> cardIds, unique period IDs, unique capGroup IDs, non-overlapping periods, date coverage
 	const todayIso = referenceDate ?? new Date().toISOString().slice(0, 10);
+	const cardMap = new Map(catalog.cards.map((c) => [c.id, c]));
 	for (const sched of catalog.rotations) {
 		for (const cid of sched.cardIds) {
-			if (!cardIds.has(cid)) {
+			const card = cardMap.get(cid);
+			if (!card) {
 				issues.push({
 					severity: 'error',
 					scope: `rotation:${sched.id}`,
 					message: `Unknown cardId "${cid}"`
 				});
+			} else if (card.rotationalScheduleId !== sched.id) {
+				issues.push({
+					severity: 'error',
+					scope: `rotation:${sched.id}`,
+					message: `Card "${cid}" is listed in schedule "${sched.id}" but its rotationalScheduleId is "${card.rotationalScheduleId ?? 'none'}"`
+				});
 			}
+		}
+		assertUniqueIds(sched.periods, `rotation:${sched.id}:periods`, issues);
+		for (const p of sched.periods) {
+			if (globalCapGroupIds.has(p.capGroup.id)) {
+				issues.push({
+					severity: 'error',
+					scope: `rotation:${sched.id}:${p.id}`,
+					message: `CapGroup id "${p.capGroup.id}" is not globally unique across cards/rotations`
+				});
+			}
+			globalCapGroupIds.add(p.capGroup.id);
 		}
 		const sortedPeriods = [...sched.periods].sort((a, b) => a.startDate.localeCompare(b.startDate));
 		let coversToday = false;

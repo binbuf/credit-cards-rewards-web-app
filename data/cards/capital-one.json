@@ -54,7 +54,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/venture-x/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -101,7 +101,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/venture/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -120,6 +120,17 @@
       "stackingMode": "highest_only",
       "capGroups": [],
       "rules": [
+        {
+          "id": "savor-portal-hotels-cars",
+          "label": "Capital One Travel Hotels, Vacation Rentals & Rental Cars",
+          "rate": 5,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel.hotels", "travel.car_rental"],
+            "channels": ["travel_portal"]
+          },
+          "priority": 90
+        },
         {
           "id": "savor-dining",
           "label": "Dining",
@@ -169,7 +180,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/savor/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -187,7 +198,19 @@
       "baseRate": 1.5,
       "stackingMode": "highest_only",
       "capGroups": [],
-      "rules": [],
+      "rules": [
+        {
+          "id": "qs-portal-hotels-cars",
+          "label": "Capital One Travel Hotels, Vacation Rentals & Rental Cars",
+          "rate": 5,
+          "eligibility": "requires_issuer_portal",
+          "match": {
+            "categoryIds": ["travel.hotels", "travel.car_rental"],
+            "channels": ["travel_portal"]
+          },
+          "priority": 90
+        }
+      ],
       "cardType": "personal",
       "highlights": ["1.5% Unlimited Cash Back", "$0 Annual Fee", "$0 Foreign Fees"],
       "keyPerks": [
@@ -203,7 +226,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/quicksilver/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }

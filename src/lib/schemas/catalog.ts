@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IsoDateTimeSchema, RegionCodeSchema, SlugSchema } from './common.js';
+import { IsoDateSchema, IsoDateTimeSchema, RegionCodeSchema, SlugSchema } from './common.js';
 import { RewardCurrencySchema } from './currency.js';
 import { CategorySchema, KeywordInferenceRuleSchema } from './category.js';
 import { MerchantSchema } from './merchant.js';
@@ -78,7 +78,8 @@ export const CompiledCatalogSchema = z.object({
 	schemaVersion: z.literal(1),
 	buildMeta: z.object({
 		datasetVersion: z.string().min(8),
-		generatedAt: IsoDateTimeSchema,
+		compilerVersion: z.string().min(1),
+		latestVerifiedAt: IsoDateSchema,
 		region: RegionCodeSchema,
 		counts: z.object({
 			cards: z.number().int().positive(),
@@ -108,7 +109,8 @@ export const DatasetArtifactRefSchema = z.object({
 export const DatasetManifestSchema = z.object({
 	schemaVersion: z.literal(1),
 	datasetVersion: z.string().min(8),
-	generatedAt: IsoDateTimeSchema,
+	compilerVersion: z.string().min(1),
+	latestVerifiedAt: IsoDateSchema,
 	artifacts: z.object({
 		catalog: DatasetArtifactRefSchema,
 		searchIndex: DatasetArtifactRefSchema,

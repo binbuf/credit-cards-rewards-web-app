@@ -81,7 +81,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/autograph-visa-credit-card/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -116,7 +116,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/active-cash-credit-card/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
@@ -182,7 +182,7 @@
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/autograph-journey-visa-credit-card/",
-        "lastVerifiedAt": "2026-12-23",
+        "lastVerifiedAt": "2026-12-24",
         "verifiedBy": "manual",
         "status": "active"
       }
