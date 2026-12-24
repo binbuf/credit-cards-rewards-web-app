@@ -1,0 +1,340 @@
+# Catalog & Domain Data Model
+
+This document defines the canonical TypeScript/Zod schemas for **credit cards**, **unconditional vs. conditional reward rules**, **additive stacking**, **shared and billing-cycle caps**, **independent purchase channels and payment methods**, **reward currencies**, **categories/MCCs**, **US merchants**, **rotational schedules**, and **data provenance**.
+
+All source files live in `data/` as human-readable JSON, validated at build and CI time by **Zod** (`src/lib/schemas/`), and compiled into content-hashed static bundles for offline-first Service Worker caching.
+
+---
+
+## 1. Entity Relationship Overview
+
+```mermaid
+erDiagram
+    REWARD_CURRENCY ||--o{ CREDIT_CARD : "earned by"
+    CREDIT_CARD ||--|{ REWARD_RULE : "defines"
+    CREDIT_CARD ||--o{ CAP_GROUP : "enforces shared caps"
+    CREDIT_CARD ||--o{ ROTATIONAL_SCHEDULE : "participates in"
+    CAP_GROUP ||--o{ REWARD_RULE : "caps"
+    CATEGORY ||--o{ CATEGORY : "parent of"
+    CATEGORY ||--o{ REWARD_RULE : "matched by"
+    CATEGORY ||--o{ MERCHANT : "primary category"
+    CATEGORY ||--o{ KEYWORD_RULE : "inferred from"
+    MERCHANT ||--o{ REWARD_RULE : "explicit match or exclusion"
+    ROTATIONAL_SCHEDULE ||--|{ ROTATION_PERIOD : "contains"
+    ROTATION_PERIOD }o--|{ CATEGORY : "activates"
+    ROTATION_PERIOD }o--o{ MERCHANT : "activates"
+    PROVENANCE_SOURCE ||--o{ CREDIT_CARD : "authoritative terms"
+    PROVENANCE_SOURCE ||--o{ ROTATIONAL_SCHEDULE : "authoritative calendar"
+```
+
+---
+
+## 2. Core TypeScript & Zod Domain Models
+
+### 2.1 Reward Currencies & Valuation Profiles
+
+```ts
+export type CurrencyKind =
+  | 'cash_back'
+  | 'transferable_points'
+  | 'airline_miles'
+  | 'hotel_points'
+  | 'store_rewards';
+
+export interface RewardCurrency {
+  id: string;                        // e.g., "usd-cash", "chase-ur", "amex-mr", "c1-miles", "bilt-pts"
+  name: string;                      // e.g., "Chase Ultimate Rewards"
+  shortName: string;                 // e.g., "UR pts", "MR pts", "Cash"
+  kind: CurrencyKind;
+  region: string;                    // ISO-3166-1 alpha-2, e.g., "US"
+  unitLabel: string;                 // "%" | "pts" | "miles"
+  valuations: {
+    cashValueCpp: number;            // Baseline cash redemption (e.g., 1.0 for Chase UR, 0.6 for Amex MR statement credit)
+    travelValueCpp: number;          // Typical travel/transfer partner value (e.g., 2.0 for Chase UR)
+  };
+  transferPartners?: string[];
+  notes?: string;
+}
+```
+
+### 2.2 Independent Purchase Channels & Payment Methods
+
+Purchase channel (where the transaction happens) and payment method (how the card is tendered) are modeled as **orthogonal dimensions** because digital wallets such as Apple Pay and Google Pay work both **in-store** and **online/in-app**.
+
+```ts
+export type PaymentNetwork = 'visa' | 'mastercard' | 'amex' | 'discover';
+
+// WHERE the purchase occurs
+export type PurchaseChannel = 'in_store' | 'online' | 'in_app' | 'travel_portal';
+
+// HOW the card is presented / tendered
+export type PaymentMethod = 'physical_card' | 'apple_pay' | 'google_pay' | 'paypal' | 'any';
+```
+
+**Examples enabled by decoupling channel and method:**
+- **Apple Card (2% via Apple Pay):** Matches `paymentMethods: ['apple_pay']` across *both* `in_store` (NFC tap) and `online` / `in_app` (Apple Pay web/app checkout).
+- **US Bank Altitude Reserve (3x Mobile Wallet):** Matches `paymentMethods: ['apple_pay', 'google_pay']` across `in_store`, `online`, and `in_app`.
+- **BofA Customized Cash (3% Online Shopping):** Matches `channels: ['online', 'in_app']` regardless of `paymentMethod` (`physical_card`, `apple_pay`, or `paypal`).
+- **Chase Freedom Flex Q4 PayPal:** Matches `paymentMethods: ['paypal']` across eligible channels.
+- **Costco Wholesale:** Network acceptance is keyed by `PurchaseChannel` (`in_store`: `['visa']`; `online`: `['visa', 'mastercard', 'discover']`), independent of whether the user taps Apple Pay or inserts a physical Visa card.
+
+### 2.3 Categories, MCCs & Keyword Inference Rules
+
+```ts
+export interface Category {
+  id: string;                        // e.g., "groceries", "groceries.supermarkets", "groceries.warehouse_clubs"
+  parentId: string | null;           // Enables hierarchical matching ("dining" matches "dining.cafes")
+  name: string;                      // "US Supermarkets"
+  shortName: string;                 // "Groceries"
+  icon: string;                      // Bundled SVG icon key (no external icon CDN)
+  aliases: string[];                 // ["grocery store", "produce", "food shopping"]
+  mccCodes: string[];                // ["5411", "5422", "5441", "5451"]
+  featuredOnHome: boolean;
+  description: string;
+}
+
+// Layer 2: Local keyword-to-category inference for unlisted local businesses
+export interface KeywordInferenceRule {
+  id: string;
+  categoryId: string;
+  patterns: string[];                // Whole-word / stem tokens: ["pizza", "pizzeria", "taqueria", "bistro", "sushi"]
+  excludePatterns?: string[];        // Disambiguators: e.g., ["frozen pizza"] -> groceries
+  priority: number;                  // Resolves multi-keyword phrases (e.g., "gas & market")
+}
+```
+
+### 2.4 Curated US Merchants (`data/merchants/us-chains.json`)
+
+```ts
+export interface Merchant {
+  id: string;                        // e.g., "costco", "trader-joes", "target", "walmart-supercenter"
+  name: string;                      // "Costco Wholesale"
+  aliases: string[];                 // ["Costco", "Costco Wholesale Club"]
+  region: string;                    // "US"
+  primaryCategoryId: string;         // e.g., "groceries.warehouse_clubs"
+  secondaryCategoryIds?: string[];
+  mccByChannel?: Partial<Record<PurchaseChannel, string>>;
+  acceptedNetworks: {
+    in_store: PaymentNetwork[];      // e.g., ["visa"] for Costco in-store
+    online: PaymentNetwork[];        // e.g., ["visa", "mastercard", "discover"] for Costco.com
+  };
+  issuerCategoryOverrides?: Array<{
+    issuerId: string;
+    excludeFromCategories?: string[];// e.g., Amex/Chase excluding Walmart & Target from groceries.supermarkets
+    treatAsCategoryId?: string;      // e.g., "retail.superstores"
+    note: string;
+  }>;
+  brandKeys?: string[];              // Normalized brand names used to upgrade Layer 3 state pack POIs to curated records
+  coBrandCardIds?: string[];
+}
+```
+
+### 2.5 Spending Caps (Individual, Shared & Billing-Cycle Aware)
+
+```ts
+export type CapPeriod = 'billing_cycle' | 'monthly' | 'quarterly' | 'annual' | 'none';
+
+export interface CapGroup {
+  id: string;                        // e.g., "cff-2027-q1-shared", "citi-custom-cash-cycle", "amex-bcp-grocery-yr"
+  label: string;                     // "Combined $1,500 quarterly cap"
+  amountUsd: number;                 // e.g., 1500, 500, 6000
+  period: CapPeriod;                 // Distinguishes "billing_cycle" (Citi Custom Cash) from calendar "monthly"/"quarterly"
+  postCapRate: number;               // Fallback multiplier once exhausted (usually card.baseRate)
+  assumptionDisclosure: string;      // Shown inline: "Assumes $500 billing-cycle cap available"
+}
+```
+
+> [!NOTE]
+> **Why `CapGroup` is a first-class entity on `CreditCard`:** Multiple static rules or rotating categories often share a **single combined ceiling** (for example, Chase Freedom Flex's quarterly 5% categories share one `$1,500` combined cap; Capital One Savor / BofA Customized Cash share combined caps across multiple bonus categories). Modeling `capGroupId` allows both exact cap-straddling math and **ephemeral per-card / per-cap-group user adjustments** in the UI without double-counting caps.
+
+### 2.6 Reward Eligibility, Stacking & Rules
+
+We explicitly separate **unconditional** earnings from **conditional** bonuses, and support **additive stacking** where issuer terms permit it.
+
+```ts
+export type BonusEligibility =
+  | 'unconditional'                  // Automatic on every eligible swipe (e.g., Amex Gold 4x Dining)
+  | 'requires_activation'            // Must activate quarterly/promo offer (e.g., Discover it, Chase Freedom Flex)
+  | 'requires_user_selection'        // User must pre-select category (e.g., BofA Customized Cash, US Bank Cash+)
+  | 'auto_highest_category'          // Auto-applied ONLY if top eligible category in billing cycle (e.g., Citi Custom Cash)
+  | 'requires_issuer_portal';        // Only earned when booking through issuer travel portal
+
+export type StackingMode =
+  | 'highest_only'                   // Standard: only the single highest matching rule applies
+  | 'additive_over_base';            // Issuer terms add bonus deltas on top of base rate (e.g., Chase Freedom Flex!)
+
+export interface RewardRule {
+  id: string;
+  label: string;                     // "US Supermarkets", "Dining", "Apple Pay"
+  rate: number;                      // Total advertised rate when standalone (e.g., 3 for 3x, 5 for 5x)
+  additiveBonusDelta?: number;       // Explicit incremental bonus over baseRate when stacking applies (e.g., +2 for 3% dining, +4 for 5% Q-rotation)
+  stackableWithIds?: string[];       // Optional allowlist of rule/rotation IDs or "*" for issuer-permitted stacking
+  eligibility: BonusEligibility;
+  eligibilityNote?: string;          // e.g., "Requires quarterly activation before Mar 14"
+  capGroupId?: string;               // References CreditCard.capGroups[].id (or RotationPeriod.capGroupId)
+  match: {
+    // Omitted dimensions are unrestricted (wildcard).
+    // Zod validation enforces that at least ONE positive dimension
+    // (categoryIds, merchantIds, channels, or paymentMethods) is present.
+    categoryIds?: string[];          // Omitted = any category (unless merchantIds restricts)
+    merchantIds?: string[];          // Omitted = any merchant (unless categoryIds restricts)
+    excludeMerchantIds?: string[];
+    excludeCategoryIds?: string[];
+    channels?: PurchaseChannel[];    // Omitted = any purchase channel
+    paymentMethods?: PaymentMethod[];// Omitted = any payment method
+    usOnly?: boolean;                // Disabled when isForeignTransaction === true
+  };
+  priority?: number;
+  caveats?: string[];
+}
+```
+
+#### How Additive Stacking Works (Real-World Example)
+Under Chase Freedom Flex terms, `baseRate = 1%`, Dining adds `+2%` (3% total), and a quarterly 5% category (e.g., PayPal or Restaurants) adds `+4%` over the 1% base. When a user pays at a restaurant via **PayPal** during a PayPal 5% quarter:
+- `card.stackingMode === 'additive_over_base'`
+- Active stackable deltas: `baseRate (1%) + dining (+2%) + Q4 PayPal (+4%) = 7%` (up to the `$1,500` PayPal cap, then falling back to `1% + 2% = 3%`!).
+- On cards with `stackingMode: 'highest_only'` (most Amex/Capital One/Discover rules), the engine strictly picks the single best matching rule—never falsely inflating rewards.
+
+### 2.7 Credit Card Schema & Data Provenance
+
+```ts
+export interface CardVisualTheme {
+  surface: 'metallic' | 'matte' | 'glossy' | 'gradient' | 'minimal';
+  backgroundCss: string;
+  accentColor: string;
+  textColor: 'light' | 'dark';
+  pattern?: 'none' | 'geometric' | 'waves' | 'brushed' | 'mesh';
+  chipStyle: 'gold' | 'silver';
+}
+
+export interface ProvenanceMetadata {
+  authoritativeTermsUrl: string;     // Official issuer card terms / rewards guide (Source of Truth)
+  secondarySourceIds?: string[];     // Optional community/feed cross-check IDs (advisory only)
+  lastVerifiedAt: string;            // ISO-8601 date of last verified review against official terms
+  verifiedBy: 'manual' | 'automated_pr_reviewed';
+  status: 'active' | 'legacy_no_new_apps' | 'discontinued';
+  notes?: string;
+}
+
+export interface CreditCard {
+  id: string;                        // URL-safe slug: "chase-freedom-flex"
+  name: string;                      // "Chase Freedom Flex®"
+  issuerId: string;
+  issuerName: string;
+  network: PaymentNetwork;
+  region: string;                    // "US"
+  currencyId: string;
+  cardPortalValuationOverrideCpp?: number;
+  annualFeeUsd: number;
+  foreignTransactionFeePct: number;
+  baseRate: number;
+  stackingMode: StackingMode;
+  capGroups: CapGroup[];
+  rules: RewardRule[];
+  rotationalScheduleId?: string;
+  cardType: 'personal' | 'business';
+  highlights: string[];
+  keyPerks?: string[];
+  visual: CardVisualTheme;
+  provenance: ProvenanceMetadata;
+}
+```
+
+### 2.8 Rotational Schedules (`data/rotations/schedules.json`)
+
+```ts
+export interface RotationPeriod {
+  id: string;                        // e.g., "2027-Q1"
+  label: string;                     // "Q1 2027 (Jan – Mar)"
+  startDate: string;                 // "2027-01-01" (inclusive, local calendar date)
+  endDate: string;                   // "2027-03-31" (inclusive)
+  activationDeadline?: string;       // "2027-03-14"
+  rate: number;                      // e.g., 5
+  additiveBonusDelta: number;        // e.g., 4 (for additive_over_base cards like CFF)
+  stackableWithStaticRules: boolean; // True for CFF where terms allow; false for Discover
+  capGroup: CapGroup;                // Shared cap for all categories in this quarter
+  status: 'confirmed' | 'announced_upcoming' | 'pending_announcement';
+  categories: Array<{
+    label: string;
+    categoryIds?: string[];
+    merchantIds?: string[];
+    channels?: PurchaseChannel[];
+    paymentMethods?: PaymentMethod[];
+    excludeMerchantIds?: string[];
+  }>;
+  authoritativeSourceUrl: string;
+  verifiedAt?: string;
+}
+
+export interface RotationalSchedule {
+  id: string;
+  cardIds: string[];
+  cadence: 'quarterly' | 'monthly';
+  announcementLeadDays: number;      // e.g., 18 days before quarter start
+  eligibility: 'requires_activation' | 'unconditional';
+  activationUrl?: string;
+  periods: RotationPeriod[];
+}
+```
+
+---
+
+## 3. Layer 3 State POI Pack Schema *(Post-MVP Milestone)*
+
+Optional state packs are **never committed to Git** and **never automatically precached** by the Service Worker. They are built in CI from **Overture Maps Places** (preserving source-specific data licensing—including `CDLA-Permissive-2.0` and `Apache-2.0` for contributing sources such as Foursquare—and containing no OSM data), deduplicated against Layer 1 national chains, and encoded compactly using dictionary-indexed columnar arrays so they load rapidly into IndexedDB:
+
+```ts
+export interface StatePoiPack {
+  schemaVersion: 1;
+  stateCode: string;                 // e.g., "CA", "WY"
+  stateName: string;                 // "California"
+  packVersion: string;               // Content hash / release date: "2027-01-15.a1b2c3"
+  generatedAt: string;
+  attribution: {
+    // Preserves source-specific licensing and attribution for every upstream dataset in the pack
+    sources: Array<{
+      name: string;                  // e.g., "Overture Maps Foundation (Places)", "Foursquare Open Source Places (via Overture)"
+      license: string;               // e.g., "CDLA-Permissive-2.0", "Apache-2.0"
+      url: string;                   // e.g., "https://docs.overturemaps.org/guides/places/"
+      datasetScope?: string;         // Optional note identifying which records/fields the license covers
+    }>;
+  };
+  categoryDict: string[];            // Index -> Category.id
+  cityDict: string[];                // Index -> City name
+  // Compact tuple array: [businessName, cityDictIdx, categoryDictIdx, optionalCuratedMerchantId]
+  records: Array<[string, number, number, string?]>;
+}
+```
+
+---
+
+## 4. Build-Time Data Compilation & Local Storage Schema
+
+### 4.1 Atomic Versioned Core Dataset (`static/data/` -> hashed into build)
+The core dataset triad is versioned and updated **atomically as a single compatible release** (`datasetVersion`):
+- **`catalog.<datasetVersion>.json`**: Validated cards, currencies, categories, curated US merchants, keyword inference rules, active/upcoming rotational schedules, and `buildMeta` (`generatedAt`, `datasetVersion`, `attribution`).
+- **`search-index.<datasetVersion>.json`**: Prebuilt MiniSearch index for Layer 1 categories, MCCs, and curated merchants (guaranteed ID-compatible with `catalog.<datasetVersion>.json`).
+- **`gazetteer-us.<datasetVersion>.json`**: Compact US City / State / 3-digit ZIP lookup table used solely on-device to recognize US locations and suggest relevant optional state packs (never auto-downloading them).
+- **`manifest.json`**: Tiny version pointer containing `datasetVersion` plus exact URLs and SHA-256 digests for all three core files so the Service Worker downloads, verifies, and activates all three atomically (or rolls back cleanly).
+
+### 4.2 Device-Only Local State (`localStorage` — Minimal & Non-Sensitive)
+
+```ts
+export type ActivationConfirmation = 'activated' | 'unactivated' | 'unknown';
+
+// Stored under key: "cardwise:v1:prefs"
+// NEVER stores card numbers, balances, spending history, or search history.
+export interface LocalUserPreferences {
+  schemaVersion: 1;
+  walletCardIds: string[];           // Owned product IDs only: ["chase-freedom-flex", "amex-gold"]
+  walletOnlyDefault: boolean;
+  valuationMode: 'cash' | 'travel';
+  customCppByCurrency: Record<string, number>;
+  chosenCategoriesByCard: Record<string, string[]>; // e.g., { "bofa-customized-cash": ["online_shopping"] }
+  // Optional local-only confirmation per "<scheduleId>:<periodId>"; omitted key means "unknown"
+  rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
+  theme: 'system' | 'light' | 'dark';
+}
+```
+
+Temporary per-card spending cap adjustments (`ephemeralCapUsedByGroup: Record<string, number>`) are held **exclusively in reactive RAM** and reset automatically when the tab closes—never persisted to `localStorage` or URLs.
