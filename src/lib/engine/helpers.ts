@@ -131,7 +131,9 @@ function doesSelectionTokenMatchRule(
 	// Return specificity rank (0 = no match, higher = more specific match)
 	if (selectedId === rule.id) return 100;
 
-	// Channel-only online choice rule (e.g. BofA Customized Cash Online Shopping)
+	if (rule.selectionAliases?.includes(selectedId)) return 90;
+
+	// Channel-only online choice rule fallback (e.g. BofA Customized Cash Online Shopping)
 	if (
 		!rule.match.categoryIds?.length &&
 		rule.match.channels?.some((ch) => ch === 'online' || ch === 'in_app')

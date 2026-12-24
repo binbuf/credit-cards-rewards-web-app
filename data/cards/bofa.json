@@ -37,6 +37,7 @@
           "eligibility": "requires_user_selection",
           "eligibilityNote": "Requires selecting Online Shopping as your monthly 3% choice category.",
           "selectionGroupId": "bofa-ccr-3pct-choice",
+          "selectionAliases": ["shopping.online", "online_shopping"],
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
             "channels": ["online", "in_app"],

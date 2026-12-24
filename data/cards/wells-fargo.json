@@ -60,7 +60,7 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["bills.telecom"]
+            "categoryIds": ["bills.telecom.phone"]
           },
           "priority": 75
         }

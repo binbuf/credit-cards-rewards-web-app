@@ -10275,7 +10275,7 @@
         "Verizon Fios"
       ],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.phone",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -10306,7 +10306,7 @@
         "AT&T Fiber"
       ],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.phone",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -10336,7 +10336,7 @@
         "TMobile"
       ],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.phone",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -10367,7 +10367,7 @@
         "Comcast"
       ],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.internet",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -10397,7 +10397,7 @@
         "Charter Spectrum"
       ],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.internet",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -10427,7 +10427,7 @@
         "Cox"
       ],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.internet",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -10455,7 +10455,7 @@
       "name": "Google Fiber",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.internet",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -10485,7 +10485,7 @@
         "Google Fi"
       ],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.phone",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -10513,7 +10513,7 @@
       "name": "Mint Mobile",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.phone",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -10543,7 +10543,7 @@
         "Visible"
       ],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.phone",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -10571,7 +10571,7 @@
       "name": "Starlink",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "bills.telecom",
+      "primaryCategoryId": "bills.telecom.internet",
       "acceptedNetworks": {
         "in_store": [
           "visa",

@@ -909,6 +909,172 @@ describe('Deterministic Scoring Engine', () => {
 			expect(bofaExcess.warnings.some((w) => /allows up to 1 selection/i.test(w))).toBe(true);
 		});
 
+		it('enforces Cash+ internet vs cellular split, Select Clothing allowlist, fast food exclusion from 2% restaurants, and Instacart 2% grocery delivery', () => {
+			const cashPlus = getCard('us-bank-cash-plus');
+			const xfinity = getMerchant('xfinity');
+			const verizon = getMerchant('verizon-wireless');
+			const mcdonalds = getMerchant('mcdonalds');
+			const nike = getMerchant('nike');
+			const oldNavy = getMerchant('old-navy');
+			const instacart = getMerchant('instacart');
+
+			// 1. Xfinity internet + Cell Phone selected -> 1%
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: xfinity.primaryCategoryId,
+						merchant: xfinity,
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['bills.telecom.phone'] },
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(1);
+
+			// 2. Xfinity internet + TV/Internet/Streaming selected -> 5%
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: xfinity.primaryCategoryId,
+						merchant: xfinity,
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['entertainment.streaming'] },
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(5);
+
+			// 2b. Verizon Wireless + Cell Phone selected -> 5%; + TV/Internet/Streaming -> 1%
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: verizon.primaryCategoryId,
+						merchant: verizon,
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['bills.telecom.phone'] },
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(5);
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: verizon.primaryCategoryId,
+						merchant: verizon,
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['entertainment.streaming'] },
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(1);
+
+			// 2c. Chase Ink Business Cash still earns 5% on BOTH Xfinity and Verizon via bills.telecom parent
+			const cic = getCard('chase-ink-business-cash');
+			expect(
+				evaluateCard(
+					cic,
+					createDefaultEvaluationContext({
+						categoryId: xfinity.primaryCategoryId,
+						merchant: xfinity,
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(5);
+			expect(
+				evaluateCard(
+					cic,
+					createDefaultEvaluationContext({
+						categoryId: verizon.primaryCategoryId,
+						merchant: verizon,
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(5);
+
+			// 3. McDonald's (fast food) + Restaurants (2%) selected -> 1%; sit-down restaurant -> 2%; Fast Food (5%) -> 5%
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: mcdonalds.primaryCategoryId,
+						merchant: mcdonalds,
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['cp-2pct-restaurants'] },
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(1);
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: 'dining.restaurants',
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['cp-2pct-restaurants'] },
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(2);
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: mcdonalds.primaryCategoryId,
+						merchant: mcdonalds,
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['dining.fast_food'] },
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(5);
+
+			// 4. Nike + Select Clothing (5%) selected -> 1% (not on allowlist); Old Navy -> 5%
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: nike.primaryCategoryId,
+						merchant: nike,
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['shopping.apparel'] },
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(1);
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: oldNavy.primaryCategoryId,
+						merchant: oldNavy,
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['shopping.apparel'] },
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(5);
+
+			// 5. Instacart (grocery delivery) + Groceries (2%) selected -> 2%
+			expect(
+				evaluateCard(
+					cashPlus,
+					createDefaultEvaluationContext({
+						categoryId: instacart.primaryCategoryId,
+						merchant: instacart,
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['groceries.supermarkets'] },
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveReturnPct
+			).toBe(2);
+		});
+
 		it('populates walletEvaluations and uses wallet membership on exact ties', () => {
 			const res = evaluateCatalog(
 				indexes,

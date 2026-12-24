@@ -149,7 +149,7 @@
       "name": "Travel",
       "shortName": "Travel",
       "icon": "plane",
-      "aliases": ["vacation", "trip", "booking", "tourism", "cruise", "travel agency"],
+      "aliases": ["vacation", "trip", "booking", "tourism", "travel agency"],
       "mccCodes": ["4511", "7011", "7512", "4722", "4411"],
       "featuredOnHome": true,
       "description": "Flights, hotels, car rentals, cruises, transit, and travel agencies."
@@ -215,7 +215,7 @@
       "name": "Cruises",
       "shortName": "Cruises",
       "icon": "ship",
-      "aliases": ["cruise line", "cruise ship"],
+      "aliases": ["cruise", "cruise line", "cruise ship"],
       "mccCodes": ["4411"],
       "featuredOnHome": false,
       "description": "Ocean and river cruise lines."
@@ -380,7 +380,7 @@
       "name": "Entertainment & Streaming",
       "shortName": "Entertainment",
       "icon": "film",
-      "aliases": ["fun", "movies", "concerts", "events", "tickets", "sports tickets", "theme park"],
+      "aliases": ["fun", "entertainment"],
       "mccCodes": ["7832", "7922", "7929", "7996", "4899"],
       "featuredOnHome": true,
       "description": "Live entertainment, movie theaters, streaming services, and fitness clubs."
@@ -402,7 +402,7 @@
       "name": "Live Events, Concerts & Movies",
       "shortName": "Live & Movies",
       "icon": "ticket",
-      "aliases": ["movie theater", "cinema", "concert", "theater", "bowling", "museum", "zoo", "theme park"],
+      "aliases": ["movies", "movie theater", "cinema", "concert", "concerts", "events", "tickets", "sports tickets", "theater", "bowling", "museum", "zoo", "theme park"],
       "mccCodes": ["7832", "7922", "7929", "7991", "7996", "7998"],
       "featuredOnHome": false,
       "description": "Movie theaters, concert venues, ticket agencies, zoos, and amusement parks."
@@ -422,12 +422,12 @@
       "id": "bills",
       "parentId": null,
       "name": "Bills, Utilities & Telecom",
-      "shortName": "Bills & Utilities",
+      "shortName": "Bills",
       "icon": "receipt",
-      "aliases": ["bills", "utilities", "phone bill", "internet bill", "insurance"],
+      "aliases": ["bills", "monthly bills", "recurring bills"],
       "mccCodes": ["4900", "4814", "4899", "6300"],
       "featuredOnHome": false,
-      "description": "Home utilities, wireless/phone plans, cable/internet, insurance, and rent."
+      "description": "Home utilities, wireless/phone plans, cable/internet, and rent."
     },
     {
       "id": "bills.utilities",
@@ -435,7 +435,7 @@
       "name": "Home Utilities",
       "shortName": "Utilities",
       "icon": "lightbulb",
-      "aliases": ["electric", "water", "natural gas", "power bill", "trash", "sewer"],
+      "aliases": ["utilities", "utility bill", "electric", "electric bill", "water", "water bill", "natural gas", "power bill", "trash", "sewer"],
       "mccCodes": ["4900"],
       "featuredOnHome": false,
       "description": "Electric, water, gas, and municipal utility providers."
@@ -444,12 +444,34 @@
       "id": "bills.telecom",
       "parentId": "bills",
       "name": "Phone, Internet & Cable",
-      "shortName": "Phone & Internet",
+      "shortName": "Telecom",
       "icon": "wifi",
-      "aliases": ["cell phone", "wireless", "mobile plan", "internet", "broadband", "fiber", "cable tv"],
+      "aliases": ["telecom", "telecommunications"],
       "mccCodes": ["4814", "4816", "4899"],
       "featuredOnHome": false,
       "description": "Wireless carriers, internet service providers, and cable TV."
+    },
+    {
+      "id": "bills.telecom.phone",
+      "parentId": "bills.telecom",
+      "name": "Cell Phone & Wireless Plans",
+      "shortName": "Cell Phone",
+      "icon": "smartphone",
+      "aliases": ["cell phone", "cell phone bill", "phone bill", "phone plan", "wireless", "mobile plan", "mobile carrier"],
+      "mccCodes": ["4814"],
+      "featuredOnHome": false,
+      "description": "Mobile wireless carriers and cellular phone service plans."
+    },
+    {
+      "id": "bills.telecom.internet",
+      "parentId": "bills.telecom",
+      "name": "Internet, Cable & TV",
+      "shortName": "Internet & Cable",
+      "icon": "wifi",
+      "aliases": ["internet", "internet bill", "broadband", "fiber", "fiber internet", "cable tv", "cable bill", "isp", "wifi"],
+      "mccCodes": ["4816", "4899"],
+      "featuredOnHome": false,
+      "description": "Home internet service providers, broadband, fiber, and cable TV."
     },
     {
       "id": "bills.rent",

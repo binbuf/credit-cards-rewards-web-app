@@ -63,6 +63,7 @@ export const RewardRuleSchema = z.object({
 	eligibility: BonusEligibilitySchema,
 	eligibilityNote: z.string().optional(),
 	selectionGroupId: SlugSchema.optional(),
+	selectionAliases: z.array(z.union([CategoryIdSchema, SlugSchema])).min(1).optional(),
 	capGroupId: SlugSchema.optional(),
 	match: RuleMatchSchema,
 	priority: z.number().int().min(0).max(100).optional(),

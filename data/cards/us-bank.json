@@ -57,9 +57,9 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["entertainment.streaming"]
+            "categoryIds": ["bills.telecom.internet", "entertainment.streaming"]
           },
-          "caveats": ["Includes cable TV, internet, and eligible streaming services; cell phone providers are a separate 5% choice category."],
+          "caveats": ["Includes cable TV, internet service providers, and eligible streaming services; cell phone providers are a separate 5% choice category."],
           "priority": 88
         },
         {
@@ -71,9 +71,9 @@
           "selectionGroupId": "cash-plus-5pct-choice",
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["bills.telecom"]
+            "categoryIds": ["bills.telecom.phone"]
           },
-          "caveats": ["Cell phone providers are selected separately from TV, Internet & Streaming Services."],
+          "caveats": ["Applies to cellular phone providers only; home internet and cable TV belong under TV, Internet & Streaming Services."],
           "priority": 88
         },
         {
@@ -146,12 +146,14 @@
           "label": "Select Clothing Stores (5% Choice)",
           "rate": 5,
           "eligibility": "requires_user_selection",
-          "eligibilityNote": "Choose up to two 5% categories each quarter.",
+          "eligibilityNote": "Choose up to two 5% categories each quarter; applies only to U.S. Bank's Select Clothing Stores allowlist.",
           "selectionGroupId": "cash-plus-5pct-choice",
+          "selectionAliases": ["shopping.apparel"],
           "capGroupId": "cash-plus-5pct-qtr",
           "match": {
-            "categoryIds": ["shopping.apparel"]
+            "merchantIds": ["gap", "old-navy", "banana-republic", "j-crew", "american-eagle"]
           },
+          "caveats": ["Applies strictly to U.S. Bank's Select Clothing Stores merchant list (e.g., Gap, Old Navy, Banana Republic, J.Crew, American Eagle); other clothing brands such as Nike earn 1%."],
           "priority": 88
         },
         {
@@ -169,16 +171,16 @@
         },
         {
           "id": "cp-2pct-groceries",
-          "label": "Grocery Stores (2% Choice)",
+          "label": "Grocery Stores & Grocery Delivery (2% Choice)",
           "rate": 2,
           "eligibility": "requires_user_selection",
           "eligibilityNote": "Choose one unlimited 2% everyday category each quarter.",
           "selectionGroupId": "cash-plus-2pct-choice",
           "match": {
-            "categoryIds": ["groceries.supermarkets"],
-            "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale"]
+            "categoryIds": ["groceries.supermarkets", "groceries.online"],
+            "excludeMerchantIds": ["target", "walmart-supercenter", "costco", "sams-club", "bjs-wholesale", "hellofresh", "blue-apron"]
           },
-          "caveats": ["Excludes discount superstores like Walmart/Target and wholesale clubs."],
+          "caveats": ["Includes standalone grocery stores and grocery delivery services (e.g., Instacart); excludes superstores like Walmart/Target, wholesale clubs, and meal-kit subscriptions."],
           "priority": 60
         },
         {
@@ -203,8 +205,10 @@
           "eligibilityNote": "Choose one unlimited 2% everyday category each quarter.",
           "selectionGroupId": "cash-plus-2pct-choice",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": ["dining"],
+            "excludeCategoryIds": ["dining.fast_food"]
           },
+          "caveats": ["Excludes fast-food restaurants (MCC 5814), which are a separate 5% choice category."],
           "priority": 60
         }
       ],

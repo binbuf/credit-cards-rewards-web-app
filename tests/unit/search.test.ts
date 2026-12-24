@@ -146,11 +146,51 @@ describe('Layers 1–2 Offline Search Engine', () => {
 			expect(alaskaSeattle.primaryResult?.merchant?.id).toBe('alaska-airlines');
 			expect(alaskaSeattle.locationHint?.stateCode).toBe('WA');
 
-			// 3. "mobile plan" -> exact category alias bills.telecom (NOT Planet Fitness / Mobile, AL!)
+			// 3. Specific bill aliases resolve directly and NEVER misroute to Home Utilities
 			const mobilePlan = searchEngine.search('mobile plan');
 			expect(mobilePlan.primaryResult?.confidence).toBe('curated');
-			expect(mobilePlan.primaryResult?.categoryId).toBe('bills.telecom');
+			expect(mobilePlan.primaryResult?.categoryId).toBe('bills.telecom.phone');
 			expect(mobilePlan.locationHint).toBeUndefined();
+
+			const phoneBill = searchEngine.search('phone bill');
+			expect(phoneBill.primaryResult?.confidence).toBe('curated');
+			expect(phoneBill.primaryResult?.categoryId).toBe('bills.telecom.phone');
+
+			const internetBill = searchEngine.search('internet bill');
+			expect(internetBill.primaryResult?.confidence).toBe('curated');
+			expect(internetBill.primaryResult?.categoryId).toBe('bills.telecom.internet');
+
+			const insurance = searchEngine.search('insurance');
+			expect(insurance.primaryResult?.confidence).toBe('curated');
+			expect(insurance.primaryResult?.categoryId).toBe('other.general');
+
+			// Ensure Cash+ with Utilities selected does NOT earn 5% on insurance, phone bill, or internet bill
+			for (const q of ['insurance', 'phone bill', 'internet bill']) {
+				const res = searchEngine.search(q);
+				const evalRes = evaluateCatalog(
+					catalogIndexes,
+					createDefaultEvaluationContext({
+						categoryId: res.primaryResult!.categoryId,
+						chosenCategoriesByCard: { 'us-bank-cash-plus': ['bills.utilities'] },
+						referenceDate: '2026-12-24'
+					})
+				);
+				const cashPlusEval = evalRes.evaluations.find((e) => e.card.id === 'us-bank-cash-plus');
+				expect(cashPlusEval?.effectiveReturnPct).toBe(1);
+			}
+
+			// Genuinely broad "bills" query stays broad (does NOT auto-promote Home Utilities) and offers specific subcategories
+			const billsBroad = searchEngine.search('bills');
+			expect(billsBroad.primaryResult?.categoryId).toBe('bills');
+			const billSubIds = (billsBroad.suggestedSubcategories ?? []).map((s) => s.categoryId);
+			expect(billSubIds).toEqual(
+				expect.arrayContaining([
+					'bills.utilities',
+					'bills.telecom.phone',
+					'bills.telecom.internet',
+					'bills.rent'
+				])
+			);
 
 			// 4. "groceries" -> resolves to groceries.supermarkets (6% BCP best pick) + offers specific subcategories
 			const groceries = searchEngine.search('groceries');
@@ -172,13 +212,16 @@ describe('Layers 1–2 Offline Search Engine', () => {
 			expect(groceriesEval.bestPick?.card.id).toBe('amex-blue-cash-preferred');
 			expect(groceriesEval.bestPick?.effectiveReturnPct).toBe(6);
 
-			// 5. Broad parent searches like "entertainment" and "travel" offer specific subcategories
+			// 5. Broad parent searches like "entertainment" and "travel" keep broad primary while offering specific subcategories
 			const entertainment = searchEngine.search('entertainment');
-			expect(entertainment.primaryResult?.categoryId).toBe('entertainment.live');
+			expect(entertainment.primaryResult?.categoryId).toBe('entertainment');
 			const entSubIds = (entertainment.suggestedSubcategories ?? []).map((s) => s.categoryId);
 			expect(entSubIds).toEqual(
 				expect.arrayContaining(['entertainment.live', 'entertainment.streaming', 'entertainment.fitness'])
 			);
+
+			const movies = searchEngine.search('movies');
+			expect(movies.primaryResult?.categoryId).toBe('entertainment.live');
 
 			const travel = searchEngine.search('travel');
 			const travelSubIds = (travel.suggestedSubcategories ?? []).map((s) => s.categoryId);

@@ -173,6 +173,7 @@ export interface RewardRule {
   eligibility: BonusEligibility;
   eligibilityNote?: string;          // e.g., "Requires quarterly activation before Mar 14"
   selectionGroupId?: string;         // References CreditCard.selectionGroups[].id to enforce issuer choice limits
+  selectionAliases?: string[];       // Optional choice tokens (e.g., ["shopping.apparel"]) for merchant-allowlist choice rules
   capGroupId?: string;               // References CreditCard.capGroups[].id (or RotationPeriod.capGroupId)
   match: {
     // Omitted dimensions are unrestricted (wildcard).

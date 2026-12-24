@@ -215,9 +215,15 @@
       "priority": 82
     },
     {
-      "id": "kw-telecom",
-      "categoryId": "bills.telecom",
-      "patterns": ["wireless", "mobile carrier", "fiber internet", "broadband", "cable tv", "internet provider"],
+      "id": "kw-phone",
+      "categoryId": "bills.telecom.phone",
+      "patterns": ["wireless", "mobile carrier", "cell phone", "phone plan", "phone bill"],
+      "priority": 82
+    },
+    {
+      "id": "kw-internet",
+      "categoryId": "bills.telecom.internet",
+      "patterns": ["fiber internet", "broadband", "cable tv", "internet provider", "internet bill", "cable bill"],
       "priority": 82
     },
     {

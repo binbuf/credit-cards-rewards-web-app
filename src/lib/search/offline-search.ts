@@ -9,15 +9,17 @@ const STOP_WORDS = new Set(['the', 'of', 'and', 'at', 'in', 'on', 'for', 'to', '
 const FALLBACK_CATEGORY_ID = 'other.general';
 
 /**
- * Preferred default specific subcategory when a user searches a broad container
- * category whose card bonuses live primarily on specific child subcategories.
+ * Preferred default specific subcategory ONLY for genuinely broad everyday queries
+ * where the default leaf inherits all parent rules plus unlocks the main everyday
+ * bonus rules (e.g. "groceries" -> US Supermarkets, "gas" -> Gas Stations).
+ *
+ * Intentionally excludes ambiguous parents like "bills", "health", and "entertainment"
+ * so searching e.g. "bills", "insurance", "phone bill", or "internet bill" never
+ * silently promotes Home Utilities.
  */
 const PREFERRED_LEAF_BY_BROAD_CATEGORY: Record<string, string> = {
 	groceries: 'groceries.supermarkets',
-	gas: 'gas.stations',
-	health: 'health.drugstores',
-	entertainment: 'entertainment.live',
-	bills: 'bills.utilities'
+	gas: 'gas.stations'
 };
 
 /**
@@ -275,8 +277,9 @@ export function createOfflineSearchEngine(params: {
 				const minCoverage = queryTokens.length <= 2 ? 1.0 : 0.75;
 				if (!exactHit && coverage < minCoverage) continue;
 
-				// Prefer specific bonused child category on exact alias tie (e.g., "groceries" -> groceries.supermarkets)
-				const specificityBonus = category.parentId !== null ? 8 : 0;
+				// Prefer specific leaf/child categories over broad parent containers on ties
+				const hasChildren = (childrenByParentId.get(category.id)?.length ?? 0) > 0;
+				const specificityBonus = hasChildren ? 0 : 12;
 				const directRuleBonus = directCategoryIdsWithRules.has(category.id) ? 6 : 0;
 				const boost = (exactHit ? 105 : 0) + specificityBonus + directRuleBonus;
 				results.push({
@@ -290,13 +293,27 @@ export function createOfflineSearchEngine(params: {
 		return results.slice(0, limit);
 	}
 
+	function collectLeafSubcategories(parentId: string, out: Category[], seen: Set<string>): void {
+		const children = childrenByParentId.get(parentId) ?? [];
+		for (const child of children) {
+			const grandChildren = childrenByParentId.get(child.id) ?? [];
+			if (grandChildren.length > 0) {
+				collectLeafSubcategories(child.id, out, seen);
+			} else if (!seen.has(child.id)) {
+				seen.add(child.id);
+				out.push(child);
+			}
+		}
+	}
+
 	/**
 	 * When a search resolves to a broad category (or a primary leaf of a broad group),
-	 * ensure specific subcategories are surfaced cleanly so users can either immediately
-	 * get accurate recommendations on the primary leaf or refine to a sibling subcategory.
+	 * surface specific subcategories so users can refine in one tap. Only automatically
+	 * promotes a default leaf for explicitly broad queries on groceries/gas.
 	 */
 	function expandBroadCategoryResults(
 		items: SearchResultItem[],
+		normalizedQuery: string,
 		limit: number
 	): { results: SearchResultItem[]; suggestedSubcategories?: SearchResultItem[] } {
 		const top = items[0];
@@ -311,7 +328,6 @@ export function createOfflineSearchEngine(params: {
 			.map((id) => categoryById.get(id))
 			.filter((c): c is Category => Boolean(c));
 
-		// Also check if topCat is a preferred leaf of a broad parent (e.g., groceries.supermarkets)
 		const hasSubcategories = directChildren.length > 0 || extraCats.length > 0;
 		if (!hasSubcategories) {
 			return { results: items.slice(0, limit) };
@@ -325,24 +341,23 @@ export function createOfflineSearchEngine(params: {
 			subCatList.push(cat);
 		};
 
-		// If topCat is itself a leaf (e.g. groceries.supermarkets), include it first among suggested subcategories
 		if (topCat.parentId !== null) {
 			pushSub(topCat);
 		}
-		for (const child of directChildren) pushSub(child);
+		collectLeafSubcategories(topCat.id, subCatList, seenSubIds);
 		for (const extra of extraCats) pushSub(extra);
 
 		const suggestedSubcategories = subCatList.map((cat, idx) =>
 			makeCategoryResultItem(cat, Math.max(1, top.score - 1 - idx * 0.5))
 		);
 
-		// If topCat is a broad parent with no direct rules (e.g., groceries, entertainment, health, bills)
-		// OR has a preferred leaf that inherits all parent rules plus child rules (e.g., gas -> gas.stations),
-		// promote that preferred leaf as primaryResult so broad searches immediately find the best cards!
+		// Only auto-promote a default leaf when the query directly named a broad category
+		// in PREFERRED_LEAF_BY_BROAD_CATEGORY (groceries -> supermarkets, gas -> gas.stations).
 		const preferredLeafId = PREFERRED_LEAF_BY_BROAD_CATEGORY[topCat.id];
-		const shouldPromoteLeaf =
-			Boolean(preferredLeafId) &&
-			(!directCategoryIdsWithRules.has(topCat.id) || topCat.id === 'gas');
+		const isDirectBroadQuery = [topCat.name, topCat.shortName, ...topCat.aliases].some(
+			(label) => normalizeSearchText(label) === normalizedQuery
+		);
+		const shouldPromoteLeaf = Boolean(preferredLeafId && isDirectBroadQuery);
 
 		const merged: SearchResultItem[] = [];
 		const seenIds = new Set<string>();
@@ -431,6 +446,7 @@ export function createOfflineSearchEngine(params: {
 		if (hasDirectExactCurated || hasDirectStrongMerchant) {
 			const expanded = expandBroadCategoryResults(
 				directLayer1.map((e) => e.item),
+				normalizeSearchText(query),
 				limit
 			);
 			return {
@@ -465,6 +481,7 @@ export function createOfflineSearchEngine(params: {
 		if (layer1Entries.length > 0) {
 			const expanded = expandBroadCategoryResults(
 				layer1Entries.map((e) => e.item),
+				normalizeSearchText(cleanedQuery || query),
 				limit
 			);
 			return {
