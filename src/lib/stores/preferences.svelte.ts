@@ -32,8 +32,8 @@ function cloneDefaults(): LocalUserPreferences {
 	};
 }
 
-function loadInitialPreferences(): LocalUserPreferences {
-	if (!browser) return cloneDefaults();
+function readPreferencesFromStorage(): LocalUserPreferences {
+	if (typeof localStorage === 'undefined') return cloneDefaults();
 	try {
 		const raw = localStorage.getItem(PREFS_STORAGE_KEY);
 		if (!raw) return cloneDefaults();
@@ -59,12 +59,57 @@ export function applyThemeToDocument(theme: LocalUserPreferences['theme']): void
 class PreferencesStore {
 	value = $state<LocalUserPreferences>(cloneDefaults());
 	hydrated = $state(false);
+	private listenersAttached = false;
 
 	init(): void {
-		if (!browser || this.hydrated) return;
-		this.value = loadInitialPreferences();
-		this.hydrated = true;
-		applyThemeToDocument(this.value.theme);
+		if (!browser) return;
+		if (!this.hydrated) {
+			this.value = readPreferencesFromStorage();
+			this.hydrated = true;
+			applyThemeToDocument(this.value.theme);
+		}
+		if (!this.listenersAttached && typeof window !== 'undefined') {
+			this.listenersAttached = true;
+			window.addEventListener('storage', (event: StorageEvent) => {
+				if (event.key === null || event.key === PREFS_STORAGE_KEY) {
+					this.syncFromStorage();
+				}
+			});
+			window.addEventListener('focus', () => this.syncFromStorage());
+			if (typeof document !== 'undefined') {
+				document.addEventListener('visibilitychange', () => {
+					if (document.visibilityState === 'visible') {
+						this.syncFromStorage();
+					}
+				});
+			}
+		}
+	}
+
+	/**
+	 * Re-reads canonical state from localStorage so cross-tab deletes or
+	 * "Clear All Local Data" resets propagate immediately and never leave stale memory.
+	 */
+	syncFromStorage(): void {
+		if (!browser) return;
+		const latest = readPreferencesFromStorage();
+		this.value = latest;
+		applyThemeToDocument(latest.theme);
+	}
+
+	/**
+	 * Performs an atomic read-modify-write against the latest localStorage snapshot.
+	 * Prevents a background or second tab with stale in-memory state from resurrecting
+	 * deleted saved merchants, wallet cards, or preferences after a reset/delete in another tab.
+	 */
+	private mutateFromLatest(
+		updater: (latest: LocalUserPreferences) => LocalUserPreferences
+	): LocalUserPreferences {
+		const baseState = browser ? readPreferencesFromStorage() : this.value;
+		const next = updater(baseState);
+		this.value = next;
+		this.persist();
+		return next;
 	}
 
 	private persist(): void {
@@ -86,52 +131,51 @@ class PreferencesStore {
 	}
 
 	toggleWalletCard(cardId: string): void {
-		const exists = this.value.walletCardIds.includes(cardId);
-		this.value = {
-			...this.value,
-			walletCardIds: exists
-				? this.value.walletCardIds.filter((id) => id !== cardId)
-				: [...this.value.walletCardIds, cardId]
-		};
-		this.persist();
+		this.mutateFromLatest((latest) => {
+			const exists = latest.walletCardIds.includes(cardId);
+			return {
+				...latest,
+				walletCardIds: exists
+					? latest.walletCardIds.filter((id) => id !== cardId)
+					: [...latest.walletCardIds, cardId]
+			};
+		});
 	}
 
 	setWalletOnlyDefault(enabled: boolean): void {
-		this.value = {
-			...this.value,
+		this.mutateFromLatest((latest) => ({
+			...latest,
 			walletOnlyDefault: enabled
-		};
-		this.persist();
+		}));
 	}
 
 	setValuationMode(mode: 'cash' | 'travel'): void {
-		this.value = {
-			...this.value,
+		this.mutateFromLatest((latest) => ({
+			...latest,
 			valuationMode: mode
-		};
-		this.persist();
+		}));
 	}
 
 	setCustomCpp(currencyId: string, cpp: number | null): void {
-		const next = { ...this.value.customCppByCurrency };
-		if (cpp === null || !Number.isFinite(cpp) || cpp <= 0) {
-			delete next[currencyId];
-		} else {
-			next[currencyId] = Math.min(20, Math.round(cpp * 100) / 100);
-		}
-		this.value = {
-			...this.value,
-			customCppByCurrency: next
-		};
-		this.persist();
+		this.mutateFromLatest((latest) => {
+			const next = { ...latest.customCppByCurrency };
+			if (cpp === null || !Number.isFinite(cpp) || cpp <= 0) {
+				delete next[currencyId];
+			} else {
+				next[currencyId] = Math.min(20, Math.round(cpp * 100) / 100);
+			}
+			return {
+				...latest,
+				customCppByCurrency: next
+			};
+		});
 	}
 
 	resetAllCustomCpp(): void {
-		this.value = {
-			...this.value,
+		this.mutateFromLatest((latest) => ({
+			...latest,
 			customCppByCurrency: {}
-		};
-		this.persist();
+		}));
 	}
 
 	/**
@@ -192,18 +236,18 @@ class PreferencesStore {
 		card: CreditCard,
 		referenceDate: string = getLocalIsoDate()
 	): boolean {
+		if (browser) this.syncFromStorage();
 		const prev = this.getPreviousQuarterChoices(card, referenceDate);
 		if (!prev || prev.tokens.length === 0) return false;
 		const currentQuarter = getCalendarQuarterId(referenceDate);
 		const currentKey = makeQuarterlySelectionKey(card.id, currentQuarter);
-		this.value = {
-			...this.value,
+		this.mutateFromLatest((latest) => ({
+			...latest,
 			chosenCategoriesByCardPeriod: {
-				...this.value.chosenCategoriesByCardPeriod,
+				...latest.chosenCategoriesByCardPeriod,
 				[currentKey]: [...prev.tokens]
 			}
-		};
-		this.persist();
+		}));
 		return true;
 	}
 
@@ -229,9 +273,10 @@ class PreferencesStore {
 			? makeQuarterlySelectionKey(card.id, getCalendarQuarterId(referenceDate))
 			: card.id;
 
+		const latest = browser ? readPreferencesFromStorage() : this.value;
 		const sourceMap = isQuarterly
-			? this.value.chosenCategoriesByCardPeriod
-			: this.value.chosenCategoriesByCard;
+			? latest.chosenCategoriesByCardPeriod
+			: latest.chosenCategoriesByCard;
 		const current = [...(sourceMap[storageKey] ?? [])];
 		const matchingTokens = new Set<string>([
 			rule.id,
@@ -240,16 +285,19 @@ class PreferencesStore {
 		]);
 
 		const writeBack = (nextList: string[]) => {
-			const nextMap = { ...sourceMap };
-			if (nextList.length === 0) {
-				delete nextMap[storageKey];
-			} else {
-				nextMap[storageKey] = nextList;
-			}
-			this.value = isQuarterly
-				? { ...this.value, chosenCategoriesByCardPeriod: nextMap }
-				: { ...this.value, chosenCategoriesByCard: nextMap };
-			this.persist();
+			this.mutateFromLatest((fresh) => {
+				const freshMap = isQuarterly
+					? { ...fresh.chosenCategoriesByCardPeriod }
+					: { ...fresh.chosenCategoriesByCard };
+				if (nextList.length === 0) {
+					delete freshMap[storageKey];
+				} else {
+					freshMap[storageKey] = nextList;
+				}
+				return isQuarterly
+					? { ...fresh, chosenCategoriesByCardPeriod: freshMap }
+					: { ...fresh, chosenCategoriesByCard: freshMap };
+			});
 		};
 
 		// Remove if currently selected
@@ -294,17 +342,18 @@ class PreferencesStore {
 		state: 'unknown' | 'activated' | 'unactivated'
 	): void {
 		const key = `${cardId}:${scheduleId}:${periodId}`;
-		const next = { ...this.value.rotationActivationByPeriod };
-		if (state === 'unknown') {
-			delete next[key];
-		} else {
-			next[key] = state;
-		}
-		this.value = {
-			...this.value,
-			rotationActivationByPeriod: next
-		};
-		this.persist();
+		this.mutateFromLatest((latest) => {
+			const next = { ...latest.rotationActivationByPeriod };
+			if (state === 'unknown') {
+				delete next[key];
+			} else {
+				next[key] = state;
+			}
+			return {
+				...latest,
+				rotationActivationByPeriod: next
+			};
+		});
 	}
 
 	getRotationActivation(
@@ -328,39 +377,40 @@ class PreferencesStore {
 		const cleanLabel = label.trim().slice(0, 120);
 		const key = normalizeSearchText(cleanLabel);
 		if (!key) return null;
-		this.value = {
-			...this.value,
+		this.mutateFromLatest((latest) => ({
+			...latest,
 			savedMerchantCategories: {
-				...this.value.savedMerchantCategories,
+				...latest.savedMerchantCategories,
 				[key]: {
 					label: cleanLabel,
 					categoryId,
 					savedAt: referenceDate
 				}
 			}
-		};
-		this.persist();
+		}));
 		return key;
 	}
 
 	removeSavedMerchantCategory(normalizedKey: string): void {
-		if (!this.value.savedMerchantCategories[normalizedKey]) return;
-		const next = { ...this.value.savedMerchantCategories };
-		delete next[normalizedKey];
-		this.value = {
-			...this.value,
-			savedMerchantCategories: next
-		};
-		this.persist();
+		this.mutateFromLatest((latest) => {
+			if (!latest.savedMerchantCategories[normalizedKey]) {
+				return latest;
+			}
+			const next = { ...latest.savedMerchantCategories };
+			delete next[normalizedKey];
+			return {
+				...latest,
+				savedMerchantCategories: next
+			};
+		});
 	}
 
 	setTheme(theme: LocalUserPreferences['theme']): void {
-		this.value = {
-			...this.value,
+		this.mutateFromLatest((latest) => ({
+			...latest,
 			theme
-		};
+		}));
 		applyThemeToDocument(theme);
-		this.persist();
 	}
 
 	resetAll(): void {

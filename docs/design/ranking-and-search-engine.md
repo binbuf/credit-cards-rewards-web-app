@@ -56,7 +56,12 @@ Runs instantaneously on-device whenever a user types an unlisted local business 
 ### 1.3 Opt-In Device-Saved Merchant Mappings *(Phase 5)*
 - When a user encounters an unrecognized local business with a non-descriptive name (e.g., *"The Copper Kettle"*, *"The Green Door"*) or a local spot whose payment terminal codes differently than inferred, they can select the exact category in 1 tap and optionally click **"Remember on this device"**.
 - **Strict Privacy Invariants:** Mappings are **never auto-saved** when typing a search query; they are stored strictly in `localStorage` under `cardwise:v1:prefs.savedMerchantCategories` (never encoded in URLs), can be reviewed or deleted individually in Settings, and are wiped atomically by **"Clear All Local Data"**.
-- **Search Precedence:** Device-saved mappings resolve immediately after Layer 1 exact curated matches (and before Layer 2 inference / `unknown` fallback), honoring trailing city/state location stripping (so saving `"The Copper Kettle"` matches `"The Copper Kettle Austin TX"` too).
+- **Search Precedence (After Location Extraction):**
+  1. **Exact curated merchant or category** (never overridden by a saved merchant prefix, e.g., saving `"WinCo Bakery"` never overrides searching `"WinCo Austin TX"`).
+  2. **Exact saved merchant** (honoring stripped city/state suffixes, e.g., saving `"The Copper Kettle"` matches `"The Copper Kettle Austin TX"`).
+  3. **Partial suggestions** (curated matches first, then partial saved merchant suggestions).
+  4. **Keyword inference (Layer 2)** (with specialty food stores & corner bodegas separated into `groceries.specialty` so they do not falsely receive strict US Supermarket bonuses).
+  5. **Unknown fallback (`other.general`)**.
 
 ### 1.4 Optional Downloadable State Business Packs *(Deferred per ADR-0001)*
 - Evaluated via a real Wyoming (`42,354` raw → `16,439` filtered consumer rows, `162.4 KB` gzip) and California prototype on Overture Maps Places `2026-12-16.0`. Deferred in favor of higher-accuracy curated regional chains, issuer exceptions, and device-saved merchant mappings because Overture lacks verified MCCs and issuer exclusions ([ADR-0001](./adr/0001-defer-overture-state-packs.md), [ADR-0002](./adr/0002-merchant-mcc-data-sources.md)).

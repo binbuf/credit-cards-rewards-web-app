@@ -83,10 +83,21 @@
       "name": "US Supermarkets",
       "shortName": "Groceries",
       "icon": "shopping-cart",
-      "aliases": ["groceries", "grocery", "grocery store", "grocery stores", "supermarket", "supermarkets", "grocer", "butcher", "seafood market"],
-      "mccCodes": ["5411", "5422", "5451"],
+      "aliases": ["groceries", "grocery", "grocery store", "grocery stores", "supermarket", "supermarkets", "grocer"],
+      "mccCodes": ["5411"],
       "featuredOnHome": true,
-      "description": "Standalone grocery stores and supermarkets (typically excludes superstores and wholesale clubs)."
+      "description": "Standalone full-service grocery stores and supermarkets (typically excludes superstores, wholesale clubs, convenience stores, and specialty food shops)."
+    },
+    {
+      "id": "groceries.specialty",
+      "parentId": "groceries",
+      "name": "Specialty Food Markets & Corner Stores",
+      "shortName": "Specialty Food",
+      "icon": "store",
+      "aliases": ["specialty food", "cheese shop", "butcher", "fish market", "seafood market", "meat market", "bodega", "corner store", "food mart", "farmers market", "farmstand", "carniceria", "mercadito"],
+      "mccCodes": ["5422", "5441", "5451", "5499"],
+      "featuredOnHome": false,
+      "description": "Cheese shops, butchers, fish markets, farmers markets, bodegas, and small corner stores (commonly excluded from Amex US Supermarkets and strict supermarket bonuses)."
     },
     {
       "id": "groceries.online",

@@ -408,7 +408,7 @@ export function createOfflineSearchEngine(params: {
 		queryText: string,
 		savedMap: Record<string, SavedMerchantMapping> | undefined,
 		limit: number
-	): SearchResultItem[] {
+	): Array<{ item: SearchResultItem; exactMatch: boolean }> {
 		if (!savedMap) return [];
 		const entries = Object.entries(savedMap);
 		if (entries.length === 0) return [];
@@ -416,7 +416,7 @@ export function createOfflineSearchEngine(params: {
 		const queryTokens = tokenizeSignificant(queryText);
 		if (!normQuery || queryTokens.length === 0) return [];
 
-		const matches: SearchResultItem[] = [];
+		const matches: Array<{ item: SearchResultItem; exactMatch: boolean }> = [];
 		for (const [savedKey, mapping] of entries) {
 			const category = categoryById.get(mapping.categoryId);
 			if (!category) continue;
@@ -429,21 +429,29 @@ export function createOfflineSearchEngine(params: {
 			const minCoverage = queryTokens.length <= 2 ? 1.0 : 0.75;
 			if (!exact && !prefix && coverage < minCoverage) continue;
 
-			const score = exact ? 950 : prefix ? 600 : Math.round(350 + coverage * 100);
+			const score = exact ? 950 : prefix ? 40 : Math.round(25 + coverage * 15);
 			matches.push({
-				id: `saved:${savedKey}`,
-				kind: 'saved_merchant',
-				confidence: 'curated',
-				label: mapping.label,
-				subtitle: `Saved on device · ${category.name}`,
-				categoryId: category.id,
-				category,
-				savedMerchantKey: savedKey,
-				score
+				exactMatch: exact,
+				item: {
+					id: `saved:${savedKey}`,
+					kind: 'saved_merchant',
+					confidence: 'curated',
+					label: mapping.label,
+					subtitle: `Saved on device · ${category.name}`,
+					categoryId: category.id,
+					category,
+					savedMerchantKey: savedKey,
+					score
+				}
 			});
 		}
 
-		matches.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
+		matches.sort(
+			(a, b) =>
+				Number(b.exactMatch) - Number(a.exactMatch) ||
+				b.item.score - a.item.score ||
+				a.item.label.localeCompare(b.item.label)
+		);
 		return matches.slice(0, limit);
 	}
 
@@ -491,27 +499,49 @@ export function createOfflineSearchEngine(params: {
 			}
 		}
 
-		// 2a. Check opt-in device-saved merchant mappings for exact raw match first
+		// 2. Check full raw query BEFORE location extraction so exact curated chains/categories
+		//    (e.g. "mobile plan", "groceries", "Alaska Airlines", "Texas Roadhouse") and exact
+		//    saved merchant names are preserved verbatim!
+		//    Strict precedence: 1) Exact curated -> 2) Exact saved -> 3) Strong curated merchant
+		const directLayer1 = queryLayer1(query, limit);
 		const directSaved = querySavedMerchants(query, savedMerchantCategories, limit);
-		if (directSaved.some((s) => s.score >= 950)) {
+
+		const hasDirectExactCurated = directLayer1.some((entry) => entry.exactMatch);
+		const hasDirectExactSaved = directSaved.some((entry) => entry.exactMatch);
+		const hasDirectStrongMerchant = directLayer1.some(
+			(entry) => entry.item.kind === 'merchant' && entry.item.score >= 50
+		);
+
+		if (hasDirectExactCurated) {
+			const expanded = expandBroadCategoryResults(
+				directLayer1.map((e) => e.item),
+				normalizeSearchText(query),
+				limit
+			);
 			return {
 				query,
 				cleanedQuery: query,
-				results: directSaved,
-				primaryResult: directSaved[0],
+				results: expanded.results,
+				primaryResult: expanded.results[0],
+				...(expanded.suggestedSubcategories
+					? { suggestedSubcategories: expanded.suggestedSubcategories }
+					: {}),
 				hasCuratedMatch: true
 			};
 		}
 
-		// 2b. Check full raw query against Layer 1 BEFORE location extraction so exact category
-		//     aliases (e.g., "mobile plan", "groceries") and curated brand names containing US
-		//     states/cities (e.g., "Alaska Airlines", "Texas Roadhouse") are preserved verbatim!
-		const directLayer1 = queryLayer1(query, limit);
-		const hasDirectExactCurated = directLayer1.some((entry) => entry.exactMatch);
-		const hasDirectStrongMerchant = directLayer1.some(
-			(entry) => entry.item.kind === 'merchant' && entry.item.score >= 50
-		);
-		if (hasDirectExactCurated || hasDirectStrongMerchant) {
+		if (hasDirectExactSaved) {
+			const exactSavedItems = directSaved.map((e) => e.item);
+			return {
+				query,
+				cleanedQuery: query,
+				results: exactSavedItems,
+				primaryResult: exactSavedItems[0],
+				hasCuratedMatch: true
+			};
+		}
+
+		if (hasDirectStrongMerchant) {
 			const expanded = expandBroadCategoryResults(
 				directLayer1.map((e) => e.item),
 				normalizeSearchText(query),
@@ -538,44 +568,92 @@ export function createOfflineSearchEngine(params: {
 			cleanedQuery = extracted.strippedQuery;
 		}
 
-		// 4a. Check opt-in device-saved merchant mappings (honoring stripped city/state suffix)
-		const savedTarget = cleanedQuery || query;
-		const savedHits =
-			savedTarget === query
-				? directSaved
-				: querySavedMerchants(savedTarget, savedMerchantCategories, limit);
-		if (savedHits.length > 0) {
-			return {
-				query,
-				cleanedQuery: savedTarget,
-				results: savedHits,
-				primaryResult: savedHits[0],
-				...(locationHint ? { locationHint } : {}),
-				hasCuratedMatch: true
-			};
-		}
-
-		// 4b. Layer 1 search on cleanedQuery (or reuse directLayer1 when query unchanged)
+		// 4. Enforce strict post-location precedence:
+		//    Tier 1: Exact curated merchant or category
+		//    Tier 2: Exact saved merchant
+		//    Tier 3: Partial suggestions (curated + saved, with curated prioritized)
+		const targetQuery = cleanedQuery || query;
 		const layer1Entries =
 			cleanedQuery === query
 				? directLayer1
 				: cleanedQuery.length > 0
 					? queryLayer1(cleanedQuery, limit)
 					: [];
+		const savedEntries =
+			targetQuery === query
+				? directSaved
+				: querySavedMerchants(targetQuery, savedMerchantCategories, limit);
 
-		if (layer1Entries.length > 0) {
+		const hasExactCurated = layer1Entries.some((entry) => entry.exactMatch);
+		const hasExactSaved = savedEntries.some((entry) => entry.exactMatch);
+
+		// Tier 1: Exact curated merchant or category (NEVER overridden by saved merchant prefixes)
+		if (hasExactCurated) {
 			const expanded = expandBroadCategoryResults(
 				layer1Entries.map((e) => e.item),
-				normalizeSearchText(cleanedQuery || query),
+				normalizeSearchText(targetQuery),
 				limit
+			);
+			const secondarySaved = savedEntries
+				.map((e) => e.item)
+				.filter((s) => !expanded.results.some((r) => r.id === s.id));
+			const combined = [...expanded.results, ...secondarySaved].slice(
+				0,
+				Math.max(limit, expanded.results.length)
 			);
 			return {
 				query,
-				cleanedQuery: cleanedQuery || query,
-				results: expanded.results,
+				cleanedQuery: targetQuery,
+				results: combined,
 				primaryResult: expanded.results[0],
 				...(expanded.suggestedSubcategories
 					? { suggestedSubcategories: expanded.suggestedSubcategories }
+					: {}),
+				...(locationHint ? { locationHint } : {}),
+				hasCuratedMatch: true
+			};
+		}
+
+		// Tier 2: Exact saved merchant
+		if (hasExactSaved) {
+			const exactSaved = savedEntries.filter((e) => e.exactMatch).map((e) => e.item);
+			const otherItems = [
+				...savedEntries.filter((e) => !e.exactMatch).map((e) => e.item),
+				...layer1Entries.map((e) => e.item)
+			];
+			const combined = [...exactSaved, ...otherItems].slice(0, limit);
+			return {
+				query,
+				cleanedQuery: targetQuery,
+				results: combined,
+				primaryResult: exactSaved[0],
+				...(locationHint ? { locationHint } : {}),
+				hasCuratedMatch: true
+			};
+		}
+
+		// Tier 3: Partial suggestions (curated matches first, then partial saved merchants)
+		if (layer1Entries.length > 0 || savedEntries.length > 0) {
+			const expandedLayer1 =
+				layer1Entries.length > 0
+					? expandBroadCategoryResults(
+							layer1Entries.map((e) => e.item),
+							normalizeSearchText(targetQuery),
+							limit
+						)
+					: { results: [] as SearchResultItem[], suggestedSubcategories: undefined };
+			const partialSaved = savedEntries.map((e) => e.item);
+			const combined = [...expandedLayer1.results, ...partialSaved].slice(
+				0,
+				Math.max(limit, expandedLayer1.results.length)
+			);
+			return {
+				query,
+				cleanedQuery: targetQuery,
+				results: combined,
+				primaryResult: combined[0],
+				...(expandedLayer1.suggestedSubcategories
+					? { suggestedSubcategories: expandedLayer1.suggestedSubcategories }
 					: {}),
 				...(locationHint ? { locationHint } : {}),
 				hasCuratedMatch: true

@@ -55,10 +55,50 @@
 		};
 	});
 
+	// Keep activeSelection in sync if a saved merchant mapping is deleted in Settings or another tab
+	$effect(() => {
+		const sel = sessionStore.activeSelection;
+		if (sel?.savedMerchantKey && !preferencesStore.value.savedMerchantCategories[sel.savedMerchantKey]) {
+			sessionStore.setSelection(
+				{
+					...sel,
+					id: `manual:${sel.categoryId}`,
+					kind: 'inferred',
+					subtitle: `Selected category · ${sel.category.name}`,
+					savedMerchantKey: undefined
+				},
+				{
+					locationHint: sessionStore.activeLocationHint,
+					suggestedSubcategories: sessionStore.suggestedSubcategories
+				}
+			);
+		}
+	});
+
 	async function handleClearAllLocalData(): Promise<void> {
 		await purgeBrowserLocalData();
 		preferencesStore.resetAll();
 		sessionStore.clearAllSession();
+	}
+
+	function handleRemoveSavedMerchant(normalizedKey: string): void {
+		preferencesStore.removeSavedMerchantCategory(normalizedKey);
+		const sel = sessionStore.activeSelection;
+		if (sel && sel.savedMerchantKey === normalizedKey) {
+			sessionStore.setSelection(
+				{
+					...sel,
+					id: `manual:${sel.categoryId}`,
+					kind: 'inferred',
+					subtitle: `Selected category · ${sel.category.name}`,
+					savedMerchantKey: undefined
+				},
+				{
+					locationHint: sessionStore.activeLocationHint,
+					suggestedSubcategories: sessionStore.suggestedSubcategories
+				}
+			);
+		}
 	}
 </script>
 
@@ -182,7 +222,7 @@
 		onValuationModeChange={(mode) => preferencesStore.setValuationMode(mode)}
 		onCustomCppChange={(curId, cpp) => preferencesStore.setCustomCpp(curId, cpp)}
 		onResetCustomCpp={() => preferencesStore.resetAllCustomCpp()}
-		onRemoveSavedMerchant={(key) => preferencesStore.removeSavedMerchantCategory(key)}
+		onRemoveSavedMerchant={handleRemoveSavedMerchant}
 		onCheckDatasetUpdate={() => datasetStore.checkForAtomicUpdate({ force: true })}
 		onClearAllLocalData={handleClearAllLocalData}
 	/>

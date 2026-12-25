@@ -5504,6 +5504,7 @@
         {
           "issuerId": "amex",
           "excludeFromCategories": [
+            "gas",
             "gas.stations"
           ],
           "note": "Costco Gas accepts Visa only in-store and warehouse club gas stations are excluded from American Express US Gas Stations bonuses."
@@ -11889,9 +11890,18 @@
         {
           "issuerId": "amex",
           "excludeFromCategories": [
+            "gas",
             "gas.stations"
           ],
           "note": "American Express excludes warehouse club, supermarket, and superstore fuel stations from US Gas Stations multipliers."
+        },
+        {
+          "issuerId": "citi",
+          "excludeFromCategories": [
+            "gas",
+            "gas.stations"
+          ],
+          "note": "Citi excludes gas purchased at superstores, supermarkets, and non-Costco warehouse clubs from elevated fuel rewards (including Costco Anywhere Visa 4% gas)."
         }
       ]
     },
@@ -11928,9 +11938,18 @@
         {
           "issuerId": "amex",
           "excludeFromCategories": [
+            "gas",
             "gas.stations"
           ],
           "note": "American Express excludes warehouse club, supermarket, and superstore fuel stations from US Gas Stations multipliers."
+        },
+        {
+          "issuerId": "citi",
+          "excludeFromCategories": [
+            "gas",
+            "gas.stations"
+          ],
+          "note": "Citi excludes gas purchased at superstores, supermarkets, and non-Costco warehouse clubs from elevated fuel rewards (including Costco Anywhere Visa 4% gas)."
         }
       ]
     },
@@ -11967,9 +11986,18 @@
         {
           "issuerId": "amex",
           "excludeFromCategories": [
+            "gas",
             "gas.stations"
           ],
           "note": "American Express excludes warehouse club, supermarket, and superstore fuel stations from US Gas Stations multipliers."
+        },
+        {
+          "issuerId": "citi",
+          "excludeFromCategories": [
+            "gas",
+            "gas.stations"
+          ],
+          "note": "Citi excludes gas purchased at superstores, supermarkets, and non-Costco warehouse clubs from elevated fuel rewards (including Costco Anywhere Visa 4% gas)."
         }
       ]
     },
@@ -12006,9 +12034,18 @@
         {
           "issuerId": "amex",
           "excludeFromCategories": [
+            "gas",
             "gas.stations"
           ],
           "note": "American Express excludes warehouse club, supermarket, and superstore fuel stations from US Gas Stations multipliers."
+        },
+        {
+          "issuerId": "citi",
+          "excludeFromCategories": [
+            "gas",
+            "gas.stations"
+          ],
+          "note": "Citi excludes gas purchased at superstores, supermarkets, and non-Costco warehouse clubs from elevated fuel rewards (including Costco Anywhere Visa 4% gas)."
         }
       ]
     },
@@ -12046,9 +12083,18 @@
         {
           "issuerId": "amex",
           "excludeFromCategories": [
+            "gas",
             "gas.stations"
           ],
           "note": "American Express excludes warehouse club, supermarket, and superstore fuel stations from US Gas Stations multipliers."
+        },
+        {
+          "issuerId": "citi",
+          "excludeFromCategories": [
+            "gas",
+            "gas.stations"
+          ],
+          "note": "Citi excludes gas purchased at superstores, supermarkets, and non-Costco warehouse clubs from elevated fuel rewards (including Costco Anywhere Visa 4% gas)."
         }
       ]
     },

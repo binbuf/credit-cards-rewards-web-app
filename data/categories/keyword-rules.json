@@ -50,13 +50,27 @@
       "id": "kw-supermarkets",
       "categoryId": "groceries.supermarkets",
       "patterns": [
-        "grocery", "groceries", "supermarket", "grocer", "produce", "farmers market",
-        "butcher", "meat market", "fish market", "food mart", "natural foods", "co-op market",
-        "organic market", "asian market", "mercado", "supermercado", "carniceria",
-        "mercadito", "farmstand", "cheese shop", "food co-op", "food coop", "bodega"
+        "grocery", "groceries", "supermarket", "grocer", "supermercado",
+        "natural foods", "co-op market", "food co-op", "food coop",
+        "organic market", "asian market"
+      ],
+      "excludePatterns": [
+        "flea market", "stock market", "cheese shop", "bodega", "corner store",
+        "fish market", "meat market", "butcher", "farmers market", "food mart"
+      ],
+      "priority": 82
+    },
+    {
+      "id": "kw-specialty-food",
+      "categoryId": "groceries.specialty",
+      "patterns": [
+        "cheese shop", "bodega", "corner store", "food mart", "butcher",
+        "meat market", "fish market", "seafood market", "farmers market",
+        "farmstand", "carniceria", "mercadito", "produce stand",
+        "specialty foods", "specialty food", "gourmet market", "mercado"
       ],
       "excludePatterns": ["flea market", "stock market"],
-      "priority": 82
+      "priority": 84
     },
     {
       "id": "kw-warehouse-clubs",

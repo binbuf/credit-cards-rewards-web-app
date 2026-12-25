@@ -336,10 +336,18 @@ describe('Layers 1–2 Offline Search Engine', () => {
 			expect(usMobile.primaryResult?.categoryId).toBe('bills.telecom.phone');
 		});
 
-		it('infers expanded local business categories cleanly via Layer 2 keyword rules', () => {
-			const carniceria = searchEngine.search('La Carniceria Austin');
-			expect(carniceria.primaryResult?.confidence).toBe('inferred');
-			expect(carniceria.primaryResult?.categoryId).toBe('groceries.supermarkets');
+		it('infers expanded local business categories cleanly and separates specialty food shops from US Supermarkets', () => {
+			// Specialty food shops & small corner stores/bodegas must classify as groceries.specialty, NOT groceries.supermarkets!
+			for (const query of ["Joe's Cheese Shop", "Joe's Bodega", 'La Carniceria Austin', 'Pike Place Fish Market']) {
+				const res = searchEngine.search(query);
+				expect(res.primaryResult?.confidence).toBe('inferred');
+				expect(res.primaryResult?.categoryId).toBe('groceries.specialty');
+			}
+
+			// True standalone grocery/supermarket terms still map to groceries.supermarkets
+			const neighborhoodGrocery = searchEngine.search('Oak St Neighborhood Grocery');
+			expect(neighborhoodGrocery.primaryResult?.confidence).toBe('inferred');
+			expect(neighborhoodGrocery.primaryResult?.categoryId).toBe('groceries.supermarkets');
 
 			const bakehouse = searchEngine.search('Blue Star Bakehouse');
 			expect(bakehouse.primaryResult?.confidence).toBe('inferred');
@@ -350,7 +358,7 @@ describe('Layers 1–2 Offline Search Engine', () => {
 			expect(bouldering.primaryResult?.categoryId).toBe('entertainment.fitness');
 		});
 
-		it('resolves opt-in device-saved merchant mappings before Layer 2 or unknown fallback', () => {
+		it('enforces exact search precedence after location extraction: exact curated -> exact saved -> partial -> inference -> unknown', () => {
 			// Before saving: opaque local name is unknown
 			const before = searchEngine.search('The Copper Kettle');
 			expect(before.primaryResult?.confidence).toBe('unknown');
@@ -365,8 +373,34 @@ describe('Layers 1–2 Offline Search Engine', () => {
 					label: 'Green Door Coffee',
 					categoryId: 'dining.bars',
 					savedAt: '2026-12-24'
+				},
+				'winco bakery': {
+					label: 'WinCo Bakery',
+					categoryId: 'dining.cafes',
+					savedAt: '2026-12-24'
 				}
 			};
+
+			// Regression: saved "WinCo Bakery" must NOT override recognized curated chain "WinCo" when searching "WinCo Austin TX"!
+			const wincoAustin = searchEngine.search('WinCo Austin TX', { savedMerchantCategories });
+			expect(wincoAustin.primaryResult?.kind).toBe('merchant');
+			expect(wincoAustin.primaryResult?.merchant?.id).toBe('winco-foods');
+			expect(wincoAustin.primaryResult?.merchant?.acceptedNetworks.in_store).toEqual([]);
+			expect(wincoAustin.locationHint?.stateCode).toBe('TX');
+
+			// Exact saved merchant "WinCo Bakery" DOES resolve when searched directly (with or without city/state)
+			const wincoBakeryExact = searchEngine.search('WinCo Bakery Austin TX', {
+				savedMerchantCategories
+			});
+			expect(wincoBakeryExact.primaryResult?.kind).toBe('saved_merchant');
+			expect(wincoBakeryExact.primaryResult?.label).toBe('WinCo Bakery');
+			expect(wincoBakeryExact.primaryResult?.categoryId).toBe('dining.cafes');
+
+			// Partial saved merchant suggestion still works when no exact curated/saved match exists
+			const wincoBakePartial = searchEngine.search('WinCo Bake', { savedMerchantCategories });
+			expect(wincoBakePartial.results.some((r) => r.kind === 'saved_merchant' && r.label === 'WinCo Bakery')).toBe(
+				true
+			);
 
 			// Exact match
 			const afterExact = searchEngine.search('The Copper Kettle', { savedMerchantCategories });

@@ -199,7 +199,7 @@
 								? 'bg-sky-700 text-white dark:bg-sky-500 dark:text-slate-950'
 								: 'bg-amber-800 text-white dark:bg-amber-400 dark:text-slate-950'}"
 					>
-						{#if selection.kind === 'saved_merchant'}
+						{#if isSavedExactMatch}
 							✓ Saved on Device
 						{:else if selection.confidence === 'curated'}
 							✓ Curated

@@ -310,11 +310,16 @@
               "gas"
             ],
             "excludeMerchantIds": [
-              "costco-gas"
+              "costco-gas",
+              "sams-club-fuel",
+              "bjs-gas",
+              "kroger-fuel",
+              "safeway-fuel",
+              "meijer-gas"
             ]
           },
           "caveats": [
-            "Excludes gas purchased at superstores or competing warehouse clubs."
+            "Excludes gas purchased at superstores, supermarkets, convenience stores, and warehouse clubs other than Costco."
           ],
           "priority": 85
         },

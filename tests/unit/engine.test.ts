@@ -1389,8 +1389,15 @@ describe('Deterministic Scoring Engine', () => {
 				expect(savor.effectiveRate).toBe(3);
 			}
 
-			// 4. Sam's Club Fuel & Kroger Fuel: excluded from Amex US Gas Stations (1%), eligible on Citi Costco Visa (4%)
-			for (const fuelId of ['sams-club-fuel', 'kroger-fuel']) {
+			// 4. Sam's Club Fuel, BJ's Gas, Kroger Fuel, Safeway Fuel, Meijer Gas:
+			//    excluded from BOTH Amex US Gas Stations (1%) AND Citi Costco Anywhere Visa 4% gas (1%)!
+			for (const fuelId of [
+				'sams-club-fuel',
+				'bjs-gas',
+				'kroger-fuel',
+				'safeway-fuel',
+				'meijer-gas'
+			]) {
 				const fuelMerchant = getMerchant(fuelId);
 				const ctx = createDefaultEvaluationContext({
 					categoryId: fuelMerchant.primaryCategoryId,
@@ -1400,9 +1407,51 @@ describe('Deterministic Scoring Engine', () => {
 				const bcp = evaluateCard(getCard('amex-blue-cash-preferred'), ctx, indexes);
 				expect(bcp.effectiveRate).toBe(1);
 				expect(bcp.warnings.some((w) => /American Express excludes/i.test(w))).toBe(true);
+
 				const costcoVisa = evaluateCard(getCard('citi-costco-anywhere'), ctx, indexes);
-				expect(costcoVisa.effectiveRate).toBe(4);
+				expect(costcoVisa.effectiveRate).toBe(1);
+				expect(costcoVisa.warnings.some((w) => /Citi excludes/i.test(w))).toBe(true);
 			}
+
+			// Preserve Costco Gas 5% and qualifying standalone station (Shell) 4% on Citi Costco Anywhere Visa
+			const costcoGas = getMerchant('costco-gas');
+			expect(
+				evaluateCard(
+					getCard('citi-costco-anywhere'),
+					createDefaultEvaluationContext({
+						categoryId: costcoGas.primaryCategoryId,
+						merchant: costcoGas,
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveRate
+			).toBe(5);
+
+			const shell = getMerchant('shell');
+			expect(
+				evaluateCard(
+					getCard('citi-costco-anywhere'),
+					createDefaultEvaluationContext({
+						categoryId: shell.primaryCategoryId,
+						merchant: shell,
+						referenceDate: '2026-12-24'
+					}),
+					indexes
+				).effectiveRate
+			).toBe(4);
+
+			// 5. Specialty food stores & small corner stores (groceries.specialty) do NOT earn Amex 6%/4x supermarket bonuses
+			const specialtyCtx = createDefaultEvaluationContext({
+				categoryId: 'groceries.specialty',
+				searchConfidence: 'inferred',
+				referenceDate: '2026-12-24'
+			});
+			expect(evaluateCard(getCard('amex-blue-cash-preferred'), specialtyCtx, indexes).effectiveRate).toBe(
+				1
+			);
+			expect(evaluateCard(getCard('amex-gold'), specialtyCtx, indexes).effectiveRate).toBe(1);
+			const specialtyRanking = evaluateCatalog(indexes, specialtyCtx);
+			expect(specialtyRanking.bestPick?.effectiveReturnPct).toBe(2);
 		});
 	});
 });
