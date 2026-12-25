@@ -82,7 +82,8 @@
 	}
 
 	function handleRemoveSavedMerchant(normalizedKey: string): void {
-		preferencesStore.removeSavedMerchantCategory(normalizedKey);
+		const res = preferencesStore.removeSavedMerchantCategory(normalizedKey);
+		if (!res.ok) return;
 		const sel = sessionStore.activeSelection;
 		if (sel && sel.savedMerchantKey === normalizedKey) {
 			sessionStore.setSelection(
@@ -217,6 +218,7 @@
 		offlineReady={datasetStore.offlineReady}
 		updateStatus={datasetStore.updateStatus}
 		updateMessage={datasetStore.updateMessage}
+		storageError={preferencesStore.lastStorageError}
 		onClose={() => uiStore.closeAll()}
 		onThemeChange={(theme) => preferencesStore.setTheme(theme)}
 		onValuationModeChange={(mode) => preferencesStore.setValuationMode(mode)}

@@ -51,12 +51,12 @@
       "categoryId": "groceries.supermarkets",
       "patterns": [
         "grocery", "groceries", "supermarket", "grocer", "supermercado",
-        "natural foods", "co-op market", "food co-op", "food coop",
-        "organic market", "asian market"
+        "co-op market", "food co-op", "food coop", "asian market"
       ],
       "excludePatterns": [
         "flea market", "stock market", "cheese shop", "bodega", "corner store",
-        "fish market", "meat market", "butcher", "farmers market", "food mart"
+        "fish market", "meat market", "butcher", "farmers market", "food mart",
+        "natural foods", "natural food", "health food", "organic market"
       ],
       "priority": 82
     },
@@ -67,7 +67,8 @@
         "cheese shop", "bodega", "corner store", "food mart", "butcher",
         "meat market", "fish market", "seafood market", "farmers market",
         "farmstand", "carniceria", "mercadito", "produce stand",
-        "specialty foods", "specialty food", "gourmet market", "mercado"
+        "specialty foods", "specialty food", "gourmet market", "mercado",
+        "natural foods", "natural food", "health food", "organic market"
       ],
       "excludePatterns": ["flea market", "stock market"],
       "priority": 84

@@ -18,6 +18,7 @@
 		offlineReady: boolean;
 		updateStatus: DatasetUpdateStatus;
 		updateMessage: string | null;
+		storageError?: string | null;
 		onClose: () => void;
 		onThemeChange: (theme: LocalUserPreferences['theme']) => void;
 		onValuationModeChange: (mode: 'cash' | 'travel') => void;
@@ -37,6 +38,7 @@
 		offlineReady,
 		updateStatus,
 		updateMessage,
+		storageError = null,
 		onClose,
 		onThemeChange,
 		onValuationModeChange,
@@ -309,6 +311,14 @@
 					Searches are <strong>never</strong> auto-saved, and all entries are removed by Clear All
 					Local Data.
 				</p>
+				{#if storageError}
+					<p
+						role="alert"
+						class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200"
+					>
+						{storageError}
+					</p>
+				{/if}
 				{#if savedMerchantEntries.length === 0}
 					<p class="rounded-xl bg-slate-50 px-3 py-2 text-[11px] text-slate-600 dark:bg-slate-950 dark:text-slate-400">
 						No local merchants saved yet. After classifying any unlisted business, tap

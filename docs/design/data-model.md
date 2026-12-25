@@ -329,12 +329,19 @@ The core dataset triad is versioned and updated **atomically as a single compati
 - **`gazetteer-us.<datasetVersion>.json`**: Compact US City / State / 3-digit ZIP lookup table used solely on-device to recognize US locations and suggest relevant optional state packs (never auto-downloading them).
 - **`manifest.json`**: Tiny version pointer containing `datasetVersion`, `compilerVersion`, `latestVerifiedAt`, and exact URLs and SHA-256 digests for all three core files so the Service Worker downloads, verifies, and activates all three atomically (or rolls back cleanly).
 
-### 4.2 Device-Only Local State (`localStorage` — Minimal & Non-Sensitive)
+### 4.2 Device-Only Local State (`localStorage` — Minimal, Non-Sensitive & Isolated Keys)
+
+To eliminate cross-tab overlapping-write resurrection (e.g., a paused theme update overwriting a deleted merchant) and ensure deleting an individual saved merchant frees storage quota cleanly via `removeItem`, independent preference domains use separate `cardwise:v1:*` keys:
+- **`cardwise:v1:prefs`**: Core card preferences (`walletCardIds`, `walletOnlyDefault`, `valuationMode`, `customCppByCurrency`, `chosenCategoriesByCard`, `chosenCategoriesByCardPeriod`, `rotationActivationByPeriod`).
+- **`cardwise:v1:theme`**: Independent appearance preference (`'system' | 'light' | 'dark'`).
+- **`cardwise:v1:saved-merchant:<normalizedKey>`**: One independent key per explicitly remembered local merchant (`{ label, categoryId, savedAt }`). All persistence failures (e.g., `QuotaExceededError`) are surfaced explicitly in the UI and reconciled against actual storage state.
+
+**"Clear All Local Data"** atomically deletes every `localStorage` key matching `cardwise:*`.
 
 ```ts
 export type ActivationConfirmation = 'activated' | 'unactivated' | 'unknown';
 
-// Stored under key: "cardwise:v1:prefs"
+// Logical preference model hydrated across isolated `cardwise:v1:*` keys.
 // NEVER stores card numbers, balances, spending history, or search history.
 export interface LocalUserPreferences {
   schemaVersion: 1;

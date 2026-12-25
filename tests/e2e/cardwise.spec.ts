@@ -35,7 +35,7 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 			requestedPaths.push(url.pathname);
 		});
 
-		await page.goto('/');
+		await page.goto('/', { waitUntil: 'networkidle' });
 		const combobox = page.getByRole('combobox', {
 			name: /Search category, store, US city, or 4-digit MCC/i
 		});
@@ -78,7 +78,7 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 	test('unconditional-first ranking, card-scoped 3-state activation, and ephemeral cap slider', async ({
 		page
 	}) => {
-		await page.goto('/');
+		await page.goto('/', { waitUntil: 'networkidle' });
 
 		// Select Groceries chip -> Amex Blue Cash Preferred (6% unconditional) beats unactivated rotating cards
 		await page.getByRole('group', { name: 'Quick categories' }).getByRole('button', { name: 'Groceries' }).click();
@@ -125,7 +125,7 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 	test('empty wallet state and no-eligible-wallet-cards state at Costco in-store', async ({
 		page
 	}) => {
-		await page.goto('/');
+		await page.goto('/', { waitUntil: 'networkidle' });
 
 		// Enable My Wallet filter toggle with empty wallet
 		await page.getByRole('button', { name: /^My Wallet/i }).click();
@@ -165,7 +165,7 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		const pageErrors: string[] = [];
 		page.on('pageerror', (err) => pageErrors.push(err.message));
 
-		await page.goto('/');
+		await page.goto('/', { waitUntil: 'networkidle' });
 		// Wait for Service Worker to register, activate, and claim control
 		const swState = await page.evaluate(async () => {
 			if (!('serviceWorker' in navigator)) return { supported: false };
@@ -351,7 +351,7 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 	}) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/');
+		await page.goto('/', { waitUntil: 'networkidle' });
 
 		// 1. Reduced motion check
 		const transitionDuration = await page
@@ -664,7 +664,7 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 	}) => {
 		// Install deterministic browser clock on the last minutes of Q4 2026
 		await page.clock.install({ time: new Date('2026-12-31T23:55:00') });
-		await page.goto('/');
+		await page.goto('/', { waitUntil: 'networkidle' });
 
 		// 1. Open U.S. Bank Cash+ detail sheet: select Home Utilities (5%) AND exhaust its $2,000 Q4 cap
 		await page.getByRole('link', { name: /U\.S\. Bank Cash\+/i }).first().click();

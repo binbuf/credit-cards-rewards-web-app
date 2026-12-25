@@ -84,24 +84,24 @@ function tokenMatchesCandidate(queryToken: string, candidateToken: string): bool
  */
 function computeTokenCoverage(queryTokens: string[], targetStrings: string[]): number {
 	if (queryTokens.length === 0) return 0;
-	const candidateTokens = new Set<string>();
+	let bestCoverage = 0;
 	for (const str of targetStrings) {
-		for (const tok of tokenizeSignificant(str)) {
-			candidateTokens.add(tok);
-		}
-	}
-	if (candidateTokens.size === 0) return 0;
-
-	let matched = 0;
-	for (const qt of queryTokens) {
-		for (const ct of candidateTokens) {
-			if (tokenMatchesCandidate(qt, ct)) {
-				matched += 1;
-				break;
+		const candidateTokens = tokenizeSignificant(str);
+		if (candidateTokens.length === 0) continue;
+		let matched = 0;
+		for (const qt of queryTokens) {
+			for (const ct of candidateTokens) {
+				if (tokenMatchesCandidate(qt, ct)) {
+					matched += 1;
+					break;
+				}
 			}
 		}
+		const cov = matched / queryTokens.length;
+		if (cov > bestCoverage) bestCoverage = cov;
+		if (bestCoverage === 1) return 1;
 	}
-	return matched / queryTokens.length;
+	return bestCoverage;
 }
 
 function buildMiniSearchFromCatalog(catalog: CompiledCatalog): MiniSearch<SearchIndexDocument> {

@@ -146,15 +146,16 @@
 	}
 
 	function handleSaveMerchantCategory(label: string, categoryId: string): void {
-		const savedKey = preferencesStore.saveMerchantCategory(
+		const res = preferencesStore.saveMerchantCategory(
 			label,
 			categoryId,
 			sessionStore.referenceDate
 		);
-		if (savedKey && activeSearchEngine && sessionStore.activeSelection) {
+		if (!res.ok) return;
+		if (activeSearchEngine && sessionStore.activeSelection) {
 			const updated = activeSearchEngine.createManualCategorySelection(categoryId, {
 				label,
-				savedMerchantKey: savedKey
+				savedMerchantKey: res.key
 			});
 			if (updated) {
 				sessionStore.setSelection(updated, {
@@ -166,7 +167,8 @@
 	}
 
 	function handleRemoveSavedMerchantCategory(normalizedKey: string): void {
-		preferencesStore.removeSavedMerchantCategory(normalizedKey);
+		const res = preferencesStore.removeSavedMerchantCategory(normalizedKey);
+		if (!res.ok) return;
 		if (
 			sessionStore.activeSelection &&
 			sessionStore.activeSelection.savedMerchantKey === normalizedKey &&
@@ -276,6 +278,7 @@
 			categories={activeCatalog.categories}
 			currencyById={activeIndexes.currencyById}
 			savedMerchantCategories={preferencesStore.value.savedMerchantCategories}
+			storageError={preferencesStore.lastStorageError}
 			walletOnly={sessionStore.walletOnly}
 			walletCount={preferencesStore.value.walletCardIds.length}
 			itemCostUsd={sessionStore.itemCostUsd}

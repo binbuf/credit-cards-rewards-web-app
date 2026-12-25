@@ -18,6 +18,7 @@
 		categories: Category[];
 		currencyById: Map<string, RewardCurrency>;
 		savedMerchantCategories?: Record<string, SavedMerchantMapping>;
+		storageError?: string | null;
 		walletOnly: boolean;
 		walletCount: number;
 		itemCostUsd: number | undefined;
@@ -50,6 +51,7 @@
 		categories,
 		currencyById,
 		savedMerchantCategories = {},
+		storageError = null,
 		walletOnly,
 		walletCount,
 		itemCostUsd,
@@ -246,6 +248,15 @@
 							<li>ⓘ {note}</li>
 						{/each}
 					</ul>
+				{/if}
+
+				{#if storageError}
+					<p
+						role="alert"
+						class="mt-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200"
+					>
+						{storageError}
+					</p>
 				{/if}
 			</div>
 

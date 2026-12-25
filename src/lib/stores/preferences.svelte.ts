@@ -5,10 +5,16 @@ import {
 	LocalUserPreferencesSchema,
 	makeQuarterlySelectionKey,
 	parseQuarterlySelectionKey,
+	SavedMerchantMappingSchema,
 	type CreditCard,
-	type LocalUserPreferences
+	type LocalUserPreferences,
+	type SavedMerchantMapping
 } from '$lib/schemas/index.js';
-import { PREFS_STORAGE_KEY } from '$lib/offline/clear-local-data.js';
+import {
+	PREFS_STORAGE_KEY,
+	SAVED_MERCHANT_KEY_PREFIX,
+	THEME_STORAGE_KEY
+} from '$lib/offline/clear-local-data.js';
 import { normalizeSearchText } from '$lib/search/keyword-classifier.js';
 import { getLocalIsoDate } from '$lib/utils/format.js';
 
@@ -16,6 +22,12 @@ export interface PreviousQuarterChoices {
 	quarterId: string;
 	tokens: string[];
 }
+
+export type StorageOpResult<T extends object = object> =
+	| ({ ok: true } & T)
+	| { ok: false; error: string };
+
+const VALID_THEMES = new Set<LocalUserPreferences['theme']>(['system', 'light', 'dark']);
 
 function cloneDefaults(): LocalUserPreferences {
 	return {
@@ -32,7 +44,15 @@ function cloneDefaults(): LocalUserPreferences {
 	};
 }
 
-function readPreferencesFromStorage(): LocalUserPreferences {
+function formatStorageError(action: string, err: unknown): string {
+	const name = err instanceof Error ? err.name : '';
+	if (name === 'QuotaExceededError') {
+		return `Could not ${action}: browser storage quota is full.`;
+	}
+	return `Could not ${action}: browser storage is unavailable or blocked.`;
+}
+
+function readCorePrefsBlob(): LocalUserPreferences {
 	if (typeof localStorage === 'undefined') return cloneDefaults();
 	try {
 		const raw = localStorage.getItem(PREFS_STORAGE_KEY);
@@ -42,6 +62,64 @@ function readPreferencesFromStorage(): LocalUserPreferences {
 	} catch {
 		return cloneDefaults();
 	}
+}
+
+function readThemeFromStorage(fallbackTheme: LocalUserPreferences['theme']): LocalUserPreferences['theme'] {
+	if (typeof localStorage === 'undefined') return fallbackTheme;
+	try {
+		const raw = localStorage.getItem(THEME_STORAGE_KEY);
+		if (raw && VALID_THEMES.has(raw as LocalUserPreferences['theme'])) {
+			return raw as LocalUserPreferences['theme'];
+		}
+		return fallbackTheme;
+	} catch {
+		return fallbackTheme;
+	}
+}
+
+function readSavedMerchantsFromStorage(
+	legacyMap: Record<string, SavedMerchantMapping>
+): Record<string, SavedMerchantMapping> {
+	const merged: Record<string, SavedMerchantMapping> = { ...legacyMap };
+	if (typeof localStorage === 'undefined') return merged;
+	try {
+		for (let i = 0; i < localStorage.length; i += 1) {
+			const storageKey = localStorage.key(i);
+			if (!storageKey || !storageKey.startsWith(SAVED_MERCHANT_KEY_PREFIX)) continue;
+			const merchantKey = storageKey.slice(SAVED_MERCHANT_KEY_PREFIX.length);
+			if (!merchantKey) continue;
+			const raw = localStorage.getItem(storageKey);
+			if (!raw) continue;
+			try {
+				const parsed = SavedMerchantMappingSchema.safeParse(JSON.parse(raw) as unknown);
+				if (parsed.success) {
+					merged[merchantKey] = parsed.data;
+				}
+			} catch {
+				// Ignore malformed entry
+			}
+		}
+	} catch {
+		// Ignore restricted storage iteration
+	}
+	return merged;
+}
+
+/**
+ * Composes canonical preferences from isolated storage keys:
+ * - `cardwise:v1:prefs`: core card wallet, valuations, choice categories, rotation activations
+ * - `cardwise:v1:theme`: independent theme key (never touches saved merchants or wallet)
+ * - `cardwise:v1:saved-merchant:<key>`: one independent key per saved merchant (concurrent-safe; delete uses removeItem)
+ */
+function readAllPreferencesFromStorage(): LocalUserPreferences {
+	const core = readCorePrefsBlob();
+	const theme = readThemeFromStorage(core.theme);
+	const savedMerchantCategories = readSavedMerchantsFromStorage(core.savedMerchantCategories);
+	return {
+		...core,
+		theme,
+		savedMerchantCategories
+	};
 }
 
 export function applyThemeToDocument(theme: LocalUserPreferences['theme']): void {
@@ -59,19 +137,20 @@ export function applyThemeToDocument(theme: LocalUserPreferences['theme']): void
 class PreferencesStore {
 	value = $state<LocalUserPreferences>(cloneDefaults());
 	hydrated = $state(false);
+	lastStorageError = $state<string | null>(null);
 	private listenersAttached = false;
 
 	init(): void {
 		if (!browser) return;
 		if (!this.hydrated) {
-			this.value = readPreferencesFromStorage();
+			this.value = readAllPreferencesFromStorage();
 			this.hydrated = true;
 			applyThemeToDocument(this.value.theme);
 		}
 		if (!this.listenersAttached && typeof window !== 'undefined') {
 			this.listenersAttached = true;
 			window.addEventListener('storage', (event: StorageEvent) => {
-				if (event.key === null || event.key === PREFS_STORAGE_KEY) {
+				if (event.key === null || event.key.startsWith('cardwise:')) {
 					this.syncFromStorage();
 				}
 			});
@@ -86,40 +165,59 @@ class PreferencesStore {
 		}
 	}
 
+	clearStorageError(): void {
+		this.lastStorageError = null;
+	}
+
 	/**
-	 * Re-reads canonical state from localStorage so cross-tab deletes or
-	 * "Clear All Local Data" resets propagate immediately and never leave stale memory.
+	 * Re-reads canonical state across all `cardwise:*` keys so cross-tab deletes,
+	 * resets, or failed writes keep the UI strictly aligned with actual localStorage state.
 	 */
 	syncFromStorage(): void {
 		if (!browser) return;
-		const latest = readPreferencesFromStorage();
+		const latest = readAllPreferencesFromStorage();
 		this.value = latest;
 		applyThemeToDocument(latest.theme);
 	}
 
 	/**
-	 * Performs an atomic read-modify-write against the latest localStorage snapshot.
-	 * Prevents a background or second tab with stale in-memory state from resurrecting
-	 * deleted saved merchants, wallet cards, or preferences after a reset/delete in another tab.
+	 * Persists ONLY core card preferences to `cardwise:v1:prefs` (intentionally omitting
+	 * `theme` and `savedMerchantCategories` so core writes can NEVER overwrite or resurrect
+	 * independent theme or saved-merchant keys during concurrent cross-tab operations).
 	 */
-	private mutateFromLatest(
-		updater: (latest: LocalUserPreferences) => LocalUserPreferences
-	): LocalUserPreferences {
-		const baseState = browser ? readPreferencesFromStorage() : this.value;
-		const next = updater(baseState);
-		this.value = next;
-		this.persist();
-		return next;
-	}
+	private mutateCorePrefs(
+		updater: (latestCore: LocalUserPreferences) => LocalUserPreferences,
+		actionLabel: string
+	): StorageOpResult {
+		const latestCore = browser ? readCorePrefsBlob() : this.value;
+		const updatedCore = updater(latestCore);
+		const corePayload: LocalUserPreferences = {
+			...updatedCore,
+			theme: 'system',
+			savedMerchantCategories: {}
+		};
 
-	private persist(): void {
-		if (!browser) return;
-		try {
-			const validated = LocalUserPreferencesSchema.parse(this.value);
-			localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(validated));
-		} catch {
-			// Ignore storage quota or serialization errors cleanly
+		if (browser) {
+			try {
+				const validated = LocalUserPreferencesSchema.parse(corePayload);
+				localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(validated));
+			} catch (err) {
+				const message = formatStorageError(actionLabel, err);
+				this.lastStorageError = message;
+				this.syncFromStorage();
+				return { ok: false, error: message };
+			}
 		}
+
+		this.lastStorageError = null;
+		this.value = browser
+			? readAllPreferencesFromStorage()
+			: {
+					...updatedCore,
+					theme: this.value.theme,
+					savedMerchantCategories: this.value.savedMerchantCategories
+				};
+		return { ok: true };
 	}
 
 	get walletSet(): Set<string> {
@@ -130,8 +228,8 @@ class PreferencesStore {
 		return this.value.walletCardIds.includes(cardId);
 	}
 
-	toggleWalletCard(cardId: string): void {
-		this.mutateFromLatest((latest) => {
+	toggleWalletCard(cardId: string): StorageOpResult {
+		return this.mutateCorePrefs((latest) => {
 			const exists = latest.walletCardIds.includes(cardId);
 			return {
 				...latest,
@@ -139,25 +237,31 @@ class PreferencesStore {
 					? latest.walletCardIds.filter((id) => id !== cardId)
 					: [...latest.walletCardIds, cardId]
 			};
-		});
+		}, 'update wallet');
 	}
 
-	setWalletOnlyDefault(enabled: boolean): void {
-		this.mutateFromLatest((latest) => ({
-			...latest,
-			walletOnlyDefault: enabled
-		}));
+	setWalletOnlyDefault(enabled: boolean): StorageOpResult {
+		return this.mutateCorePrefs(
+			(latest) => ({
+				...latest,
+				walletOnlyDefault: enabled
+			}),
+			'update wallet default'
+		);
 	}
 
-	setValuationMode(mode: 'cash' | 'travel'): void {
-		this.mutateFromLatest((latest) => ({
-			...latest,
-			valuationMode: mode
-		}));
+	setValuationMode(mode: 'cash' | 'travel'): StorageOpResult {
+		return this.mutateCorePrefs(
+			(latest) => ({
+				...latest,
+				valuationMode: mode
+			}),
+			'update valuation preset'
+		);
 	}
 
-	setCustomCpp(currencyId: string, cpp: number | null): void {
-		this.mutateFromLatest((latest) => {
+	setCustomCpp(currencyId: string, cpp: number | null): StorageOpResult {
+		return this.mutateCorePrefs((latest) => {
 			const next = { ...latest.customCppByCurrency };
 			if (cpp === null || !Number.isFinite(cpp) || cpp <= 0) {
 				delete next[currencyId];
@@ -168,14 +272,17 @@ class PreferencesStore {
 				...latest,
 				customCppByCurrency: next
 			};
-		});
+		}, 'save custom valuation');
 	}
 
-	resetAllCustomCpp(): void {
-		this.mutateFromLatest((latest) => ({
-			...latest,
-			customCppByCurrency: {}
-		}));
+	resetAllCustomCpp(): StorageOpResult {
+		return this.mutateCorePrefs(
+			(latest) => ({
+				...latest,
+				customCppByCurrency: {}
+			}),
+			'reset custom valuations'
+		);
 	}
 
 	/**
@@ -241,14 +348,17 @@ class PreferencesStore {
 		if (!prev || prev.tokens.length === 0) return false;
 		const currentQuarter = getCalendarQuarterId(referenceDate);
 		const currentKey = makeQuarterlySelectionKey(card.id, currentQuarter);
-		this.mutateFromLatest((latest) => ({
-			...latest,
-			chosenCategoriesByCardPeriod: {
-				...latest.chosenCategoriesByCardPeriod,
-				[currentKey]: [...prev.tokens]
-			}
-		}));
-		return true;
+		const res = this.mutateCorePrefs(
+			(latest) => ({
+				...latest,
+				chosenCategoriesByCardPeriod: {
+					...latest.chosenCategoriesByCardPeriod,
+					[currentKey]: [...prev.tokens]
+				}
+			}),
+			'reconfirm quarterly choices'
+		);
+		return res.ok;
 	}
 
 	/**
@@ -273,7 +383,7 @@ class PreferencesStore {
 			? makeQuarterlySelectionKey(card.id, getCalendarQuarterId(referenceDate))
 			: card.id;
 
-		const latest = browser ? readPreferencesFromStorage() : this.value;
+		const latest = browser ? readCorePrefsBlob() : this.value;
 		const sourceMap = isQuarterly
 			? latest.chosenCategoriesByCardPeriod
 			: latest.chosenCategoriesByCard;
@@ -284,8 +394,8 @@ class PreferencesStore {
 			...(rule.match.categoryIds ?? [])
 		]);
 
-		const writeBack = (nextList: string[]) => {
-			this.mutateFromLatest((fresh) => {
+		const writeBack = (nextList: string[]): { changed: boolean; reason?: string } => {
+			const res = this.mutateCorePrefs((fresh) => {
 				const freshMap = isQuarterly
 					? { ...fresh.chosenCategoriesByCardPeriod }
 					: { ...fresh.chosenCategoriesByCard };
@@ -297,13 +407,13 @@ class PreferencesStore {
 				return isQuarterly
 					? { ...fresh, chosenCategoriesByCardPeriod: freshMap }
 					: { ...fresh, chosenCategoriesByCard: freshMap };
-			});
+			}, 'save choice category');
+			return res.ok ? { changed: true } : { changed: false, reason: res.error };
 		};
 
 		// Remove if currently selected
 		if (current.includes(rule.id)) {
-			writeBack(current.filter((tok) => tok !== rule.id));
-			return { changed: true };
+			return writeBack(current.filter((tok) => tok !== rule.id));
 		}
 
 		// Normalize any alias tokens for this specific rule before inserting rule.id
@@ -327,8 +437,7 @@ class PreferencesStore {
 		}
 
 		nextList = [...nextList, rule.id];
-		writeBack(nextList);
-		return { changed: true };
+		return writeBack(nextList);
 	}
 
 	/**
@@ -340,9 +449,9 @@ class PreferencesStore {
 		scheduleId: string,
 		periodId: string,
 		state: 'unknown' | 'activated' | 'unactivated'
-	): void {
+	): StorageOpResult {
 		const key = `${cardId}:${scheduleId}:${periodId}`;
-		this.mutateFromLatest((latest) => {
+		return this.mutateCorePrefs((latest) => {
 			const next = { ...latest.rotationActivationByPeriod };
 			if (state === 'unknown') {
 				delete next[key];
@@ -353,7 +462,7 @@ class PreferencesStore {
 				...latest,
 				rotationActivationByPeriod: next
 			};
-		});
+		}, 'save activation status');
 	}
 
 	getRotationActivation(
@@ -366,63 +475,164 @@ class PreferencesStore {
 	}
 
 	/**
-	 * Explicitly saves a local-only merchant-to-category mapping on this device (strictly opt-in).
-	 * Returns the normalized storage key, or null if the label is empty.
+	 * Explicitly saves a local-only merchant-to-category mapping under its OWN dedicated
+	 * localStorage key (`cardwise:v1:saved-merchant:<normalizedKey>`).
+	 * Fails explicitly on QuotaExceededError or blocked storage without mutating UI state.
 	 */
 	saveMerchantCategory(
 		label: string,
 		categoryId: string,
 		referenceDate: string = getLocalIsoDate()
-	): string | null {
+	): StorageOpResult<{ key: string }> {
 		const cleanLabel = label.trim().slice(0, 120);
 		const key = normalizeSearchText(cleanLabel);
-		if (!key) return null;
-		this.mutateFromLatest((latest) => ({
-			...latest,
-			savedMerchantCategories: {
-				...latest.savedMerchantCategories,
-				[key]: {
-					label: cleanLabel,
-					categoryId,
-					savedAt: referenceDate
-				}
-			}
-		}));
-		return key;
-	}
+		if (!key) {
+			return { ok: false, error: 'Merchant name cannot be empty.' };
+		}
 
-	removeSavedMerchantCategory(normalizedKey: string): void {
-		this.mutateFromLatest((latest) => {
-			if (!latest.savedMerchantCategories[normalizedKey]) {
-				return latest;
-			}
-			const next = { ...latest.savedMerchantCategories };
-			delete next[normalizedKey];
-			return {
-				...latest,
-				savedMerchantCategories: next
-			};
-		});
-	}
+		const mapping: SavedMerchantMapping = {
+			label: cleanLabel,
+			categoryId,
+			savedAt: referenceDate
+		};
+		const parsed = SavedMerchantMappingSchema.safeParse(mapping);
+		if (!parsed.success) {
+			return { ok: false, error: 'Invalid merchant category mapping.' };
+		}
 
-	setTheme(theme: LocalUserPreferences['theme']): void {
-		this.mutateFromLatest((latest) => ({
-			...latest,
-			theme
-		}));
-		applyThemeToDocument(theme);
-	}
-
-	resetAll(): void {
-		this.value = { ...DEFAULT_LOCAL_PREFERENCES, ...cloneDefaults() };
-		applyThemeToDocument('system');
 		if (browser) {
+			const storageKey = `${SAVED_MERCHANT_KEY_PREFIX}${key}`;
 			try {
-				localStorage.removeItem(PREFS_STORAGE_KEY);
-			} catch {
-				// Ignore
+				localStorage.setItem(storageKey, JSON.stringify(parsed.data));
+				if (localStorage.getItem(storageKey) === null) {
+					throw new Error('Write did not persist');
+				}
+			} catch (err) {
+				const message = formatStorageError(`save "${cleanLabel}"`, err);
+				this.lastStorageError = message;
+				this.syncFromStorage();
+				return { ok: false, error: message };
+			}
+			this.lastStorageError = null;
+			this.syncFromStorage();
+			return { ok: true, key };
+		}
+
+		this.lastStorageError = null;
+		this.value = {
+			...this.value,
+			savedMerchantCategories: {
+				...this.value.savedMerchantCategories,
+				[key]: parsed.data
+			}
+		};
+		return { ok: true, key };
+	}
+
+	/**
+	 * Deletes a single saved merchant mapping using `removeItem` on its dedicated key
+	 * (plus cleans any legacy entry in `cardwise:v1:prefs`). Verifies actual storage
+	 * state afterward and reports an explicit error if deletion fails.
+	 */
+	removeSavedMerchantCategory(normalizedKey: string): StorageOpResult {
+		if (browser) {
+			const storageKey = `${SAVED_MERCHANT_KEY_PREFIX}${normalizedKey}`;
+			try {
+				localStorage.removeItem(storageKey);
+
+				// Also clean legacy savedMerchantCategories inside cardwise:v1:prefs if present
+				const legacyCore = readCorePrefsBlob();
+				if (legacyCore.savedMerchantCategories[normalizedKey]) {
+					const cleanedLegacy: LocalUserPreferences = {
+						...legacyCore,
+						savedMerchantCategories: Object.fromEntries(
+							Object.entries(legacyCore.savedMerchantCategories).filter(
+								([k]) => k !== normalizedKey
+							)
+						)
+					};
+					localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(cleanedLegacy));
+				}
+
+				// Verify the entry is genuinely gone from storage
+				const verified = readAllPreferencesFromStorage();
+				if (verified.savedMerchantCategories[normalizedKey]) {
+					throw new Error('Entry still present in storage');
+				}
+				this.lastStorageError = null;
+				this.value = verified;
+				return { ok: true };
+			} catch (err) {
+				const message = formatStorageError('delete saved merchant', err);
+				this.lastStorageError = message;
+				this.syncFromStorage();
+				return { ok: false, error: message };
 			}
 		}
+
+		if (!this.value.savedMerchantCategories[normalizedKey]) {
+			return { ok: true };
+		}
+		const next = { ...this.value.savedMerchantCategories };
+		delete next[normalizedKey];
+		this.value = {
+			...this.value,
+			savedMerchantCategories: next
+		};
+		return { ok: true };
+	}
+
+	/**
+	 * Persists ONLY `cardwise:v1:theme` — completely isolated from wallet and saved merchants
+	 * so a paused or concurrent theme update can NEVER resurrect deleted private data.
+	 */
+	setTheme(theme: LocalUserPreferences['theme']): StorageOpResult {
+		if (browser) {
+			try {
+				localStorage.setItem(THEME_STORAGE_KEY, theme);
+			} catch (err) {
+				const message = formatStorageError('save theme preference', err);
+				this.lastStorageError = message;
+				this.syncFromStorage();
+				return { ok: false, error: message };
+			}
+			this.lastStorageError = null;
+			this.syncFromStorage();
+			return { ok: true };
+		}
+
+		this.value = {
+			...this.value,
+			theme
+		};
+		applyThemeToDocument(theme);
+		return { ok: true };
+	}
+
+	resetAll(): StorageOpResult {
+		if (browser) {
+			try {
+				const keysToRemove: string[] = [];
+				for (let i = 0; i < localStorage.length; i += 1) {
+					const k = localStorage.key(i);
+					if (k && (k === PREFS_STORAGE_KEY || k.startsWith('cardwise:'))) {
+						keysToRemove.push(k);
+					}
+				}
+				for (const k of keysToRemove) {
+					localStorage.removeItem(k);
+				}
+			} catch (err) {
+				const message = formatStorageError('clear local preferences', err);
+				this.lastStorageError = message;
+				this.syncFromStorage();
+				return { ok: false, error: message };
+			}
+		}
+		this.lastStorageError = null;
+		this.value = { ...DEFAULT_LOCAL_PREFERENCES, ...cloneDefaults() };
+		applyThemeToDocument('system');
+		return { ok: true };
 	}
 }
 

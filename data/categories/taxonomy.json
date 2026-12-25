@@ -94,10 +94,10 @@
       "name": "Specialty Food Markets & Corner Stores",
       "shortName": "Specialty Food",
       "icon": "store",
-      "aliases": ["specialty food", "cheese shop", "butcher", "fish market", "seafood market", "meat market", "bodega", "corner store", "food mart", "farmers market", "farmstand", "carniceria", "mercadito"],
+      "aliases": ["specialty food", "cheese shop", "butcher", "fish market", "seafood market", "meat market", "bodega", "corner store", "food mart", "farmers market", "farmstand", "carniceria", "mercadito", "natural foods", "health food"],
       "mccCodes": ["5422", "5441", "5451", "5499"],
       "featuredOnHome": false,
-      "description": "Cheese shops, butchers, fish markets, farmers markets, bodegas, and small corner stores (commonly excluded from Amex US Supermarkets and strict supermarket bonuses)."
+      "description": "Cheese shops, natural food stores, butchers, fish markets, farmers markets, bodegas, and small corner stores (commonly excluded from Amex US Supermarkets and strict supermarket bonuses)."
     },
     {
       "id": "groceries.online",

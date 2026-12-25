@@ -337,8 +337,15 @@ describe('Layers 1–2 Offline Search Engine', () => {
 		});
 
 		it('infers expanded local business categories cleanly and separates specialty food shops from US Supermarkets', () => {
-			// Specialty food shops & small corner stores/bodegas must classify as groceries.specialty, NOT groceries.supermarkets!
-			for (const query of ["Joe's Cheese Shop", "Joe's Bodega", 'La Carniceria Austin', 'Pike Place Fish Market']) {
+			// Specialty food shops, natural food stores & small corner stores/bodegas must classify as groceries.specialty, NOT groceries.supermarkets!
+			for (const query of [
+				"Joe's Cheese Shop",
+				"Joe's Bodega",
+				"Joe's Natural Foods",
+				'Valley Health Food Store',
+				'La Carniceria Austin',
+				'Pike Place Fish Market'
+			]) {
 				const res = searchEngine.search(query);
 				expect(res.primaryResult?.confidence).toBe('inferred');
 				expect(res.primaryResult?.categoryId).toBe('groceries.specialty');

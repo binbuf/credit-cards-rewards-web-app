@@ -1,6 +1,8 @@
 import { DYNAMIC_PACKS_CACHE_PREFIX } from './atomic-dataset.js';
 
 export const PREFS_STORAGE_KEY = 'cardwise:v1:prefs';
+export const THEME_STORAGE_KEY = 'cardwise:v1:theme';
+export const SAVED_MERCHANT_KEY_PREFIX = 'cardwise:v1:saved-merchant:';
 const KNOWN_IDB_NAMES = ['cardwise-state-packs', 'cardwise-packs'];
 
 export interface ClearLocalDataReport {
