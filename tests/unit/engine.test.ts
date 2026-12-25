@@ -616,29 +616,25 @@ describe('Deterministic Scoring Engine', () => {
 			expect(bookingTipConditional.methodTip).toMatch(/designated Apple Card Booking\.com link/i);
 		});
 
-		it('evaluates Citi Double Cash 5% Citi Travel portal on hotels/cars but 2% on flights', () => {
-			const cdc = getCard('citi-double-cash');
-			const portalHotel = evaluateCard(
-				cdc,
-				createDefaultEvaluationContext({
-					categoryId: 'travel.hotels',
-					channel: 'travel_portal',
-					referenceDate: '2026-12-24'
-				}),
-				indexes
-			);
-			expect(portalHotel.effectiveReturnPct).toBe(5);
-
-			const portalFlight = evaluateCard(
-				cdc,
-				createDefaultEvaluationContext({
-					categoryId: 'travel.flights',
-					channel: 'travel_portal',
-					referenceDate: '2026-12-24'
-				}),
-				indexes
-			);
-			expect(portalFlight.effectiveReturnPct).toBe(2);
+		it.each([
+			['citi-strata-premier', 10, 1],
+			['citi-double-cash', 5, 2]
+		] as const)('restricts %s attraction bonuses to qualifying Citi Travel bookings', (cardId, portal, base) => {
+			const card = getCard(cardId);
+			const rate = (categoryId: string, channel: 'online' | 'travel_portal') =>
+				evaluateCard(card, createDefaultEvaluationContext({
+					categoryId, channel, itemCostUsd: 100, referenceDate: '2026-12-24'
+				}), indexes).effectiveRate;
+			for (const category of ['entertainment.attractions', 'entertainment.parks']) {
+				expect(rate(category, 'travel_portal'), category).toBe(portal);
+				expect(rate(category, 'online'), category).toBe(base);
+			}
+			for (const category of ['entertainment.live', 'entertainment.movies', 'entertainment.bowling']) {
+				expect(rate(category, 'travel_portal'), category).toBe(base);
+			}
+			expect(rate('travel.hotels', 'travel_portal')).toBe(portal);
+			expect(rate('travel.car_rental', 'travel_portal')).toBe(portal);
+			expect(rate('travel.flights', 'travel_portal')).toBe(cardId === 'citi-strata-premier' ? 3 : base);
 		});
 	});
 
@@ -851,10 +847,10 @@ describe('Deterministic Scoring Engine', () => {
 
 		it('only offers the Citi Custom Cash live bonus for eligible entertainment types', () => {
 			const card = getCard('citi-custom-cash');
-			for (const categoryId of ['entertainment.live', 'entertainment.attractions', 'entertainment.recreation']) {
+			for (const categoryId of ['entertainment.live', 'entertainment.parks', 'entertainment.attractions', 'entertainment.bowling', 'entertainment.recreation']) {
 				const context = createDefaultEvaluationContext({ categoryId, referenceDate: '2026-12-24' });
 				const potential = evaluateCard(card, context, indexes).conditionalPotential;
-				expect(potential?.potentialReturnPct, categoryId).toBe(categoryId === 'entertainment.live' ? 5 : undefined);
+				expect(potential?.potentialReturnPct, categoryId).toBe(['entertainment.live', 'entertainment.parks'].includes(categoryId) ? 5 : undefined);
 			}
 		});
 

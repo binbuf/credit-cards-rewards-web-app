@@ -218,7 +218,19 @@
     {
       "id": "kw-attractions",
       "categoryId": "entertainment.attractions",
-      "patterns": ["museum", "aquarium", "zoo", "bowling", "billiards", "pool hall", "botanical garden", "planetarium"],
+      "patterns": ["museum", "aquarium", "zoo", "botanical garden", "planetarium"],
+      "priority": 78
+    },
+    {
+      "id": "kw-bowling",
+      "categoryId": "entertainment.bowling",
+      "patterns": ["bowling", "billiards", "pool hall"],
+      "priority": 78
+    },
+    {
+      "id": "kw-parks",
+      "categoryId": "entertainment.parks",
+      "patterns": ["theme park", "amusement park", "water park"],
       "priority": 78
     },
     {
@@ -232,8 +244,7 @@
       "categoryId": "entertainment.live",
       "patterns": [
         "theaters", "amphitheater", "concert hall",
-        "symphony", "amusement park",
-        "water park", "stadium", "arena", "comedy club", "playhouse"
+        "symphony", "stadium", "arena", "comedy club", "playhouse"
       ],
       "priority": 80
     },

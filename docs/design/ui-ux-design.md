@@ -83,13 +83,14 @@ When a category, curated merchant, inferred business, or Layer 3 local business 
 2. **#1 Best Pick Hero Spotlight (Unconditional-First Ranking):**
    - **Default Ranking Basis:** Ranks strictly by **guaranteed unconditional earnings** (plus categories the user explicitly selected for their own choice cards and rotating periods the user locally confirmed as `activated`), so an unconfirmed or unselected conditional bonus never falsely outranks a guaranteed card.
    - Without an amount, show effective return and multiplier. With an amount, lead with estimated net reward value, the rate and purchase total. For example, a 4% estimate on $42.50 shows +$1.70. On mobile the card name and estimate appear before artwork. Editing the search clears the previous recommendation.
+   - Compare #1 with the first strong alternative using displayed cents or percentage points. Show a tie when the displayed amounts match. If the lower annual fee decides a near tie, explain why the winner earns less on this purchase.
    - **Separate Conditional Potential & Three-State Activation Controls:**
      - When `activationState === 'activated'`, the rotating bonus counts actively through `period.endDate` (even after `activationDeadline`, e.g., Mar 15–31) with an `Activated ✓` badge.
      - When `activationState === 'unknown'` or `'unactivated'` (before deadline), displays a distinct secondary callout/badge—e.g., *"Conditional potential: up to 5.0% with Q1 activation (by Mar 14)"*—without inflating default rank.
      - **After `activationDeadline` (while still within the quarter):** Distinguishes missed activation from previously completed activation: `unactivated` shows *"Q1 activation missed (deadline passed Mar 14)"* with no conditional potential, while `unknown` shows *"Potential up to 5.0% only if activated by Mar 14"* alongside a quick local-only `[Activated | Missed]` confirmation pill.
    - Clearly labels **Stacking** (`Stacked: 1% base + 2% Dining + 4% Q4 PayPal = 7%`), discloses cap assumptions inline (*"Assumes $1,500 quarterly cap available"*), and surfaces actionable **Payment Method tips** when `paymentMethod === 'any'` (*"Tip: Pay with Apple Pay to boost Apple Card to 2%"*).
 3. **Top Runners-Up ("Good Options") & Conditional Toggle:**
-   - Filtered to cards earning bonused rewards or ≥ 2% effective return, with clean side-by-side return deltas and separate conditional-potential pills where applicable.
+   - Show the remaining best and strong tiers. Wrap full product names beside the thumbnail and stack estimates below the name on narrow cards. Lead with net dollars when an amount is entered. Keep conditional potential separate.
    - Users can explicitly toggle **`[ Include Conditional Bonuses ]`** (default **OFF**) to promote eligible conditional activation (excluding confirmed missed deadlines), unselected choice, and auto-top bonuses directly into the ranking.
 4. **Empty Wallet & No Eligible Cards States:**
    - **Empty Wallet:** When `"My Wallet"` filter is ON and the user has not added any cards yet, display a clear guided empty state (*"Your wallet is empty — add the cards you carry to filter recommendations"*) with primary **`+ Add Cards to My Wallet`** and secondary **`Browse All Cards`** buttons.
@@ -105,7 +106,7 @@ When a category, curated merchant, inferred business, or Layer 3 local business 
 The optional amount field stays visible next to **+ Refine**. Enter a USD amount from $0.01 to $1,000,000 with up to two decimal places. It stays in memory across comparisons and clears on reload, reset or explicit removal. Invalid input shows an explanation and suspends dollar estimates.
 
 The collapsed panel offers quick amounts ($25, $100, $500 and $1,500). Its badge counts only advanced options.
-- **Purchase Channel (independent):** `In-Store` · `Online` · `In-App` · `Travel Portal`
+- **Purchase Channel (independent):** `In-Store` · `Online` · `In-App` · `Travel Portal`. Portal results assume a qualifying booking through each card’s own portal. Remind users to check availability and price.
 - **Payment Method (independent):** `Any / Card` · `Apple Pay` · `Google Pay` · `PayPal`
 - **Foreign / Non-USD Purchase:** Toggle switch.
 - **Include Conditional Bonuses:** Toggle switch (default **OFF**; when enabled, promotes conditional activation—excluding confirmed missed deadlines—plus unselected choice and auto-highest-category bonuses into the primary ranking).

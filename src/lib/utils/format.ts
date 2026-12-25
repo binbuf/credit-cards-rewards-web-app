@@ -41,6 +41,26 @@ export function formatReturnPct(pct: number): string {
 	return `${rounded.toFixed(rounded % 1 === 0 ? 1 : 2)}%`;
 }
 
+type DisplayedReward = { netRewardUsd?: number; effectiveReturnPct: number };
+
+export function formatRewardGap(card: DisplayedReward, peer: DisplayedReward, peerRank: 1 | 2): string {
+	// Compare the displayed values as integer cents or hundredths of a percentage point.
+	const amount = card.netRewardUsd;
+	const otherAmount = peer.netRewardUsd;
+	const dollars = amount !== undefined && otherAmount !== undefined;
+	const difference = dollars
+		? Math.round(amount * 100) - Math.round(otherAmount * 100)
+		: Math.round(card.effectiveReturnPct * 100) - Math.round(peer.effectiveReturnPct * 100);
+	if (!difference) return `Tied with #${peerRank}`;
+	const magnitude = Math.abs(difference) / 100;
+	const gap = dollars
+		? formatCurrencyUsd(magnitude)
+		: `${magnitude} percentage point${magnitude === 1 ? '' : 's'}`;
+	// Within the ranking tolerance a lower annual fee can put the smaller reward first.
+	if (peerRank === 2 && difference < 0) return `Lower annual fee · ${gap} less than #2`;
+	return `${gap} ${difference > 0 ? 'more' : 'less'} than #${peerRank}`;
+}
+
 export function formatRateWithUnit(rate: number, currency: RewardCurrency | undefined): string {
 	const rounded = Math.round(rate * 100) / 100;
 	const numStr = Number.isInteger(rounded) ? rounded.toFixed(0) : String(rounded);

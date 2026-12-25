@@ -41,6 +41,7 @@
               "health.drugstores",
               "shopping.home_improvement",
               "entertainment.fitness",
+              "entertainment.parks",
               "entertainment.live"
             ],
             "excludeMerchantIds": [
@@ -111,7 +112,7 @@
             "categoryIds": [
               "travel.hotels",
               "travel.car_rental",
-              "entertainment.live",
+              "entertainment.parks",
               "entertainment.attractions"
             ],
             "channels": [
@@ -127,7 +128,7 @@
       "cardType": "personal",
       "highlights": [
         "2% Flat Cash Back",
-        "5% Citi Travel (Hotels/Cars)",
+        "5% Citi Travel (Hotels/Cars/Attractions)",
         "$0 Annual Fee"
       ],
       "keyPerks": [
@@ -177,12 +178,17 @@
           "match": {
             "categoryIds": [
               "travel.hotels",
-              "travel.car_rental"
+              "travel.car_rental",
+              "entertainment.parks",
+              "entertainment.attractions"
             ],
             "channels": [
               "travel_portal"
             ]
           },
+          "caveats": [
+            "Only the amount charged to this card for eligible bookings through Citi Travel earns 10x."
+          ],
           "priority": 95
         },
         {

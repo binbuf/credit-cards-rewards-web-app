@@ -109,7 +109,7 @@
             },
             {
               "label": "Live Entertainment",
-              "categoryIds": ["entertainment.live"]
+              "categoryIds": ["entertainment.live", "entertainment.parks"]
             }
           ],
           "authoritativeSourceUrl": "https://media.chase.com/news/chase-freedom-2027-q1-categories",
@@ -150,7 +150,7 @@
             },
             {
               "label": "Live Entertainment, Movies & Attractions (excludes streaming & gyms)",
-              "categoryIds": ["entertainment.live", "entertainment.movies", "entertainment.attractions"]
+              "categoryIds": ["entertainment.live", "entertainment.parks", "entertainment.movies", "entertainment.attractions", "entertainment.bowling"]
             },
             {
               "label": "Utilities",

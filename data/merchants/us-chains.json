@@ -9901,7 +9901,7 @@
         "Disney World"
       ],
       "region": "US",
-      "primaryCategoryId": "entertainment.live",
+      "primaryCategoryId": "entertainment.parks",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -9929,7 +9929,7 @@
       "name": "Universal Studios",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "entertainment.live",
+      "primaryCategoryId": "entertainment.parks",
       "acceptedNetworks": {
         "in_store": [
           "visa",

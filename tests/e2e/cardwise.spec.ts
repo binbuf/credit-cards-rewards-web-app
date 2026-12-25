@@ -101,6 +101,12 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		await expect(page.getByRole('option').nth(1)).toContainText('Sit-Down Restaurants');
 		await search.press('Enter');
 		await expect(hero.getByText('+$1.70', { exact: true })).toBeInViewport();
+		await expect(hero).toContainText('$0.42 more than #2');
+		const names = page.getByRole('link', { name: /^#\d+ Chase Freedom/ });
+		expect(await names.count()).toBeGreaterThanOrEqual(2);
+		expect(await names.evaluateAll((nodes) => nodes.every((el) =>
+			el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight
+		))).toBe(true);
 		await page.getByRole('button', { name: 'Sit-down', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Sit-Down Restaurants' })).toBeVisible();
 		await expect(amount).toHaveValue('42.50');
@@ -111,8 +117,10 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		await expect(hero).toContainText('+$48.02');
 		await page.getByRole('button', { name: 'Clear purchase amount' }).click();
 		await expect(hero).not.toContainText('+$48.02');
+		await expect(hero).toContainText('1 percentage point more than #2');
 		await amount.pressSequentially('0.50');
 		await expect(hero).toContainText('+$0.02');
+		await expect(hero).toContainText('Tied with #2');
 		await search.fill('pizza');
 		await expect(hero).toHaveCount(0);
 		await expect(page.getByRole('option').first()).toContainText('Sit-Down Restaurants');
@@ -123,6 +131,37 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		await context.setOffline(false);
 		await page.reload({ waitUntil: 'networkidle' });
 		await expect(amount).toHaveValue('');
+	});
+
+	test('a museum earns the Citi portal estimate only when booking through the portal', async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await page.clock.setFixedTime(new Date('2026-12-24T12:00:00'));
+		await page.goto('/', { waitUntil: 'networkidle' });
+		const hero = page.getByRole('article', { name: 'Best credit card pick' });
+		await page.getByLabel('Purchase Amount (optional)').fill('42.50');
+		await page.getByRole('combobox', { name: /Search category/ }).fill('museum');
+		await page.getByRole('option', { name: /Tourist Attractions/ }).first().click();
+		await expect(hero).toBeVisible();
+		await expect(hero).not.toContainText('Citi Strata Premier');
+		await page.getByRole('button', { name: /\+ Refine/ }).click();
+		await page.getByRole('button', { name: 'Travel Portal' }).click();
+		await expect(hero).toContainText('Citi Strata Premier');
+		await expect(hero).toContainText('+$4.25');
+		await expect(page.getByText(/each card’s own portal/)).toBeVisible();
+		await page.getByRole('button', { name: 'Online', exact: true }).click();
+		await expect(hero).not.toContainText('Citi Strata Premier');
+	});
+
+	test('gallery controls align and the full Platinum title fits at four columns', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.goto('/', { waitUntil: 'networkidle' });
+		const title = page.getByText('PLATINUM', { exact: true }).first();
+		await expect(title).toBeVisible();
+		expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+		const filters = page.locator('#gallery-filters');
+		for (const control of await filters.locator('select, label').all()) {
+			await expect(control).toHaveCSS('height', '44px');
+		}
 	});
 
 	test('unconditional-first ranking, card-scoped 3-state activation, and ephemeral cap slider', async ({

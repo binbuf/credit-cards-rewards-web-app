@@ -9,7 +9,7 @@
 		SavedMerchantMapping
 	} from '$lib/schemas/index.js';
 	import { normalizeSearchText, type LocationHint, type SearchResultItem } from '$lib/search/index.js';
-	import { formatCurrencyUsd, formatRewardUsd, formatRateWithUnit, formatReturnPct } from '$lib/utils/format.js';
+	import { formatCurrencyUsd, formatRewardGap, formatRewardUsd, formatRateWithUnit, formatReturnPct } from '$lib/utils/format.js';
 	import CreditCardVisual from './CreditCardVisual.svelte';
 
 	interface Props {
@@ -131,6 +131,8 @@
 		Boolean(existingSavedMapping && existingSavedMapping.categoryId === selection.categoryId)
 	);
 
+	let directCategory = $derived(selection.kind === 'category' && selection.label === selection.category.name);
+
 	let canRememberLocalMerchant = $derived(
 		Boolean(
 			onSaveMerchantCategory &&
@@ -155,19 +157,14 @@
 		return currencyById.get(card.currencyId);
 	}
 
-	function formatDelta(evalItem: CardEvaluation, top: CardEvaluation): string {
-		if (
-			itemCostUsd !== undefined &&
-			evalItem.netRewardUsd !== undefined &&
-			top.netRewardUsd !== undefined
-		) {
-			const diff = top.netRewardUsd - evalItem.netRewardUsd;
-			if (diff < 0.01) return 'Tied with #1';
-			return `-${formatCurrencyUsd(diff)} vs #1`;
+	function alternativeRate(item: CardEvaluation): string {
+		const currency = getCurrency(item.card);
+		const parts: string[] = [];
+		if (item.netRewardUsd !== undefined) parts.push(formatReturnPct(item.effectiveReturnPct));
+		if (currency?.unitLabel !== '%' || item.effectiveRate !== item.effectiveReturnPct) {
+			parts.push(formatRateWithUnit(item.effectiveRate, currency));
 		}
-		const pctDiff = top.effectiveReturnPct - evalItem.effectiveReturnPct;
-		if (pctDiff < 0.05) return 'Tied with #1';
-		return `-${pctDiff.toFixed(1)}% vs #1`;
+		return parts.join(' · ');
 	}
 </script>
 
@@ -193,11 +190,11 @@
 				? 'border-sky-200 bg-sky-50/70 dark:border-sky-900/60 dark:bg-sky-950/30'
 				: 'border-amber-200 bg-amber-50/80 dark:border-amber-900/60 dark:bg-amber-950/30'}"
 	>
-		<div class="flex flex-wrap items-center justify-between gap-3">
+		<div class="flex items-center justify-between gap-2 {directCategory ? 'sm:flex-wrap' : 'flex-wrap'}">
 			<div class="min-w-0 space-y-1">
 				<div class="flex flex-wrap items-center gap-2">
 					<span
-						class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold {selection.kind === 'category' && suggestedSubcategories.length ? 'max-sm:sr-only' : ''} {selection.confidence ===
+						class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold {directCategory ? 'sr-only' : ''} {selection.confidence ===
 						'curated'
 							? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-slate-950'
 							: selection.confidence === 'inferred'
@@ -214,7 +211,7 @@
 							? Category Unknown
 						{/if}
 					</span>
-					<h2 class="text-base font-bold text-slate-900 dark:text-white">
+					<h2 class="wrap-anywhere text-sm font-bold text-slate-900 sm:text-base dark:text-white">
 						{selection.label}
 					</h2>
 					{#if selection.category.name !== selection.label}
@@ -263,7 +260,7 @@
 				{/if}
 			</div>
 
-			<div class="flex flex-wrap items-center gap-2">
+			<div class="flex items-center gap-1 {directCategory ? 'shrink-0' : 'flex-wrap'}">
 				{#if canRememberLocalMerchant}
 					{#if isSavedExactMatch && onRemoveSavedMerchantCategory}
 						<button
@@ -287,23 +284,33 @@
 					type="button"
 					onclick={() => (showCategoryPicker = !showCategoryPicker)}
 					aria-expanded={showCategoryPicker}
-					class="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+					class="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 sm:px-3.5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
 				>
-					{selection.confidence === 'unknown' ? 'Pick Category' : 'Change Category'}
+					{#if directCategory}
+						Change<span class="max-sm:sr-only">&nbsp;Category</span>
+					{:else}
+						{selection.confidence === 'unknown' ? 'Pick Category' : 'Change Category'}
+					{/if}
 				</button>
 				<button
 					type="button"
 					onclick={onClearSearch}
-					class="inline-flex min-h-11 items-center rounded-xl border border-transparent px-3 text-xs font-semibold text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900/70"
+					class="inline-flex min-h-11 items-center rounded-xl border border-transparent px-2 text-xs font-semibold text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900/70"
 				>
 					All Cards
 				</button>
 			</div>
 		</div>
 
+		{#if channel === 'travel_portal'}
+			<p class="mt-2 text-xs text-slate-700 dark:text-slate-300">
+				Estimates assume eligible bookings through each card’s own portal. Check availability and price.
+			</p>
+		{/if}
+
 		<!-- Suggested Subcategories for Broad Queries -->
 		{#if suggestedSubcategories.length > 1}
-			<div class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-black/5 pt-3 dark:border-white/10">
+			<div class="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-3 sm:border-t sm:border-black/5 sm:pt-3 sm:dark:border-white/10">
 				<span class="sr-only mr-1 text-xs font-semibold text-slate-600 sm:not-sr-only dark:text-slate-300">
 					Choose a category
 				</span>
@@ -554,6 +561,12 @@
 							</div>
 						</div>
 
+						{#if runnersUp[0]}
+							<p class="text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+								{formatRewardGap(bestPick, runnersUp[0], 2)}
+							</p>
+						{/if}
+
 						<!-- Stacking or Rule Component Breakdown -->
 						<div class="flex flex-wrap items-center gap-1.5">
 							{#if bestPick.isStacked}
@@ -697,7 +710,7 @@
 				<div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
 					{#each runnersUp as evalItem, idx (evalItem.card.id)}
 						<article
-							class="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+							class="@container flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
 						>
 							<div class="flex items-start gap-3">
 								<a
@@ -714,30 +727,25 @@
 								</a>
 
 								<div class="min-w-0 flex-1">
-									<div class="flex items-start justify-between gap-2">
+									<div class="flex flex-col gap-1 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-2">
 										<div class="min-w-0">
 											<a
 												href={resolve('/card/[slug]', { slug: evalItem.card.id })}
 												onclick={(e) => onOpenCard(evalItem.card, e)}
-												class="block truncate text-sm font-bold text-slate-900 hover:text-sky-700 dark:text-white dark:hover:text-sky-400"
+												class="block wrap-anywhere text-sm font-bold leading-snug text-slate-900 hover:text-sky-700 dark:text-white dark:hover:text-sky-400"
 											>
 												#{idx + 2} {evalItem.card.name}
 											</a>
-											<p class="truncate text-xs text-slate-500 dark:text-slate-400">
+											<p class="mt-0.5 wrap-anywhere text-xs text-slate-500 dark:text-slate-400">
 												{evalItem.components.map((c) => c.label).join(' + ')}
 											</p>
 										</div>
 
-										<div class="shrink-0 text-right">
-											<p class="font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-white">
-												{formatReturnPct(evalItem.effectiveReturnPct)}
+										<div class="flex shrink-0 flex-wrap items-baseline gap-x-2 font-mono tabular-nums @sm:block @sm:text-right">
+											<p class="text-lg font-bold text-slate-900 dark:text-white">
+												{evalItem.netRewardUsd !== undefined ? formatRewardUsd(evalItem.netRewardUsd) : formatReturnPct(evalItem.effectiveReturnPct)}
 											</p>
-											<p class="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-												{#if evalItem.netRewardUsd !== undefined}
-													{formatRewardUsd(evalItem.netRewardUsd)} ·
-												{/if}
-												{formatRateWithUnit(evalItem.effectiveRate, getCurrency(evalItem.card))}
-											</p>
+											<p class="text-xs text-slate-500 empty:hidden dark:text-slate-400">{alternativeRate(evalItem)}</p>
 										</div>
 									</div>
 
@@ -745,7 +753,7 @@
 										<span
 											class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300"
 										>
-											{formatDelta(evalItem, bestPick)}
+											{formatRewardGap(evalItem, bestPick, 1)}
 										</span>
 										{#if evalItem.isStacked}
 											<span

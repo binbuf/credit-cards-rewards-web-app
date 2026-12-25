@@ -60,7 +60,13 @@ describe('Layers 1–2 Offline Search Engine', () => {
 			for (const q of ['7832', 'movies', 'cinema', 'AMC', 'Regal Cinemas']) {
 				expect(searchEngine.search(q).primaryResult?.categoryId, q).toBe('entertainment.movies');
 			}
-			for (const q of ['7933', '7991', 'bowling', 'museum', 'zoo']) {
+			for (const q of ['7933', 'bowling', 'Joe’s Bowling Alley', 'billiards']) {
+				expect(searchEngine.search(q).primaryResult?.categoryId, q).toBe('entertainment.bowling');
+			}
+			for (const q of ['7996', 'Disneyland', 'Universal Studios', 'theme park']) {
+				expect(searchEngine.search(q).primaryResult?.categoryId, q).toBe('entertainment.parks');
+			}
+			for (const q of ['7991', 'museum', 'zoo']) {
 				expect(searchEngine.search(q).primaryResult?.categoryId, q).toBe('entertainment.attractions');
 			}
 			for (const q of ['arcade', 'mini golf', 'Topgolf']) {

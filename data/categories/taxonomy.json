@@ -405,7 +405,7 @@
       "aliases": ["fun", "entertainment"],
       "mccCodes": ["7922", "7929", "7996", "4899"],
       "featuredOnHome": true,
-      "description": "Live entertainment, movie theaters, streaming services, and fitness clubs."
+      "description": "Shows, parks, tourist attractions, movies, recreation, streaming and fitness."
     },
     {
       "id": "entertainment.streaming",
@@ -432,13 +432,35 @@
     {
       "id": "entertainment.attractions",
       "parentId": "entertainment",
-      "name": "Tourist Attractions, Exhibits & Bowling",
-      "shortName": "Attractions & Bowling",
+      "name": "Tourist Attractions & Exhibits",
+      "shortName": "Attractions",
       "icon": "ticket",
-      "aliases": ["attractions", "tourist attraction", "museum", "exhibit", "zoo", "aquarium", "bowling", "bowling alley", "pool hall", "billiards"],
-      "mccCodes": ["7932", "7933", "7991", "7998"],
+      "aliases": ["attractions", "tourist attraction", "museum", "exhibit", "zoo", "aquarium", "planetarium", "botanical garden"],
+      "mccCodes": ["7991", "7998"],
       "featuredOnHome": false,
-      "description": "Tourist attractions, aquariums, zoos, bowling alleys and billiard halls."
+      "description": "Tourist attractions, exhibits, aquariums and zoos."
+    },
+    {
+      "id": "entertainment.bowling",
+      "parentId": "entertainment",
+      "name": "Bowling & Billiards",
+      "shortName": "Bowling",
+      "icon": "ticket",
+      "aliases": ["bowling", "bowling alley", "pool hall", "billiards"],
+      "mccCodes": ["7932", "7933"],
+      "featuredOnHome": false,
+      "description": "Bowling alleys, pool halls and billiard clubs."
+    },
+    {
+      "id": "entertainment.parks",
+      "parentId": "entertainment",
+      "name": "Amusement & Theme Parks",
+      "shortName": "Theme Parks",
+      "icon": "ticket",
+      "aliases": ["theme park", "amusement park", "water park"],
+      "mccCodes": ["7996"],
+      "featuredOnHome": false,
+      "description": "Admission to amusement parks, theme parks and water parks."
     },
     {
       "id": "entertainment.recreation",
@@ -454,13 +476,13 @@
     {
       "id": "entertainment.live",
       "parentId": "entertainment",
-      "name": "Live Events, Concerts & Amusement Parks",
+      "name": "Live Events & Concerts",
       "shortName": "Live Events",
       "icon": "ticket",
-      "aliases": ["concert", "concerts", "events", "tickets", "sports tickets", "theater", "theme park", "amusement park"],
-      "mccCodes": ["7922", "7929", "7996"],
+      "aliases": ["concert", "concerts", "events", "tickets", "sports tickets", "theater"],
+      "mccCodes": ["7922", "7929"],
       "featuredOnHome": false,
-      "description": "Concert venues, ticket agencies and amusement parks."
+      "description": "Concert venues, live performances and ticket agencies."
     },
     {
       "id": "entertainment.fitness",

@@ -334,7 +334,7 @@
 
 			<!-- Card Face Product Typography -->
 			{#if !isAppleCard}
-				<div class="min-w-0 flex-1 {isAmexClassic || isBilt ? 'text-center pr-4' : ''}">
+				<div class="min-w-0 flex-1 {isAmexClassic ? 'text-center [container-type:inline-size]' : isBilt ? 'text-center pr-4' : ''}">
 					{#if isDiscoverIt}
 						<div class="flex items-baseline gap-2">
 							<span
@@ -354,9 +354,9 @@
 						</p>
 					{:else if isAmexClassic}
 						<p
-							class="truncate font-serif font-bold uppercase tracking-[0.28em] {size === 'compact'
-								? 'text-sm'
-								: 'text-base sm:text-lg'} {primaryTextClass}"
+							class="font-serif font-bold uppercase tracking-[0.2em] {size === 'compact'
+								? 'text-[min(14px,12cqi)]'
+								: 'text-[min(18px,12cqi)]'} {primaryTextClass}"
 						>
 							{faceTitle}
 						</p>

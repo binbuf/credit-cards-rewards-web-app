@@ -120,7 +120,7 @@
 				aria-label="Filter by issuer"
 				value={issuerFilter}
 				onchange={(e) => onIssuerFilterChange((e.currentTarget as HTMLSelectElement).value)}
-				class="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+				class="h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
 			>
 				<option value="all">All Issuers</option>
 				{#each issuers as [id, name] (id)}
@@ -132,7 +132,7 @@
 				aria-label="Filter by payment network"
 				value={networkFilter}
 				onchange={(e) => onNetworkFilterChange((e.currentTarget as HTMLSelectElement).value)}
-				class="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+				class="h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
 			>
 				<option value="all">All Networks</option>
 				<option value="visa">Visa</option>

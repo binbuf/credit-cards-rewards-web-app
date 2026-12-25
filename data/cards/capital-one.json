@@ -192,6 +192,8 @@
               "entertainment.live",
               "entertainment.movies",
               "entertainment.attractions",
+              "entertainment.bowling",
+              "entertainment.parks",
               "entertainment.streaming"
             ]
           },
