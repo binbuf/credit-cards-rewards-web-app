@@ -42,6 +42,8 @@ Every card is rendered procedurally with layered CSS + bespoke vector artwork (`
 
 ### 3.1 State 1: Home Page (All Cards Showcase)
 
+Prerender all card descriptions and links plus the first four card illustrations. Reserve the same aspect ratio for remaining artwork and mount it within 500 px of the viewport to limit startup work and avoid layout shifts.
+
 The home gallery shows currently available cards and their reward highlights. Legacy cards are available through the filters. Mobile groups the filters behind one button. The **All** button beside the quick categories opens the complete catalog grouped by parent, even offline.
 
 ```text

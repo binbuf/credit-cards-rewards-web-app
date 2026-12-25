@@ -4,6 +4,23 @@
 	import { getActiveRotationPeriod } from '$lib/utils/format.js';
 	import CreditCardVisual from './CreditCardVisual.svelte';
 
+	// Keep all card details and links prerendered. Only mount expensive SVGs near the viewport.
+	let artworkReady = $state<Record<string, boolean>>({});
+	function revealArtwork(node: HTMLElement, id: string) {
+		if (typeof IntersectionObserver === 'undefined') {
+			artworkReady[id] = true;
+			return;
+		}
+		const observer = new IntersectionObserver((entries) => {
+			if (entries.some((entry) => entry.isIntersecting)) {
+				artworkReady[id] = true;
+				observer.disconnect();
+			}
+		}, { rootMargin: '500px' });
+		observer.observe(node);
+		return () => observer.disconnect();
+	}
+
 	interface Props {
 		cards: CreditCard[];
 		rotationById: Map<string, RotationalSchedule>;
@@ -204,7 +221,7 @@
 		</div>
 	{:else}
 		<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-			{#each visibleCardEntries as entry (entry.card.id)}
+			{#each visibleCardEntries as entry, index (entry.card.id)}
 				<article
 					class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
 				>
@@ -213,7 +230,13 @@
 						onclick={(e) => onOpenCard(entry.card, e)}
 						class="block p-3 pb-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
 					>
-						<CreditCardVisual card={entry.card} size="full" inWallet={entry.inWallet} />
+						{#if index < 4 || artworkReady[entry.card.id]}
+							<CreditCardVisual card={entry.card} size="full" inWallet={entry.inWallet} />
+						{:else}
+							<div {@attach (node) => revealArtwork(node, entry.card.id)} class="aspect-[1.586/1] rounded-[13px] bg-slate-100 dark:bg-slate-800">
+								<span class="sr-only">{entry.card.name}</span>
+							</div>
+						{/if}
 					</a>
 
 					<div class="flex flex-1 flex-col justify-between gap-3 p-4">

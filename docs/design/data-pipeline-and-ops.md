@@ -148,7 +148,9 @@ GitHub Pages enforces a **1 GB published-site limit** and a **100 GB monthly sof
 
 ### 6.1 GitHub Pages Deployment (`deploy-pages.yml`)
 - `svelte.config.js` configures `@sveltejs/adapter-static` with `fallback: '404.html'`, `paths.base = process.env.BASE_PATH ?? ''`, prerendered `/card/[slug]` routes, and `static/.nojekyll`.
-- Workflow permissions follow least privilege (`ci.yml`: `contents: read`; `deploy-pages.yml`: `contents: read`, `pages: write`, `id-token: write`).
+- Keep source on `main` and set the Pages publishing source to **GitHub Actions**. Pushes to `main` and manual runs on that branch build with the repository name as the base path (override with `PAGES_BASE_PATH`).
+- After successful publication, the workflow extracts the same Pages artifact, including `.nojekyll`, and appends a static-only commit to `deploy` with the source SHA in its message. The first commit has no parent. Avoid manual edits to this generated branch. Retry a failed sync job from the original workflow run.
+- CI and build jobs have read-only repository access. Only the Pages job has `pages: write` and `id-token: write`. Only the separate artifact sync job has `contents: write`.
 
 ### 6.2 Required Automated Test Coverage
 

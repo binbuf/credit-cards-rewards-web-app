@@ -162,6 +162,10 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		for (const control of await filters.locator('select, label').all()) {
 			await expect(control).toHaveCSS('height', '44px');
 		}
+		const lastCard = page.locator('section[aria-label="Credit card showcase"] article').last();
+		await expect(lastCard.locator('.card-visual-root')).toHaveCount(0);
+		await lastCard.scrollIntoViewIfNeeded();
+		await expect(lastCard.locator('.card-visual-root')).toBeVisible();
 	});
 
 	test('unconditional-first ranking, card-scoped 3-state activation, and ephemeral cap slider', async ({
