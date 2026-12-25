@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "5391deae944b",
+  "compilerVersion": "1.0.0",
+  "latestVerifiedAt": "2026-12-24",
+  "artifacts": {
+    "catalog": {
+      "file": "catalog.5391deae944b.json",
+      "sha256": "e3e5a3528782dfc822104aab0f312b4d4542297e5e012f07727be5f5b4eefd9b",
+      "bytes": 256367
+    },
+    "searchIndex": {
+      "file": "search-index.5391deae944b.json",
+      "sha256": "4c0bad5e3e3ae02c5eaea195b98e914c997b0a5d62e34ce9602ba487dc0a6d19",
+      "bytes": 164742
+    },
+    "gazetteer": {
+      "file": "gazetteer-us.5391deae944b.json",
+      "sha256": "90d7464365de248e9cb75decf1b2607a578d596c77c97a4fc34bd71f4875a50d",
+      "bytes": 6879
+    }
+  }
+}

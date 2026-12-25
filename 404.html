@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta
+			name="description"
+			content="Privacy-first, offline-first US credit card rewards optimizer."
+		/>
+		<link rel="icon" href="/credit-cards-rewards-web-app/favicon.svg" type="image/svg+xml" />
+		<link rel="manifest" href="/credit-cards-rewards-web-app/manifest.webmanifest" />
+		<meta name="theme-color" content="#0f172a" />
+		<meta http-equiv="content-security-policy" content="default-src 'self'; worker-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; object-src 'none'; script-src 'self' 'sha256-9xj1Qi2BGYysKxrREOG+ZND818D6/tLAny0XyIXAY0o='; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/entry/start.BACTV1q1.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/chunks/BuzmAusG.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/chunks/DLwgNGpa.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/chunks/CobCXMlH.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/chunks/CMXZI79u.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/entry/app.B7_VkKPa.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/chunks/CGJ64VTd.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/chunks/Bhk6Adaa.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/chunks/DQxpxA8I.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/nodes/0.C7l5nKKi.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/chunks/ColmuGW8.js" rel="modulepreload">
+		<link href="/credit-cards-rewards-web-app/_app/immutable/chunks/YGvNl8ZI.js" rel="modulepreload">
+		
+		<link href="/credit-cards-rewards-web-app/_app/immutable/assets/0.Ca11eqcs.css" rel="stylesheet">
+	</head>
+	<body data-sveltekit-preload-data="hover" class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+		<div style="display: contents">
+			<script>
+				{
+					__sveltekit_1pifx08 = {
+						base: "/credit-cards-rewards-web-app",
+						assets: "/credit-cards-rewards-web-app"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("/credit-cards-rewards-web-app/_app/immutable/entry/start.BACTV1q1.js"),
+						import("/credit-cards-rewards-web-app/_app/immutable/entry/app.B7_VkKPa.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element);
+					});
+
+					if ('serviceWorker' in navigator) {
+						const script_url = '/credit-cards-rewards-web-app/service-worker.js';
+						const policy = globalThis?.window?.trustedTypes?.createPolicy(
+							'sveltekit-trusted-url',
+							{ createScriptURL(url) { return url; } }
+						);
+						const sanitised = policy?.createScriptURL(script_url) ?? script_url;
+						addEventListener('load', function () {
+							navigator.serviceWorker.register(sanitised);
+						});
+					}
+				}
+			</script>
+		</div>
+	</body>
+</html>

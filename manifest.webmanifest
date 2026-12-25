@@ -1,0 +1,16 @@
+{
+	"name": "CardWise — Credit Card Rewards Optimizer",
+	"short_name": "CardWise",
+	"description": "Privacy-first, offline-first US credit card rewards optimizer.",
+	"start_url": ".",
+	"display": "standalone",
+	"background_color": "#0f172a",
+	"theme_color": "#0f172a",
+	"icons": [
+		{
+			"src": "favicon.svg",
+			"sizes": "any",
+			"type": "image/svg+xml"
+		}
+	]
+}
