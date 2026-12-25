@@ -18,6 +18,7 @@
 		offlineReady: boolean;
 		updateStatus: DatasetUpdateStatus;
 		updateMessage: string | null;
+		storageBlocked?: boolean;
 		storageError?: string | null;
 		onClose: () => void;
 		onThemeChange: (theme: LocalUserPreferences['theme']) => void;
@@ -26,7 +27,7 @@
 		onResetCustomCpp: () => void;
 		onRemoveSavedMerchant: (normalizedKey: string) => void;
 		onCheckDatasetUpdate: () => Promise<void>;
-		onClearAllLocalData: () => Promise<void>;
+		onClearAllLocalData: () => Promise<{ ok: boolean; error?: string }>;
 	}
 
 	let {
@@ -38,6 +39,7 @@
 		offlineReady,
 		updateStatus,
 		updateMessage,
+		storageBlocked = false,
 		storageError = null,
 		onClose,
 		onThemeChange,
@@ -63,6 +65,7 @@
 
 	let confirmingClear = $state(false);
 	let clearCompletedMessage = $state<string | null>(null);
+	let clearErrorMessage = $state<string | null>(null);
 	let isClearing = $state(false);
 
 	let editableCurrencies = $derived(
@@ -80,11 +83,25 @@
 
 	async function handleConfirmClear(): Promise<void> {
 		isClearing = true;
+		clearErrorMessage = null;
+		clearCompletedMessage = null;
 		try {
-			await onClearAllLocalData();
+			const res = await onClearAllLocalData();
 			confirmingClear = false;
-			clearCompletedMessage =
-				'All local wallet data, preferences, and downloaded packs have been cleared.';
+			if (res.ok) {
+				clearCompletedMessage =
+					'All local wallet data, preferences, and downloaded packs have been cleared.';
+			} else {
+				clearErrorMessage =
+					res.error ??
+					'In-memory session cleared, but browser storage could not be purged.';
+			}
+		} catch (err) {
+			confirmingClear = false;
+			clearErrorMessage =
+				err instanceof Error
+					? err.message
+					: 'In-memory session cleared, but browser storage could not be purged.';
 		} finally {
 			isClearing = false;
 		}
@@ -130,6 +147,25 @@
 
 		<!-- Body -->
 		<div class="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+			{#if storageBlocked}
+				<div
+					role="alert"
+					class="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-200"
+				>
+					Browser storage is blocked. Changes apply in memory for this session only and will not
+					persist after reload.
+				</div>
+			{/if}
+
+			{#if clearErrorMessage}
+				<div
+					role="alert"
+					class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/60 dark:text-rose-200"
+				>
+					{clearErrorMessage}
+				</div>
+			{/if}
+
 			{#if clearCompletedMessage}
 				<div
 					role="status"
@@ -407,6 +443,7 @@
 						type="button"
 						onclick={() => {
 							clearCompletedMessage = null;
+							clearErrorMessage = null;
 							confirmingClear = true;
 						}}
 						class="flex min-h-11 w-full items-center justify-center rounded-xl border border-rose-300 bg-white px-4 text-xs font-bold text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950/60"

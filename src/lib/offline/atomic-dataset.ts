@@ -177,10 +177,20 @@ export async function verifyAndParseTriad(
 	};
 }
 
-export async function readActiveCachedManifest(): Promise<DatasetManifest | null> {
-	if (typeof caches === 'undefined') return null;
+function getSafeCacheStorage(): CacheStorage | null {
 	try {
-		const metaCache = await caches.open(DATASET_META_CACHE);
+		if (typeof globalThis === 'undefined' || !('caches' in globalThis)) return null;
+		return globalThis.caches ?? null;
+	} catch {
+		return null;
+	}
+}
+
+export async function readActiveCachedManifest(): Promise<DatasetManifest | null> {
+	const cacheStorage = getSafeCacheStorage();
+	if (!cacheStorage) return null;
+	try {
+		const metaCache = await cacheStorage.open(DATASET_META_CACHE);
 		const res = await metaCache.match(ACTIVE_MANIFEST_CACHE_URL);
 		if (!res) return null;
 		const parsed = DatasetManifestSchema.safeParse((await res.json()) as unknown);
@@ -191,13 +201,14 @@ export async function readActiveCachedManifest(): Promise<DatasetManifest | null
 }
 
 export async function loadActiveCachedTriad(basePath: string): Promise<LoadedDatasetTriad | null> {
-	if (typeof caches === 'undefined') return null;
+	const cacheStorage = getSafeCacheStorage();
+	if (!cacheStorage) return null;
 	const base = normalizeBasePath(basePath);
 	const manifest = await readActiveCachedManifest();
 	if (!manifest) return null;
 
 	try {
-		const cache = await caches.open(datasetCacheName(manifest.datasetVersion));
+		const cache = await cacheStorage.open(datasetCacheName(manifest.datasetVersion));
 		const [catRes, idxRes, gazRes] = await Promise.all([
 			cache.match(`${base}/data/${manifest.artifacts.catalog.file}`),
 			cache.match(`${base}/data/${manifest.artifacts.searchIndex.file}`),
@@ -275,10 +286,10 @@ export async function fetchAndCommitAtomicDataset(
 		const searchIndexUrl = `${base}/data/${manifest.artifacts.searchIndex.file}`;
 		const gazetteerUrl = `${base}/data/${manifest.artifacts.gazetteer.file}`;
 
-		const useCacheStorage = typeof caches !== 'undefined';
-		if (useCacheStorage) {
+		const cacheStorage = getSafeCacheStorage();
+		if (cacheStorage) {
 			stagingName = stagingCacheName(manifest.datasetVersion);
-			await caches.delete(stagingName);
+			await cacheStorage.delete(stagingName);
 		}
 
 		// Download all three files concurrently; any non-200 or network error aborts atomically
@@ -289,8 +300,8 @@ export async function fetchAndCommitAtomicDataset(
 		]);
 
 		// Stage into staging cache before verification if CacheStorage is available
-		if (useCacheStorage && stagingName) {
-			const stagingCache = await caches.open(stagingName);
+		if (cacheStorage && stagingName) {
+			const stagingCache = await cacheStorage.open(stagingName);
 			await Promise.all([
 				stagingCache.put(catalogUrl, jsonResponse(catalogBuf.slice(0))),
 				stagingCache.put(searchIndexUrl, jsonResponse(searchIndexBuf.slice(0))),
@@ -301,9 +312,9 @@ export async function fetchAndCommitAtomicDataset(
 		// Verify SHA-256 digests and Zod schemas across all three artifacts
 		const triad = await verifyAndParseTriad(manifest, catalogBuf, searchIndexBuf, gazetteerBuf);
 
-		if (useCacheStorage) {
+		if (cacheStorage) {
 			const targetCacheName = datasetCacheName(manifest.datasetVersion);
-			const targetCache = await caches.open(targetCacheName);
+			const targetCache = await cacheStorage.open(targetCacheName);
 			await Promise.all([
 				targetCache.put(catalogUrl, jsonResponse(catalogBuf)),
 				targetCache.put(searchIndexUrl, jsonResponse(searchIndexBuf)),
@@ -318,7 +329,7 @@ export async function fetchAndCommitAtomicDataset(
 			]);
 
 			// Atomically swap active pointer ONLY after all 3 verified files are written
-			const metaCache = await caches.open(DATASET_META_CACHE);
+			const metaCache = await cacheStorage.open(DATASET_META_CACHE);
 			await metaCache.put(
 				ACTIVE_MANIFEST_CACHE_URL,
 				new Response(manifestText, {
@@ -329,10 +340,10 @@ export async function fetchAndCommitAtomicDataset(
 
 			// Clean up staging cache and superseded dataset caches
 			if (stagingName) {
-				await caches.delete(stagingName);
+				await cacheStorage.delete(stagingName);
 				stagingName = null;
 			}
-			const allKeys = await caches.keys();
+			const allKeys = await cacheStorage.keys();
 			await Promise.all(
 				allKeys
 					.filter(
@@ -342,7 +353,7 @@ export async function fetchAndCommitAtomicDataset(
 							key !== DATASET_META_CACHE &&
 							key !== targetCacheName
 					)
-					.map((key) => caches.delete(key))
+					.map((key) => cacheStorage.delete(key))
 			);
 		}
 
@@ -352,9 +363,10 @@ export async function fetchAndCommitAtomicDataset(
 			triad
 		};
 	} catch (err) {
-		if (stagingName && typeof caches !== 'undefined') {
+		const cacheStorage = getSafeCacheStorage();
+		if (stagingName && cacheStorage) {
 			try {
-				await caches.delete(stagingName);
+				await cacheStorage.delete(stagingName);
 			} catch {
 				// Best-effort staging cleanup
 			}

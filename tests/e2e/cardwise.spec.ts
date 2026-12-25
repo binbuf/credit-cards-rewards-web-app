@@ -97,10 +97,17 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		await slider.dispatchEvent('input');
 		await expect(dialog.getByText(/Cap exhausted/i).first()).toBeVisible();
 
-		// Verify ephemeral cap usage is NEVER written to localStorage
-		const rawPrefs = await page.evaluate(() => localStorage.getItem('cardwise:v1:prefs'));
-		expect(rawPrefs ?? '').not.toContain('6000');
-		expect(rawPrefs ?? '').not.toContain('ephemeral');
+		// Verify ephemeral cap usage is NEVER written to any localStorage key
+		const allStorageText = await page.evaluate(() => {
+			const entries: string[] = [];
+			for (let i = 0; i < localStorage.length; i += 1) {
+				const k = localStorage.key(i);
+				if (k) entries.push(`${k}=${localStorage.getItem(k) ?? ''}`);
+			}
+			return entries.join('\n');
+		});
+		expect(allStorageText).not.toContain('6000');
+		expect(allStorageText).not.toContain('ephemeral');
 
 		// Close detail sheet via Escape
 		await page.keyboard.press('Escape');
@@ -114,12 +121,18 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		const activationGroup = cffDialog.getByRole('group', { name: /Activation status for/i }).first();
 		await activationGroup.getByRole('button', { name: 'Activated ✓' }).click();
 
-		const storedAfterActivate = await page.evaluate(() =>
-			JSON.parse(localStorage.getItem('cardwise:v1:prefs') ?? '{}')
-		);
-		const keys = Object.keys(storedAfterActivate.rotationActivationByPeriod ?? {});
-		expect(keys.some((k) => k.startsWith('chase-freedom-flex:'))).toBe(true);
-		expect(keys.some((k) => k.startsWith('chase-freedom-legacy:'))).toBe(false);
+		const activationKeys = await page.evaluate(() => {
+			const keys: string[] = [];
+			for (let i = 0; i < localStorage.length; i += 1) {
+				const k = localStorage.key(i);
+				if (k && k.startsWith('cardwise:v1:activation:')) {
+					keys.push(k.slice('cardwise:v1:activation:'.length));
+				}
+			}
+			return keys;
+		});
+		expect(activationKeys.some((k) => k.startsWith('chase-freedom-flex:'))).toBe(true);
+		expect(activationKeys.some((k) => k.startsWith('chase-freedom-legacy:'))).toBe(false);
 	});
 
 	test('empty wallet state and no-eligible-wallet-cards state at Costco in-store', async ({
@@ -429,15 +442,19 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		).toBeVisible();
 
 		const afterClear = await page.evaluate(async () => {
-			const prefs = localStorage.getItem('cardwise:v1:prefs');
+			const cardwiseKeys: string[] = [];
+			for (let i = 0; i < localStorage.length; i += 1) {
+				const k = localStorage.key(i);
+				if (k && k.startsWith('cardwise:')) cardwiseKeys.push(k);
+			}
 			const dbs =
 				typeof indexedDB.databases === 'function' ? await indexedDB.databases() : [];
 			return {
-				prefs,
+				cardwiseKeys,
 				hasPacksDb: dbs.some((d) => d.name === 'cardwise-state-packs')
 			};
 		});
-		expect(afterClear.prefs).toBeNull();
+		expect(afterClear.cardwiseKeys).toEqual([]);
 		expect(afterClear.hasPacksDb).toBe(false);
 	});
 
@@ -692,14 +709,15 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		await page.keyboard.press('Escape');
 		await expect(cccDialog).toBeHidden();
 
-		// Confirm Cash+ preference is stored strictly under 2026-Q4 (not unscoped chosenCategoriesByCard)
-		const storedQ4 = await page.evaluate(() =>
-			JSON.parse(localStorage.getItem('cardwise:v1:prefs') ?? '{}')
-		);
-		expect(storedQ4.chosenCategoriesByCardPeriod?.['us-bank-cash-plus:2026-Q4']).toContain(
-			'cp-utilities'
-		);
-		expect(storedQ4.chosenCategoriesByCard?.['us-bank-cash-plus']).toBeUndefined();
+		// Confirm Cash+ preference is stored strictly under isolated quarterly key 2026-Q4 (not persistent choice key)
+		const storedQ4 = await page.evaluate(() => ({
+			q4: JSON.parse(
+				localStorage.getItem('cardwise:v1:choice-period:us-bank-cash-plus:2026-Q4') ?? '[]'
+			) as string[],
+			persistent: localStorage.getItem('cardwise:v1:choice:us-bank-cash-plus')
+		}));
+		expect(storedQ4.q4).toContain('cp-utilities');
+		expect(storedQ4.persistent).toBeNull();
 
 		// Search Home Utilities on Dec 31: Cash+ Q4 cap is exhausted so it cannot win at 5.0%
 		const combobox = page.getByRole('combobox', {

@@ -331,12 +331,18 @@ The core dataset triad is versioned and updated **atomically as a single compati
 
 ### 4.2 Device-Only Local State (`localStorage` — Minimal, Non-Sensitive & Isolated Keys)
 
-To eliminate cross-tab overlapping-write resurrection (e.g., a paused theme update overwriting a deleted merchant) and ensure deleting an individual saved merchant frees storage quota cleanly via `removeItem`, independent preference domains use separate `cardwise:v1:*` keys:
-- **`cardwise:v1:prefs`**: Core card preferences (`walletCardIds`, `walletOnlyDefault`, `valuationMode`, `customCppByCurrency`, `chosenCategoriesByCard`, `chosenCategoriesByCardPeriod`, `rotationActivationByPeriod`).
-- **`cardwise:v1:theme`**: Independent appearance preference (`'system' | 'light' | 'dark'`).
-- **`cardwise:v1:saved-merchant:<normalizedKey>`**: One independent key per explicitly remembered local merchant (`{ label, categoryId, savedAt }`). All persistence failures (e.g., `QuotaExceededError`) are surfaced explicitly in the UI and reconciled against actual storage state.
+To eliminate cross-tab overlapping-write resurrection (e.g., a paused theme or valuation update overwriting a deleted wallet card or saved merchant) and ensure deleting any item frees storage quota cleanly via `removeItem`, every independent preference domain uses its own dedicated `cardwise:v1:*` key:
+- **`cardwise:v1:theme`**: Appearance preference (`'system' | 'light' | 'dark'`).
+- **`cardwise:v1:valuation-mode`**: Default valuation preset (`'cash' | 'travel'`).
+- **`cardwise:v1:wallet-only`**: Wallet-only default toggle (`'true' | 'false'`).
+- **`cardwise:v1:wallet-card:<cardId>`**: Owned card membership (`'1'`; removed via `removeItem`).
+- **`cardwise:v1:custom-cpp:<currencyId>`**: Per-currency custom point valuation override.
+- **`cardwise:v1:choice:<cardId>`** & **`cardwise:v1:choice-period:<cardId>:<YYYY-Q[1-4]>`**: Persistent and quarterly user-selectable category rules.
+- **`cardwise:v1:activation:<cardId>:<scheduleId>:<periodId>`**: Local-only card-scoped rotation activation confirmation.
+- **`cardwise:v1:saved-merchant:<normalizedKey>`**: One independent key per explicitly remembered local merchant (`{ label, categoryId, savedAt }`).
+- **Legacy Migration & Blocked-Storage Resilience:** Existing monolithic `cardwise:v1:prefs` blobs are read seamlessly and migrated to the isolated keys, verifying every written key via read-back before removing `cardwise:v1:prefs` (if migration fails, the legacy blob stays untouched). All `localStorage` / `IndexedDB` / `CacheStorage` accesses are guarded so blocked storage degrades gracefully to in-memory session state with visible warnings instead of throwing uncaught errors.
 
-**"Clear All Local Data"** atomically deletes every `localStorage` key matching `cardwise:*`.
+**"Clear All Local Data"** atomically deletes every `localStorage` key matching `cardwise:*` and reports explicit errors if storage purge is blocked.
 
 ```ts
 export type ActivationConfirmation = 'activated' | 'unactivated' | 'unknown';

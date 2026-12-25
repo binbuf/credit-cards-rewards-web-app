@@ -231,4 +231,291 @@ test.describe('Phase 5 Opt-In Local Saved Merchants & Merchant Exceptions E2E', 
 		await expect(dialog.getByText('Saved Local Merchants (0)')).toBeVisible();
 		expect(JSON.stringify(await dumpAllCardwiseStorage(page))).not.toContain('the copper kettle');
 	});
+
+	test('paused valuation change in second tab after Clear All Local Data never resurrects deleted wallet cards', async ({
+		browser
+	}) => {
+		const context = await browser.newContext();
+		const tab1 = await context.newPage();
+		const tab2 = await context.newPage();
+
+		try {
+			await tab1.goto('/', { waitUntil: 'networkidle' });
+
+			// 1. Add American Express Gold Card to wallet in Tab 1
+			await tab1.getByRole('button', { name: /Open My Wallet/i }).click();
+			const walletDialog = tab1.getByRole('dialog');
+			await walletDialog.getByLabel('Filter cards to add to wallet').fill('American Express Gold');
+			await walletDialog.getByRole('button', { name: '+ Add' }).first().click();
+			await walletDialog.getByRole('button', { name: 'Done' }).click();
+			await expect(tab1.getByRole('button', { name: /Wallet 1, Open My Wallet/i })).toBeVisible();
+
+			// 2. Open Tab 2 while wallet card exists, open Settings, and pause setItem
+			await tab2.goto('/', { waitUntil: 'networkidle' });
+			await expect(tab2.getByRole('button', { name: /Wallet 1, Open My Wallet/i })).toBeVisible();
+			await tab2.getByRole('button', { name: /Open Settings/i }).click();
+			const dialog2 = tab2.getByRole('dialog');
+
+			await tab2.evaluate(() => {
+				const origSetItem = Storage.prototype.setItem;
+				const pending: Array<{ key: string; value: string }> = [];
+				(window as unknown as Record<string, unknown>).__flushPendingWrites = () => {
+					Storage.prototype.setItem = origSetItem;
+					for (const op of pending) {
+						origSetItem.call(localStorage, op.key, op.value);
+					}
+					return pending.map((op) => op.key);
+				};
+				Storage.prototype.setItem = function (key: string, value: string) {
+					if (key.startsWith('cardwise:')) {
+						pending.push({ key, value });
+						return;
+					}
+					return origSetItem.call(this, key, value);
+				};
+			});
+
+			// 3. Initiate valuation mode change in Tab 2 (paused before committing to storage)
+			await dialog2.getByRole('button', { name: 'Travel Value Preset' }).click();
+
+			// 4. Run Clear All Local Data in Tab 1 while Tab 2's valuation write is paused
+			await tab1.getByRole('button', { name: /Open Settings/i }).click();
+			const dialog1 = tab1.getByRole('dialog');
+			await dialog1.getByRole('button', { name: 'Clear All Local Data' }).click();
+			await dialog1.getByRole('button', { name: 'Confirm Clear All Data' }).click();
+			await expect(tab1.getByRole('button', { name: /Wallet 0, Open My Wallet/i })).toBeVisible();
+
+			// 5. Resume Tab 2's paused valuation write -> MUST NOT resurrect wallet card!
+			const flushedKeys = await tab2.evaluate(() =>
+				(window as unknown as { __flushPendingWrites: () => string[] }).__flushPendingWrites()
+			);
+			expect(flushedKeys).toEqual(['cardwise:v1:valuation-mode']);
+
+			const storageAfter = await dumpAllCardwiseStorage(tab2);
+			expect(Object.keys(storageAfter)).toEqual(['cardwise:v1:valuation-mode']);
+			expect(JSON.stringify(storageAfter)).not.toContain('amex-gold');
+
+			// Reload Tab 2 to verify wallet remains completely empty while valuation mode persisted
+			await tab2.reload({ waitUntil: 'networkidle' });
+			await expect(tab2.getByRole('button', { name: /Wallet 0, Open My Wallet/i })).toBeVisible();
+		} finally {
+			await context.close();
+		}
+	});
+
+	test('migrates legacy cardwise:v1:prefs without losing saved merchants, theme, or wallet on valuation change and preserves legacy blob if migration fails', async ({
+		browser
+	}) => {
+		// Part A: Successful verified migration preserves every legacy preference across valuation changes
+		const contextA = await browser.newContext();
+		const pageA = await contextA.newPage();
+
+		try {
+			await pageA.goto('/', { waitUntil: 'networkidle' });
+			await pageA.evaluate(() => {
+				localStorage.clear();
+				localStorage.setItem(
+					'cardwise:v1:prefs',
+					JSON.stringify({
+						schemaVersion: 1,
+						walletCardIds: ['chase-freedom-flex'],
+						walletOnlyDefault: false,
+						valuationMode: 'cash',
+						customCppByCurrency: {},
+						chosenCategoriesByCard: {},
+						chosenCategoriesByCardPeriod: {},
+						rotationActivationByPeriod: {},
+						savedMerchantCategories: {
+							'the copper kettle': {
+								label: 'The Copper Kettle',
+								categoryId: 'dining.restaurants',
+								savedAt: '2026-12-20'
+							}
+						},
+						theme: 'dark'
+					})
+				);
+			});
+
+			await pageA.reload({ waitUntil: 'networkidle' });
+
+			// Legacy dark theme and wallet card loaded immediately
+			await expect(pageA.locator('html')).toHaveClass(/\bdark\b/);
+			await expect(pageA.getByRole('button', { name: /Wallet 1, Open My Wallet/i })).toBeVisible();
+
+			// Open Settings and change valuation mode to Travel
+			await pageA.getByRole('button', { name: /Open Settings/i }).click();
+			const dialogA = pageA.getByRole('dialog');
+			await expect(dialogA.getByText('Saved Local Merchants (1)')).toBeVisible();
+			await expect(dialogA.getByText('The Copper Kettle')).toBeVisible();
+
+			await dialogA.getByRole('button', { name: 'Travel Value Preset' }).click();
+
+			// Saved merchant, dark theme, and wallet card MUST all remain intact!
+			await expect(dialogA.getByText('Saved Local Merchants (1)')).toBeVisible();
+			await expect(dialogA.getByText('The Copper Kettle')).toBeVisible();
+			await expect(dialogA.getByRole('button', { name: 'dark', exact: true })).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			);
+			await expect(pageA.locator('html')).toHaveClass(/\bdark\b/);
+
+			// Verify legacy monolithic key was cleanly removed ONLY after isolated keys were verified
+			const storageA = await dumpAllCardwiseStorage(pageA);
+			expect(storageA['cardwise:v1:prefs']).toBeUndefined();
+			expect(storageA['cardwise:v1:theme']).toBe('dark');
+			expect(storageA['cardwise:v1:valuation-mode']).toBe('travel');
+			expect(storageA['cardwise:v1:wallet-card:chase-freedom-flex']).toBe('1');
+			expect(storageA['cardwise:v1:saved-merchant:the copper kettle']).toContain('The Copper Kettle');
+
+			// Reload and verify everything still loads cleanly
+			await pageA.reload({ waitUntil: 'networkidle' });
+			await expect(pageA.locator('html')).toHaveClass(/\bdark\b/);
+			await expect(pageA.getByRole('button', { name: /Wallet 1, Open My Wallet/i })).toBeVisible();
+			await pageA.getByRole('button', { name: /Open Settings/i }).click();
+			await expect(pageA.getByRole('dialog').getByText('Saved Local Merchants (1)')).toBeVisible();
+		} finally {
+			await contextA.close();
+		}
+
+		// Part B: If migration fails mid-way (e.g., QuotaExceededError), legacy blob MUST NOT be deleted
+		const contextB = await browser.newContext();
+		const pageB = await contextB.newPage();
+
+		try {
+			await pageB.addInitScript(() => {
+				if (!localStorage.getItem('cardwise:v1:prefs')) {
+					localStorage.setItem(
+						'cardwise:v1:prefs',
+						JSON.stringify({
+							schemaVersion: 1,
+							walletCardIds: ['chase-freedom-flex'],
+							walletOnlyDefault: false,
+							valuationMode: 'cash',
+							customCppByCurrency: {},
+							chosenCategoriesByCard: {},
+							chosenCategoriesByCardPeriod: {},
+							rotationActivationByPeriod: {},
+							savedMerchantCategories: {
+								'the copper kettle': {
+									label: 'The Copper Kettle',
+									categoryId: 'dining.restaurants',
+									savedAt: '2026-12-20'
+								}
+							},
+							theme: 'dark'
+						})
+					);
+				}
+				const origSetItem = Storage.prototype.setItem;
+				Storage.prototype.setItem = function (key: string, value: string) {
+					if (key.startsWith('cardwise:v1:saved-merchant:')) {
+						throw new DOMException('Simulated quota full during migration', 'QuotaExceededError');
+					}
+					return origSetItem.call(this, key, value);
+				};
+			});
+
+			await pageB.goto('/', { waitUntil: 'networkidle' });
+
+			// Legacy blob MUST remain intact because saved-merchant migration threw QuotaExceededError
+			const storageB = await dumpAllCardwiseStorage(pageB);
+			expect(storageB['cardwise:v1:prefs']).toContain('The Copper Kettle');
+
+			// All preferences still work cleanly from fallback composition
+			await expect(pageB.locator('html')).toHaveClass(/\bdark\b/);
+			await pageB.getByRole('button', { name: /Open Settings/i }).click();
+			const dialogB = pageB.getByRole('dialog');
+			await expect(dialogB.getByText('Saved Local Merchants (1)')).toBeVisible();
+			await expect(dialogB.getByText('The Copper Kettle')).toBeVisible();
+		} finally {
+			await contextB.close();
+		}
+	});
+
+	test('handles blocked browser storage gracefully without uncaught errors, warns visibly, keeps in-memory controls usable, and reports Clear All Local Data failure explicitly', async ({
+		browser
+	}) => {
+		const context = await browser.newContext({ serviceWorkers: 'block' });
+		const page = await context.newPage();
+		const pageErrors: string[] = [];
+		page.on('pageerror', (err) => pageErrors.push(err.message));
+
+		try {
+			await page.addInitScript(() => {
+				Object.defineProperty(window, 'localStorage', {
+					configurable: true,
+					get() {
+						throw new DOMException('Access to localStorage is denied', 'SecurityError');
+					}
+				});
+				Object.defineProperty(window, 'indexedDB', {
+					configurable: true,
+					get() {
+						throw new DOMException('Access to indexedDB is denied', 'SecurityError');
+					}
+				});
+			});
+
+			await page.goto('/', { waitUntil: 'networkidle' });
+
+			// 1. Zero uncaught errors & visible storage-blocked warning banner
+			expect(pageErrors).toEqual([]);
+			await expect(page.getByRole('alert').first()).toContainText(/Browser storage is blocked/i);
+
+			// 2. In-memory wallet & settings controls remain usable for the session
+			await page.getByRole('button', { name: /Open My Wallet/i }).click();
+			const walletDialog = page.getByRole('dialog');
+			await walletDialog.getByLabel('Filter cards to add to wallet').fill('American Express Gold');
+			await walletDialog.getByRole('button', { name: '+ Add' }).first().click();
+			await walletDialog.getByRole('button', { name: 'Done' }).click();
+			await expect(page.getByRole('button', { name: /Wallet 1, Open My Wallet/i })).toBeVisible();
+
+			// Theme & valuation work in memory
+			await page.getByRole('button', { name: /Open Settings/i }).click();
+			const settingsDialog = page.getByRole('dialog');
+			await expect(settingsDialog.getByRole('alert').first()).toContainText(
+				/Browser storage is blocked/i
+			);
+			await settingsDialog.getByRole('button', { name: 'dark', exact: true }).click();
+			await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+			await settingsDialog.getByRole('button', { name: 'Travel Value Preset' }).click();
+			await expect(settingsDialog.getByRole('button', { name: 'Travel Value Preset' })).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			);
+			await page.keyboard.press('Escape');
+
+			// Attempting to "Remember on this device" refuses to falsely show "Saved on Device"
+			const combobox = page.getByRole('combobox', {
+				name: /Search category, store, US city, or 4-digit MCC/i
+			});
+			await combobox.fill('The Copper Kettle');
+			await page.keyboard.press('Enter');
+			await page.getByRole('button', { name: 'Pick Category' }).click();
+			await page.getByLabel('Choose exact spending category').fill('Sit-Down');
+			await page.getByRole('button', { name: 'Sit-Down Restaurants' }).click();
+			await page.getByRole('button', { name: 'Remember on this device' }).click();
+			await expect(page.getByText('✓ Saved on Device')).toBeHidden();
+
+			// 3. Clear All Local Data clears in-memory wallet with zero uncaught errors and surfaces explicit failure warning
+			await page.getByRole('button', { name: /Open Settings/i }).click();
+			const clearDialog = page.getByRole('dialog');
+			await clearDialog.getByRole('button', { name: 'Clear All Local Data' }).click();
+			await clearDialog.getByRole('button', { name: 'Confirm Clear All Data' }).click();
+
+			expect(pageErrors).toEqual([]);
+			await expect(page.getByRole('button', { name: /Wallet 0, Open My Wallet/i })).toBeVisible();
+			await expect(
+				clearDialog.getByText(/browser localStorage is blocked and could not be purged/i)
+			).toBeVisible();
+			await expect(
+				clearDialog.getByText(
+					'All local wallet data, preferences, and downloaded packs have been cleared.'
+				)
+			).toBeHidden();
+		} finally {
+			await context.close();
+		}
+	});
 });

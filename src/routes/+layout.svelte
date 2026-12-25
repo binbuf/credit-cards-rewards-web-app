@@ -75,10 +75,21 @@
 		}
 	});
 
-	async function handleClearAllLocalData(): Promise<void> {
-		await purgeBrowserLocalData();
-		preferencesStore.resetAll();
+	async function handleClearAllLocalData(): Promise<{ ok: boolean; error?: string }> {
+		const purgeReport = await purgeBrowserLocalData();
+		const resetRes = preferencesStore.resetAll();
 		sessionStore.clearAllSession();
+		if (!purgeReport.ok || !resetRes.ok) {
+			const errors = [
+				...purgeReport.errors,
+				...(!resetRes.ok ? [resetRes.error] : [])
+			];
+			return {
+				ok: false,
+				error: errors[0] ?? 'In-memory session cleared, but browser storage could not be fully purged.'
+			};
+		}
+		return { ok: true };
 	}
 
 	function handleRemoveSavedMerchant(normalizedKey: string): void {
@@ -172,6 +183,15 @@
 	</header>
 
 	<main class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6">
+		{#if preferencesStore.storageBlocked}
+			<div
+				role="alert"
+				class="mb-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-200"
+			>
+				Browser storage is blocked. CardWise works in memory for this session, but wallet and
+				preference changes will not persist after reload.
+			</div>
+		{/if}
 		{@render children()}
 	</main>
 
@@ -218,6 +238,7 @@
 		offlineReady={datasetStore.offlineReady}
 		updateStatus={datasetStore.updateStatus}
 		updateMessage={datasetStore.updateMessage}
+		storageBlocked={preferencesStore.storageBlocked}
 		storageError={preferencesStore.lastStorageError}
 		onClose={() => uiStore.closeAll()}
 		onThemeChange={(theme) => preferencesStore.setTheme(theme)}
