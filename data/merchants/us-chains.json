@@ -285,12 +285,24 @@
       ],
       "mccByChannel": {
         "in_store": "5411"
-      }
+      },
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "groceries.supermarkets"
+          ],
+          "treatAsCategoryId": "shopping.superstores",
+          "note": "American Express excludes superstores like Meijer from US Supermarkets even though Visa/Mastercard frequently code Meijer as grocery (MCC 5411)."
+        }
+      ]
     },
     {
       "id": "fred-meyer",
       "name": "Fred Meyer",
-      "aliases": [],
+      "aliases": [
+        "Fred Meyer Supercenter"
+      ],
       "region": "US",
       "primaryCategoryId": "groceries.supermarkets",
       "acceptedNetworks": {
@@ -312,7 +324,17 @@
       ],
       "mccByChannel": {
         "in_store": "5411"
-      }
+      },
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "groceries.supermarkets"
+          ],
+          "treatAsCategoryId": "shopping.superstores",
+          "note": "American Express excludes superstores like Fred Meyer from US Supermarkets even though Visa/Mastercard frequently code it as grocery (MCC 5411)."
+        }
+      ]
     },
     {
       "id": "dollar-general",
@@ -574,6 +596,15 @@
       },
       "coBrandCardIds": [
         "chase-amazon-prime"
+      ],
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "groceries.supermarkets"
+          ],
+          "note": "American Express excludes Amazon Fresh from US Supermarkets multipliers."
+        }
       ]
     },
     {
@@ -602,7 +633,16 @@
       "defaultChannel": "online",
       "mccByChannel": {
         "online": "5411"
-      }
+      },
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "groceries.supermarkets"
+          ],
+          "note": "American Express US Supermarkets terms note that third-party grocery delivery platforms like Instacart may not qualify as standalone US Supermarkets; Chase Sapphire Preferred 3x Online Grocery covers Instacart."
+        }
+      ]
     },
     {
       "id": "freshdirect",
@@ -1388,18 +1428,8 @@
       "region": "US",
       "primaryCategoryId": "groceries.supermarkets",
       "acceptedNetworks": {
-        "in_store": [
-          "visa",
-          "mastercard",
-          "amex",
-          "discover"
-        ],
-        "online": [
-          "visa",
-          "mastercard",
-          "amex",
-          "discover"
-        ]
+        "in_store": [],
+        "online": []
       },
       "brandKeys": [
         "winco foods"
@@ -1609,7 +1639,9 @@
       "id": "smiths-food-and-drug",
       "name": "Smith's Food and Drug",
       "aliases": [
-        "Smiths"
+        "Smiths",
+        "Smith's",
+        "Smith's Marketplace"
       ],
       "region": "US",
       "primaryCategoryId": "groceries.supermarkets",
@@ -5467,6 +5499,15 @@
       },
       "coBrandCardIds": [
         "citi-costco-anywhere"
+      ],
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "gas.stations"
+          ],
+          "note": "Costco Gas accepts Visa only in-store and warehouse club gas stations are excluded from American Express US Gas Stations bonuses."
+        }
       ]
     },
     {
@@ -11052,6 +11093,2849 @@
       ],
       "mccByChannel": {
         "online": "8398"
+      }
+    },
+    {
+      "id": "woodmans-markets",
+      "name": "Woodman's Markets",
+      "aliases": [
+        "Woodman's",
+        "Woodmans",
+        "Woodmans Food Market"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "discover"
+        ],
+        "online": [
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "woodman's markets",
+        "woodman's"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "gelsons",
+      "name": "Gelson's Markets",
+      "aliases": [
+        "Gelson's",
+        "Gelsons"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "gelson's"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "bristol-farms",
+      "name": "Bristol Farms",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "bristol farms"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "fresh-thyme",
+      "name": "Fresh Thyme Market",
+      "aliases": [
+        "Fresh Thyme",
+        "Fresh Thyme Farmers Market"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "fresh thyme"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "bashas",
+      "name": "Bashas'",
+      "aliases": [
+        "Bashas",
+        "Bashas' Supermarkets"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "bashas"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "brookshires",
+      "name": "Brookshire's",
+      "aliases": [
+        "Brookshires",
+        "Brookshire Grocery"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "brookshire's"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "price-chopper",
+      "name": "Price Chopper / Market 32",
+      "aliases": [
+        "Price Chopper",
+        "Market 32"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "price chopper",
+        "market 32"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "tops-friendly-markets",
+      "name": "Tops Friendly Markets",
+      "aliases": [
+        "Tops",
+        "Tops Markets"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "tops friendly markets"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "lunds-byerlys",
+      "name": "Lunds & Byerlys",
+      "aliases": [
+        "Lunds",
+        "Byerlys"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "lunds & byerlys"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "festival-foods",
+      "name": "Festival Foods",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "festival foods"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "fareway",
+      "name": "Fareway Meat & Grocery",
+      "aliases": [
+        "Fareway"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "fareway"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "harmons-grocery",
+      "name": "Harmons Grocery",
+      "aliases": [
+        "Harmons"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "harmons"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "marianos",
+      "name": "Mariano's",
+      "aliases": [
+        "Marianos"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "mariano's"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "dillons",
+      "name": "Dillons",
+      "aliases": [
+        "Dillons Food Stores"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "dillons"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "city-market",
+      "name": "City Market",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "city market"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "pick-n-save",
+      "name": "Pick 'n Save",
+      "aliases": [
+        "Pick n Save",
+        "Metro Market"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "pick 'n save"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "carrs-safeway",
+      "name": "Carrs",
+      "aliases": [
+        "Carrs Safeway"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "carrs"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "star-market",
+      "name": "Star Market",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "star market"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "patel-brothers",
+      "name": "Patel Brothers",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "patel brothers"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "uwajimaya",
+      "name": "Uwajimaya",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "uwajimaya"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "tokyo-central",
+      "name": "Tokyo Central",
+      "aliases": [
+        "Marukai Market",
+        "Marukai"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "tokyo central"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "northgate-market",
+      "name": "Northgate González Market",
+      "aliases": [
+        "Northgate Market",
+        "Northgate"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "northgate market"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "vallarta-supermarkets",
+      "name": "Vallarta Supermarkets",
+      "aliases": [
+        "Vallarta"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "vallarta supermarkets"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "fiesta-mart",
+      "name": "Fiesta Mart",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "fiesta mart"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "sedanos",
+      "name": "Sedano's Supermarkets",
+      "aliases": [
+        "Sedano's",
+        "Sedanos"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.supermarkets",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "sedano's"
+      ],
+      "mccByChannel": {
+        "in_store": "5411"
+      }
+    },
+    {
+      "id": "shipt",
+      "name": "Shipt",
+      "aliases": [
+        "Shipt Grocery Delivery"
+      ],
+      "region": "US",
+      "primaryCategoryId": "groceries.online",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "shipt"
+      ],
+      "mccByChannel": {
+        "online": "5411"
+      },
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "groceries.supermarkets"
+          ],
+          "note": "American Express excludes third-party delivery services like Shipt from US Supermarkets."
+        }
+      ]
+    },
+    {
+      "id": "sams-club-fuel",
+      "name": "Sam's Club Fuel",
+      "aliases": [
+        "Sam's Club Gas",
+        "Sams Club Gas",
+        "Sams Club Fuel"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "sam's club fuel",
+        "sam's club gas"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      },
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "gas.stations"
+          ],
+          "note": "American Express excludes warehouse club, supermarket, and superstore fuel stations from US Gas Stations multipliers."
+        }
+      ]
+    },
+    {
+      "id": "bjs-gas",
+      "name": "BJ's Gas",
+      "aliases": [
+        "BJs Gas",
+        "BJ's Fuel"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "bj's gas"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      },
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "gas.stations"
+          ],
+          "note": "American Express excludes warehouse club, supermarket, and superstore fuel stations from US Gas Stations multipliers."
+        }
+      ]
+    },
+    {
+      "id": "kroger-fuel",
+      "name": "Kroger Fuel Center",
+      "aliases": [
+        "Kroger Gas",
+        "Kroger Fuel"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "kroger fuel"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      },
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "gas.stations"
+          ],
+          "note": "American Express excludes warehouse club, supermarket, and superstore fuel stations from US Gas Stations multipliers."
+        }
+      ]
+    },
+    {
+      "id": "safeway-fuel",
+      "name": "Safeway Fuel Station",
+      "aliases": [
+        "Safeway Gas",
+        "Safeway Fuel"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "safeway fuel"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      },
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "gas.stations"
+          ],
+          "note": "American Express excludes warehouse club, supermarket, and superstore fuel stations from US Gas Stations multipliers."
+        }
+      ]
+    },
+    {
+      "id": "meijer-gas",
+      "name": "Meijer Express / Gas",
+      "aliases": [
+        "Meijer Gas",
+        "Meijer Express"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "meijer express",
+        "meijer gas"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      },
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "amex",
+          "excludeFromCategories": [
+            "gas.stations"
+          ],
+          "note": "American Express excludes warehouse club, supermarket, and superstore fuel stations from US Gas Stations multipliers."
+        }
+      ]
+    },
+    {
+      "id": "kwik-trip",
+      "name": "Kwik Trip / Kwik Star",
+      "aliases": [
+        "Kwik Trip",
+        "Kwik Star"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "kwik trip",
+        "kwik star"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "caseys",
+      "name": "Casey's General Store",
+      "aliases": [
+        "Casey's",
+        "Caseys",
+        "Casey's Gas"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "casey's"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "kum-and-go",
+      "name": "Kum & Go",
+      "aliases": [
+        "Kum and Go"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "kum & go"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "royal-farms",
+      "name": "Royal Farms",
+      "aliases": [
+        "RoFo"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "royal farms"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "cumberland-farms",
+      "name": "Cumberland Farms",
+      "aliases": [
+        "Cumbies"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "cumberland farms"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "murphy-usa",
+      "name": "Murphy USA / Murphy Express",
+      "aliases": [
+        "Murphy USA",
+        "Murphy Express"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "murphy usa"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "ta-petro",
+      "name": "TA / Petro Stopping Centers",
+      "aliases": [
+        "TravelCenters of America",
+        "TA Travel Center",
+        "Petro Stopping Center"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "ta travel center"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "stewarts-shops",
+      "name": "Stewart's Shops",
+      "aliases": [
+        "Stewart's",
+        "Stewarts Shops"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "stewart's shops"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "getgo",
+      "name": "GetGo Café + Market",
+      "aliases": [
+        "GetGo",
+        "GetGo Gas"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "getgo"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "thorntons",
+      "name": "Thorntons",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "thorntons"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "holiday-stationstores",
+      "name": "Holiday Stationstores",
+      "aliases": [
+        "Holiday Gas"
+      ],
+      "region": "US",
+      "primaryCategoryId": "gas.stations",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "holiday stationstores"
+      ],
+      "mccByChannel": {
+        "in_store": "5542"
+      }
+    },
+    {
+      "id": "mbta-boston",
+      "name": "MBTA (Boston T / CharlieCard)",
+      "aliases": [
+        "MBTA",
+        "CharlieCard"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "mbta"
+      ],
+      "mccByChannel": {
+        "in_store": "4111",
+        "online": "4111"
+      }
+    },
+    {
+      "id": "septa-philadelphia",
+      "name": "SEPTA (Philadelphia)",
+      "aliases": [
+        "SEPTA",
+        "SEPTA Key"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "septa"
+      ],
+      "mccByChannel": {
+        "in_store": "4111",
+        "online": "4111"
+      }
+    },
+    {
+      "id": "marta-atlanta",
+      "name": "MARTA (Atlanta)",
+      "aliases": [
+        "MARTA",
+        "Breeze Card"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "marta"
+      ],
+      "mccByChannel": {
+        "in_store": "4111",
+        "online": "4111"
+      }
+    },
+    {
+      "id": "sound-transit-orca",
+      "name": "Sound Transit / ORCA Card",
+      "aliases": [
+        "ORCA Card",
+        "Sound Transit",
+        "Link Light Rail"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "sound transit",
+        "orca card"
+      ],
+      "mccByChannel": {
+        "in_store": "4111",
+        "online": "4111"
+      }
+    },
+    {
+      "id": "clipper-card",
+      "name": "Clipper Card (Bay Area Transit)",
+      "aliases": [
+        "Clipper",
+        "Clipper Card",
+        "Muni",
+        "Caltrain Clipper"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "clipper card"
+      ],
+      "mccByChannel": {
+        "in_store": "4111",
+        "online": "4111"
+      }
+    },
+    {
+      "id": "fastrak",
+      "name": "FasTrak (California Tolls)",
+      "aliases": [
+        "FasTrak",
+        "Bay Area FasTrak"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "fastrak"
+      ],
+      "mccByChannel": {
+        "online": "4784"
+      }
+    },
+    {
+      "id": "sunpass",
+      "name": "SunPass (Florida Tolls)",
+      "aliases": [
+        "SunPass"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "sunpass"
+      ],
+      "mccByChannel": {
+        "online": "4784"
+      }
+    },
+    {
+      "id": "txtag",
+      "name": "TxTag / NTTA TollTag",
+      "aliases": [
+        "TxTag",
+        "TollTag",
+        "EZ TAG"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "txtag"
+      ],
+      "mccByChannel": {
+        "online": "4784"
+      }
+    },
+    {
+      "id": "i-pass",
+      "name": "Illinois I-PASS",
+      "aliases": [
+        "I-PASS",
+        "IPASS"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "i-pass"
+      ],
+      "mccByChannel": {
+        "online": "4784"
+      }
+    },
+    {
+      "id": "nj-transit",
+      "name": "NJ Transit",
+      "aliases": [
+        "New Jersey Transit"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "nj transit"
+      ],
+      "mccByChannel": {
+        "in_store": "4112",
+        "online": "4112"
+      }
+    },
+    {
+      "id": "lirr",
+      "name": "Long Island Rail Road (LIRR)",
+      "aliases": [
+        "LIRR"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "lirr"
+      ],
+      "mccByChannel": {
+        "in_store": "4112",
+        "online": "4112"
+      }
+    },
+    {
+      "id": "metro-north",
+      "name": "Metro-North Railroad",
+      "aliases": [
+        "Metro North"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "metro-north"
+      ],
+      "mccByChannel": {
+        "in_store": "4112",
+        "online": "4112"
+      }
+    },
+    {
+      "id": "caltrain",
+      "name": "Caltrain",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "caltrain"
+      ],
+      "mccByChannel": {
+        "in_store": "4112",
+        "online": "4112"
+      }
+    },
+    {
+      "id": "metra-chicago",
+      "name": "Metra (Chicago Commuter Rail)",
+      "aliases": [
+        "Metra"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "metra"
+      ],
+      "mccByChannel": {
+        "in_store": "4112",
+        "online": "4112"
+      }
+    },
+    {
+      "id": "trimet-portland",
+      "name": "TriMet / Hop Fastpass (Portland)",
+      "aliases": [
+        "TriMet",
+        "Hop Fastpass"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "trimet"
+      ],
+      "mccByChannel": {
+        "in_store": "4111",
+        "online": "4111"
+      }
+    },
+    {
+      "id": "la-metro",
+      "name": "LA Metro / TAP Card",
+      "aliases": [
+        "LA Metro",
+        "TAP Card"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "la metro"
+      ],
+      "mccByChannel": {
+        "in_store": "4111",
+        "online": "4111"
+      }
+    },
+    {
+      "id": "parkwhiz",
+      "name": "ParkWhiz",
+      "aliases": [
+        "ParkMobile"
+      ],
+      "region": "US",
+      "primaryCategoryId": "travel.transit",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "parkwhiz"
+      ],
+      "mccByChannel": {
+        "online": "7523"
+      }
+    },
+    {
+      "id": "us-mobile",
+      "name": "US Mobile",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "bills.telecom.phone",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "us mobile"
+      ],
+      "mccByChannel": {
+        "online": "4814"
+      }
+    },
+    {
+      "id": "cricket-wireless",
+      "name": "Cricket Wireless",
+      "aliases": [
+        "Cricket"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.telecom.phone",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "cricket wireless"
+      ],
+      "mccByChannel": {
+        "in_store": "4814",
+        "online": "4814"
+      }
+    },
+    {
+      "id": "metro-by-t-mobile",
+      "name": "Metro by T-Mobile",
+      "aliases": [
+        "MetroPCS"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.telecom.phone",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "metro by t-mobile"
+      ],
+      "mccByChannel": {
+        "in_store": "4814",
+        "online": "4814"
+      }
+    },
+    {
+      "id": "boost-mobile",
+      "name": "Boost Mobile",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "bills.telecom.phone",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "boost mobile"
+      ],
+      "mccByChannel": {
+        "in_store": "4814",
+        "online": "4814"
+      }
+    },
+    {
+      "id": "consumer-cellular",
+      "name": "Consumer Cellular",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "bills.telecom.phone",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "consumer cellular"
+      ],
+      "mccByChannel": {
+        "online": "4814"
+      }
+    },
+    {
+      "id": "frontier-communications",
+      "name": "Frontier Fiber / Internet",
+      "aliases": [
+        "Frontier Fiber",
+        "Frontier Internet"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.telecom.internet",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "frontier"
+      ],
+      "mccByChannel": {
+        "online": "4816"
+      }
+    },
+    {
+      "id": "optimum",
+      "name": "Optimum (Altice Internet & TV)",
+      "aliases": [
+        "Optimum",
+        "Suddenlink"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.telecom.internet",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "optimum"
+      ],
+      "mccByChannel": {
+        "online": "4899"
+      }
+    },
+    {
+      "id": "astound-broadband",
+      "name": "Astound Broadband (RCN / Grande / Wave)",
+      "aliases": [
+        "Astound",
+        "RCN",
+        "Grande Communications",
+        "Wave Broadband"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.telecom.internet",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "astound broadband"
+      ],
+      "mccByChannel": {
+        "online": "4899"
+      }
+    },
+    {
+      "id": "att-fiber",
+      "name": "AT&T Fiber / Internet",
+      "aliases": [
+        "AT&T Fiber",
+        "ATT Fiber",
+        "AT&T Internet"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.telecom.internet",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "at&t fiber"
+      ],
+      "mccByChannel": {
+        "online": "4816"
+      }
+    },
+    {
+      "id": "verizon-fios",
+      "name": "Verizon Fios Home Internet",
+      "aliases": [
+        "Verizon Fios",
+        "Fios"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.telecom.internet",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "verizon fios"
+      ],
+      "mccByChannel": {
+        "online": "4816"
+      }
+    },
+    {
+      "id": "sdge",
+      "name": "SDG&E (San Diego Gas & Electric)",
+      "aliases": [
+        "SDG&E",
+        "SDGE"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.utilities",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "sdg&e"
+      ],
+      "mccByChannel": {
+        "online": "4900"
+      }
+    },
+    {
+      "id": "ladwp",
+      "name": "LADWP (Los Angeles Dept. of Water & Power)",
+      "aliases": [
+        "LADWP"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.utilities",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "ladwp"
+      ],
+      "mccByChannel": {
+        "online": "4900"
+      }
+    },
+    {
+      "id": "comed",
+      "name": "ComEd (Commonwealth Edison)",
+      "aliases": [
+        "ComEd"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.utilities",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "comed"
+      ],
+      "mccByChannel": {
+        "online": "4900"
+      }
+    },
+    {
+      "id": "pseg",
+      "name": "PSE&G",
+      "aliases": [
+        "PSEG"
+      ],
+      "region": "US",
+      "primaryCategoryId": "bills.utilities",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "pse&g"
+      ],
+      "mccByChannel": {
+        "online": "4900"
+      }
+    },
+    {
+      "id": "national-grid",
+      "name": "National Grid",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "bills.utilities",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "national grid"
+      ],
+      "mccByChannel": {
+        "online": "4900"
+      }
+    },
+    {
+      "id": "xcel-energy",
+      "name": "Xcel Energy",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "bills.utilities",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "xcel energy"
+      ],
+      "mccByChannel": {
+        "online": "4900"
+      }
+    },
+    {
+      "id": "georgia-power",
+      "name": "Georgia Power",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "bills.utilities",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "georgia power"
+      ],
+      "mccByChannel": {
+        "online": "4900"
+      }
+    },
+    {
+      "id": "dominion-energy",
+      "name": "Dominion Energy",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "bills.utilities",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "dominion energy"
+      ],
+      "mccByChannel": {
+        "online": "4900"
+      }
+    },
+    {
+      "id": "seattle-city-light",
+      "name": "Seattle City Light",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "bills.utilities",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "seattle city light"
+      ],
+      "mccByChannel": {
+        "online": "4900"
+      }
+    },
+    {
+      "id": "cook-out",
+      "name": "Cook Out",
+      "aliases": [
+        "Cookout"
+      ],
+      "region": "US",
+      "primaryCategoryId": "dining.fast_food",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "cook out"
+      ],
+      "mccByChannel": {
+        "in_store": "5814"
+      }
+    },
+    {
+      "id": "freddys",
+      "name": "Freddy's Frozen Custard & Steakburgers",
+      "aliases": [
+        "Freddy's",
+        "Freddys"
+      ],
+      "region": "US",
+      "primaryCategoryId": "dining.fast_food",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "freddy's"
+      ],
+      "mccByChannel": {
+        "in_store": "5814"
+      }
+    },
+    {
+      "id": "jollibee",
+      "name": "Jollibee",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "dining.fast_food",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "jollibee"
+      ],
+      "mccByChannel": {
+        "in_store": "5814"
+      }
+    },
+    {
+      "id": "jasons-deli",
+      "name": "Jason's Deli",
+      "aliases": [
+        "Jasons Deli"
+      ],
+      "region": "US",
+      "primaryCategoryId": "dining.fast_food",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "jason's deli"
+      ],
+      "mccByChannel": {
+        "in_store": "5814"
+      }
+    },
+    {
+      "id": "mcalisters-deli",
+      "name": "McAlister's Deli",
+      "aliases": [
+        "McAlisters Deli"
+      ],
+      "region": "US",
+      "primaryCategoryId": "dining.fast_food",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "mcalister's deli"
+      ],
+      "mccByChannel": {
+        "in_store": "5814"
+      }
+    },
+    {
+      "id": "bob-evans",
+      "name": "Bob Evans",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "dining.restaurants",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "bob evans"
+      ],
+      "mccByChannel": {
+        "in_store": "5812"
+      }
+    },
+    {
+      "id": "7-brew",
+      "name": "7 Brew Coffee",
+      "aliases": [
+        "7 Brew"
+      ],
+      "region": "US",
+      "primaryCategoryId": "dining.cafes",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "7 brew"
+      ],
+      "mccByChannel": {
+        "in_store": "5814"
+      }
+    },
+    {
+      "id": "scooters-coffee",
+      "name": "Scooter's Coffee",
+      "aliases": [
+        "Scooters Coffee"
+      ],
+      "region": "US",
+      "primaryCategoryId": "dining.cafes",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "scooter's coffee"
+      ],
+      "mccByChannel": {
+        "in_store": "5814"
+      }
+    },
+    {
+      "id": "biggby-coffee",
+      "name": "Biggby Coffee",
+      "aliases": [
+        "Biggby"
+      ],
+      "region": "US",
+      "primaryCategoryId": "dining.cafes",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "biggby coffee"
+      ],
+      "mccByChannel": {
+        "in_store": "5814"
+      }
+    },
+    {
+      "id": "cabelas",
+      "name": "Cabela's",
+      "aliases": [
+        "Cabelas"
+      ],
+      "region": "US",
+      "primaryCategoryId": "shopping.sporting_goods",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "cabela's"
+      ],
+      "mccByChannel": {
+        "in_store": "5941",
+        "online": "5941"
+      }
+    },
+    {
+      "id": "fleet-farm",
+      "name": "Fleet Farm",
+      "aliases": [
+        "Mills Fleet Farm"
+      ],
+      "region": "US",
+      "primaryCategoryId": "shopping.home_improvement",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "fleet farm"
+      ],
+      "mccByChannel": {
+        "in_store": "5251"
+      }
+    },
+    {
+      "id": "daiso",
+      "name": "Daiso",
+      "aliases": [
+        "Daiso Japan"
+      ],
+      "region": "US",
+      "primaryCategoryId": "shopping.superstores",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "daiso"
+      ],
+      "mccByChannel": {
+        "in_store": "5331"
+      }
+    },
+    {
+      "id": "von-maur",
+      "name": "Von Maur",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "shopping.department",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "von maur"
+      ],
+      "mccByChannel": {
+        "in_store": "5311",
+        "online": "5311"
+      }
+    },
+    {
+      "id": "boscovs",
+      "name": "Boscov's",
+      "aliases": [
+        "Boscovs"
+      ],
+      "region": "US",
+      "primaryCategoryId": "shopping.department",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "boscov's"
+      ],
+      "mccByChannel": {
+        "in_store": "5311",
+        "online": "5311"
+      }
+    },
+    {
+      "id": "costco-pharmacy",
+      "name": "Costco Pharmacy",
+      "aliases": [],
+      "region": "US",
+      "primaryCategoryId": "health.drugstores",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa"
+        ],
+        "online": [
+          "visa",
+          "mastercard"
+        ]
+      },
+      "brandKeys": [
+        "costco pharmacy"
+      ],
+      "mccByChannel": {
+        "in_store": "5912",
+        "online": "5912"
+      },
+      "coBrandCardIds": [
+        "citi-costco-anywhere"
+      ],
+      "issuerCategoryOverrides": [
+        {
+          "issuerId": "chase",
+          "excludeFromCategories": [
+            "health.drugstores"
+          ],
+          "note": "Wholesale club pharmacies (including Costco Pharmacy) are often excluded from standalone drugstore bonus multipliers."
+        }
+      ]
+    },
+    {
+      "id": "apple-app-store",
+      "name": "Apple Services / App Store / iCloud+",
+      "aliases": [
+        "App Store",
+        "Apple Services",
+        "iCloud+",
+        "Apple Music",
+        "Apple One"
+      ],
+      "region": "US",
+      "primaryCategoryId": "entertainment.streaming",
+      "defaultChannel": "online",
+      "acceptedNetworks": {
+        "in_store": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ],
+        "online": [
+          "visa",
+          "mastercard",
+          "amex",
+          "discover"
+        ]
+      },
+      "brandKeys": [
+        "app store",
+        "apple services"
+      ],
+      "mccByChannel": {
+        "online": "5818"
       }
     }
   ]

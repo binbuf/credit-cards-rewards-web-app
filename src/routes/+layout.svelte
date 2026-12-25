@@ -171,6 +171,7 @@
 	<SettingsDrawer
 		preferences={preferencesStore.value}
 		currencies={datasetStore.catalog?.currencies ?? []}
+		categories={datasetStore.catalog?.categories ?? []}
 		manifest={datasetStore.manifest}
 		attribution={datasetStore.catalog?.buildMeta.attribution ?? []}
 		offlineReady={datasetStore.offlineReady}
@@ -181,6 +182,7 @@
 		onValuationModeChange={(mode) => preferencesStore.setValuationMode(mode)}
 		onCustomCppChange={(curId, cpp) => preferencesStore.setCustomCpp(curId, cpp)}
 		onResetCustomCpp={() => preferencesStore.resetAllCustomCpp()}
+		onRemoveSavedMerchant={(key) => preferencesStore.removeSavedMerchantCategory(key)}
 		onCheckDatasetUpdate={() => datasetStore.checkForAtomicUpdate({ force: true })}
 		onClearAllLocalData={handleClearAllLocalData}
 	/>

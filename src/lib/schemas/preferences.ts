@@ -1,10 +1,18 @@
 import { z } from 'zod';
 import {
 	CategoryIdSchema,
+	IsoDateSchema,
 	QuarterlySelectionKeySchema,
 	RotationActivationKeySchema,
 	SlugSchema
 } from './common.js';
+
+export const SavedMerchantMappingSchema = z.object({
+	label: z.string().min(1).max(120),
+	categoryId: CategoryIdSchema,
+	savedAt: IsoDateSchema
+});
+export type SavedMerchantMapping = z.infer<typeof SavedMerchantMappingSchema>;
 
 export const LocalUserPreferencesSchema = z.object({
 	schemaVersion: z.literal(1),
@@ -22,6 +30,9 @@ export const LocalUserPreferencesSchema = z.object({
 	rotationActivationByPeriod: z
 		.record(RotationActivationKeySchema, z.enum(['activated', 'unactivated']))
 		.default({}),
+	// Strictly opt-in local merchant-to-category mappings keyed by normalized merchant name.
+	// Never auto-saved from search queries; wiped atomically by "Clear All Local Data".
+	savedMerchantCategories: z.record(z.string().min(1), SavedMerchantMappingSchema).default({}),
 	theme: z.enum(['system', 'light', 'dark']).default('system')
 });
 export type LocalUserPreferences = z.infer<typeof LocalUserPreferencesSchema>;
@@ -35,5 +46,6 @@ export const DEFAULT_LOCAL_PREFERENCES: LocalUserPreferences = {
 	chosenCategoriesByCard: {},
 	chosenCategoriesByCardPeriod: {},
 	rotationActivationByPeriod: {},
+	savedMerchantCategories: {},
 	theme: 'system'
 };

@@ -53,14 +53,16 @@ Runs instantaneously on-device whenever a user types an unlisted local business 
   2. Optionally displays a non-intrusive hint: *"Searching local businesses in California? You can download the California offline pack in Offline Data."*
   3. **Hard Privacy Rule:** The app **never automatically downloads a state pack** based on a search query. Downloading a pack always requires an explicit user tap in the Pack Manager.
 
-### 1.3 Layer 3 — Optional Downloadable State Business Packs *(Committed Post-MVP Milestone)*
-- Built offline in GitHub Actions from **Overture Maps Places** (preserving source-specific `CDLA-Permissive-2.0` and `Apache-2.0` data licenses, including Foursquare contributions, with no OSM data), deduplicated against Layer 1 national chains, and hosted as static versioned files (never committed to Git and never auto-precached by the Service Worker).
-- **Explicit User Control:** Users can browse available states, **download**, **update**, or **delete** individual state packs on demand. Packs are stored in **IndexedDB** and queried entirely on-device without further search requests after download.
-- **Brand Upgrade:** If a Layer 3 POI matches a curated brand key in Layer 1 (e.g., `"Costco Wholesale, Austin TX"`), it is automatically upgraded to the curated `costco` merchant record (`confidence: 'curated'`), preserving Costco's Visa-only rule.
-- **Size & Coverage Hypotheses (To Be Benchmarked):** Preliminary estimates suggest chain-deduplicated state packs may range from hundreds of kilobytes (small states) to a few megabytes (large states), totaling roughly tens of megabytes nationwide. **All size and coverage figures are treated strictly as hypotheses until benchmarked**: Phase 5 begins by prototyping **one large state (California)** and **one small state (Wyoming or Delaware)** to measure actual compressed file size, IndexedDB load/query latency, and POI recall before scaling to all 50 states.
-- **Atomic Update Safety:** If updating an already-installed state pack fails (offline, timeout, corrupt/invalid schema), the existing cached pack in IndexedDB remains completely intact.
+### 1.3 Opt-In Device-Saved Merchant Mappings *(Phase 5)*
+- When a user encounters an unrecognized local business with a non-descriptive name (e.g., *"The Copper Kettle"*, *"The Green Door"*) or a local spot whose payment terminal codes differently than inferred, they can select the exact category in 1 tap and optionally click **"Remember on this device"**.
+- **Strict Privacy Invariants:** Mappings are **never auto-saved** when typing a search query; they are stored strictly in `localStorage` under `cardwise:v1:prefs.savedMerchantCategories` (never encoded in URLs), can be reviewed or deleted individually in Settings, and are wiped atomically by **"Clear All Local Data"**.
+- **Search Precedence:** Device-saved mappings resolve immediately after Layer 1 exact curated matches (and before Layer 2 inference / `unknown` fallback), honoring trailing city/state location stripping (so saving `"The Copper Kettle"` matches `"The Copper Kettle Austin TX"` too).
 
-### 1.4 Search Confidence Levels & Manual Corrections
+### 1.4 Optional Downloadable State Business Packs *(Deferred per ADR-0001)*
+- Evaluated via a real Wyoming (`42,354` raw → `16,439` filtered consumer rows, `162.4 KB` gzip) and California prototype on Overture Maps Places `2026-12-16.0`. Deferred in favor of higher-accuracy curated regional chains, issuer exceptions, and device-saved merchant mappings because Overture lacks verified MCCs and issuer exclusions ([ADR-0001](./adr/0001-defer-overture-state-packs.md), [ADR-0002](./adr/0002-merchant-mcc-data-sources.md)).
+- The Service Worker continues to explicitly exclude `/packs/*` from automatic precaching so future opt-in packs remain architecturally safe if ever revisited.
+
+### 1.5 Search Confidence Levels & Manual Corrections
 
 Every resolved query carries an explicit `SearchConfidence` classification surfaced clearly to the user:
 

@@ -881,11 +881,15 @@ function evaluateCardInternal(
 		const accepted = context.merchant.acceptedNetworks[netChannel];
 		if (!accepted.includes(card.network)) {
 			const channelText = netChannel === 'in_store' ? 'in-store' : 'online';
+			const ineligibleReason =
+				accepted.length === 0
+					? `${context.merchant.name} does not accept credit cards ${channelText} (debit/cash only)`
+					: `${context.merchant.name} ${channelText} only accepts ${formatNetworkList(accepted)}`;
 			return {
 				evaluation: {
 					card,
 					eligible: false,
-					ineligibleReason: `${context.merchant.name} ${channelText} only accepts ${formatNetworkList(accepted)}`,
+					ineligibleReason,
 					hasConditionalBonus: false,
 					eligibilityBadges: [],
 					isStacked: false,

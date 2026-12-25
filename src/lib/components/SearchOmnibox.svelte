@@ -1,9 +1,10 @@
 <script lang="ts">
-	import type { Category } from '$lib/schemas/index.js';
+	import type { Category, SavedMerchantMapping } from '$lib/schemas/index.js';
 	import type { LocationHint, OfflineSearchEngine, SearchResultItem } from '$lib/search/index.js';
 
 	interface Props {
 		searchEngine: OfflineSearchEngine | null;
+		savedMerchantCategories?: Record<string, SavedMerchantMapping>;
 		featuredCategories: Category[];
 		query: string;
 		activeSelection: SearchResultItem | null;
@@ -22,6 +23,7 @@
 
 	let {
 		searchEngine,
+		savedMerchantCategories = {},
 		featuredCategories,
 		query,
 		activeSelection,
@@ -39,7 +41,7 @@
 	let searchResponse = $derived.by(() => {
 		const trimmed = query.trim();
 		if (!trimmed || !searchEngine) return null;
-		return searchEngine.search(trimmed, { limit: 8 });
+		return searchEngine.search(trimmed, { limit: 8, savedMerchantCategories });
 	});
 
 	let options = $derived(searchResponse?.results ?? []);

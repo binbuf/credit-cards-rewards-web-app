@@ -307,4 +307,88 @@ describe('Layers 1–2 Offline Search Engine', () => {
 			expect(manual?.label).toBe('Acme Corp');
 		});
 	});
+
+	describe('Phase 5: Regional US chains, expanded Layer 2 inference & opt-in local saved merchants', () => {
+		it('resolves regional chains like Smith’s, Woodman’s, Kwik Trip, FasTrak, and US Mobile as curated', () => {
+			const smiths = searchEngine.search("Smith's");
+			expect(smiths.primaryResult?.confidence).toBe('curated');
+			expect(smiths.primaryResult?.merchant?.id).toBe('smiths-food-and-drug');
+			expect(smiths.primaryResult?.categoryId).toBe('groceries.supermarkets');
+
+			const woodmans = searchEngine.search("Woodman's");
+			expect(woodmans.primaryResult?.merchant?.id).toBe('woodmans-markets');
+			expect(woodmans.primaryResult?.merchant?.acceptedNetworks.in_store).toEqual(['discover']);
+
+			const winco = searchEngine.search('WinCo');
+			expect(winco.primaryResult?.merchant?.id).toBe('winco-foods');
+			expect(winco.primaryResult?.merchant?.acceptedNetworks.in_store).toEqual([]);
+
+			const kwikTrip = searchEngine.search('Kwik Trip');
+			expect(kwikTrip.primaryResult?.merchant?.id).toBe('kwik-trip');
+			expect(kwikTrip.primaryResult?.categoryId).toBe('gas.stations');
+
+			const fastrak = searchEngine.search('FasTrak');
+			expect(fastrak.primaryResult?.merchant?.id).toBe('fastrak');
+			expect(fastrak.primaryResult?.categoryId).toBe('travel.transit');
+
+			const usMobile = searchEngine.search('US Mobile');
+			expect(usMobile.primaryResult?.merchant?.id).toBe('us-mobile');
+			expect(usMobile.primaryResult?.categoryId).toBe('bills.telecom.phone');
+		});
+
+		it('infers expanded local business categories cleanly via Layer 2 keyword rules', () => {
+			const carniceria = searchEngine.search('La Carniceria Austin');
+			expect(carniceria.primaryResult?.confidence).toBe('inferred');
+			expect(carniceria.primaryResult?.categoryId).toBe('groceries.supermarkets');
+
+			const bakehouse = searchEngine.search('Blue Star Bakehouse');
+			expect(bakehouse.primaryResult?.confidence).toBe('inferred');
+			expect(bakehouse.primaryResult?.categoryId).toBe('dining.cafes');
+
+			const bouldering = searchEngine.search('Summit Bouldering');
+			expect(bouldering.primaryResult?.confidence).toBe('inferred');
+			expect(bouldering.primaryResult?.categoryId).toBe('entertainment.fitness');
+		});
+
+		it('resolves opt-in device-saved merchant mappings before Layer 2 or unknown fallback', () => {
+			// Before saving: opaque local name is unknown
+			const before = searchEngine.search('The Copper Kettle');
+			expect(before.primaryResult?.confidence).toBe('unknown');
+
+			const savedMerchantCategories = {
+				'the copper kettle': {
+					label: 'The Copper Kettle',
+					categoryId: 'dining.restaurants',
+					savedAt: '2026-12-24'
+				},
+				'green door coffee': {
+					label: 'Green Door Coffee',
+					categoryId: 'dining.bars',
+					savedAt: '2026-12-24'
+				}
+			};
+
+			// Exact match
+			const afterExact = searchEngine.search('The Copper Kettle', { savedMerchantCategories });
+			expect(afterExact.primaryResult?.kind).toBe('saved_merchant');
+			expect(afterExact.primaryResult?.confidence).toBe('curated');
+			expect(afterExact.primaryResult?.categoryId).toBe('dining.restaurants');
+			expect(afterExact.primaryResult?.savedMerchantKey).toBe('the copper kettle');
+
+			// With trailing US city/state suffix
+			const afterWithCity = searchEngine.search('The Copper Kettle Austin TX', {
+				savedMerchantCategories
+			});
+			expect(afterWithCity.primaryResult?.kind).toBe('saved_merchant');
+			expect(afterWithCity.primaryResult?.categoryId).toBe('dining.restaurants');
+			expect(afterWithCity.locationHint?.stateCode).toBe('TX');
+
+			// Overrides Layer 2 keyword guess when local merchant codes differently
+			const overrideKeyword = searchEngine.search('Green Door Coffee', {
+				savedMerchantCategories
+			});
+			expect(overrideKeyword.primaryResult?.kind).toBe('saved_merchant');
+			expect(overrideKeyword.primaryResult?.categoryId).toBe('dining.bars');
+		});
+	});
 });

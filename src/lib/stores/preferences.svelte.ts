@@ -9,6 +9,7 @@ import {
 	type LocalUserPreferences
 } from '$lib/schemas/index.js';
 import { PREFS_STORAGE_KEY } from '$lib/offline/clear-local-data.js';
+import { normalizeSearchText } from '$lib/search/keyword-classifier.js';
 import { getLocalIsoDate } from '$lib/utils/format.js';
 
 export interface PreviousQuarterChoices {
@@ -26,6 +27,7 @@ function cloneDefaults(): LocalUserPreferences {
 		chosenCategoriesByCard: {},
 		chosenCategoriesByCardPeriod: {},
 		rotationActivationByPeriod: {},
+		savedMerchantCategories: {},
 		theme: 'system'
 	};
 }
@@ -312,6 +314,44 @@ class PreferencesStore {
 	): 'unknown' | 'activated' | 'unactivated' {
 		const key = `${cardId}:${scheduleId}:${periodId}`;
 		return this.value.rotationActivationByPeriod[key] ?? 'unknown';
+	}
+
+	/**
+	 * Explicitly saves a local-only merchant-to-category mapping on this device (strictly opt-in).
+	 * Returns the normalized storage key, or null if the label is empty.
+	 */
+	saveMerchantCategory(
+		label: string,
+		categoryId: string,
+		referenceDate: string = getLocalIsoDate()
+	): string | null {
+		const cleanLabel = label.trim().slice(0, 120);
+		const key = normalizeSearchText(cleanLabel);
+		if (!key) return null;
+		this.value = {
+			...this.value,
+			savedMerchantCategories: {
+				...this.value.savedMerchantCategories,
+				[key]: {
+					label: cleanLabel,
+					categoryId,
+					savedAt: referenceDate
+				}
+			}
+		};
+		this.persist();
+		return key;
+	}
+
+	removeSavedMerchantCategory(normalizedKey: string): void {
+		if (!this.value.savedMerchantCategories[normalizedKey]) return;
+		const next = { ...this.value.savedMerchantCategories };
+		delete next[normalizedKey];
+		this.value = {
+			...this.value,
+			savedMerchantCategories: next
+		};
+		this.persist();
 	}
 
 	setTheme(theme: LocalUserPreferences['theme']): void {

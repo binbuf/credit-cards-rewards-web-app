@@ -8,7 +8,9 @@
         "bistro", "trattoria", "osteria", "diner", "grill", "kitchen", "eatery",
         "restaurant", "noodle", "pho", "curry", "bbq", "barbecue", "smokehouse",
         "seafood", "oyster", "dim sum", "izakaya", "cantina", "brasserie", "chophouse",
-        "thai", "hibachi", "tapas", "gastropub", "pancake"
+        "thai", "hibachi", "tapas", "gastropub", "pancake", "dumpling", "kebab",
+        "kabob", "teriyaki", "teppanyaki", "rotisserie", "creperie", "supper club",
+        "taphouse", "taverna", "trattoria", "pupuseria", "churrascaria"
       ],
       "excludePatterns": ["frozen pizza", "grocery", "supermarket", "kitchen supply"],
       "priority": 75
@@ -28,7 +30,8 @@
       "patterns": [
         "coffee", "cafe", "espresso", "roasters", "roastery", "bakery", "patisserie",
         "bagel", "bagels", "donut", "donuts", "doughnut", "boba", "bubble tea",
-        "gelato", "ice cream", "creamery", "yogurt", "smoothie", "juice bar", "tea house"
+        "gelato", "ice cream", "creamery", "yogurt", "smoothie", "juice bar", "tea house",
+        "bakeshop", "bakehouse", "cupcake", "cupcakes", "chocolatier", "macaron", "matcha"
       ],
       "priority": 80
     },
@@ -37,7 +40,8 @@
       "categoryId": "dining.bars",
       "patterns": [
         "bar", "pub", "tavern", "brewery", "brewing", "taproom", "alehouse",
-        "cocktail", "saloon", "speakeasy", "wine bar", "beer garden", "nightclub"
+        "cocktail", "saloon", "speakeasy", "wine bar", "beer garden", "nightclub",
+        "cidery", "winery", "meadery", "distillery", "biergarten"
       ],
       "excludePatterns": ["juice bar", "salad bar", "candy bar", "protein bar"],
       "priority": 72
@@ -48,7 +52,8 @@
       "patterns": [
         "grocery", "groceries", "supermarket", "grocer", "produce", "farmers market",
         "butcher", "meat market", "fish market", "food mart", "natural foods", "co-op market",
-        "organic market", "asian market", "mercado", "supermercado"
+        "organic market", "asian market", "mercado", "supermercado", "carniceria",
+        "mercadito", "farmstand", "cheese shop", "food co-op", "food coop", "bodega"
       ],
       "excludePatterns": ["flea market", "stock market"],
       "priority": 82
@@ -77,7 +82,7 @@
     {
       "id": "kw-drugstores",
       "categoryId": "health.drugstores",
-      "patterns": ["pharmacy", "drugstore", "apothecary", "rx", "chemist"],
+      "patterns": ["pharmacy", "drugstore", "apothecary", "rx", "chemist", "compounding"],
       "priority": 88
     },
     {
@@ -189,7 +194,8 @@
       "patterns": [
         "cinema", "movie theater", "theaters", "amphitheater", "concert hall",
         "symphony", "museum", "aquarium", "zoo", "bowling", "arcade", "amusement park",
-        "water park", "stadium", "arena", "comedy club"
+        "water park", "stadium", "arena", "comedy club", "playhouse", "mini golf",
+        "escape room", "botanical garden", "planetarium"
       ],
       "priority": 80
     },
@@ -198,7 +204,8 @@
       "categoryId": "entertainment.fitness",
       "patterns": [
         "gym", "fitness", "yoga", "pilates", "crossfit", "athletic club",
-        "health club", "climbing gym", "boxing gym", "spin studio", "barre"
+        "health club", "climbing gym", "boxing gym", "spin studio", "barre",
+        "martial arts", "jiu jitsu", "bouldering"
       ],
       "priority": 82
     },
@@ -237,7 +244,8 @@
       "categoryId": "auto",
       "patterns": [
         "auto repair", "mechanic", "oil change", "tire", "tires", "car wash",
-        "auto body", "collision", "auto parts", "smog check", "muffler", "brake"
+        "auto body", "collision", "auto parts", "smog check", "muffler", "brake",
+        "transmission", "detailing", "towing", "lube", "alignment"
       ],
       "priority": 82
     }

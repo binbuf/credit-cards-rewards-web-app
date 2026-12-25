@@ -350,6 +350,17 @@ export interface LocalUserPreferences {
   // Optional local-only confirmation per "<cardId>:<scheduleId>:<periodId>"; omitted key means "unknown"
   // Includes cardId so cards sharing a rotational schedule (e.g. Freedom Flex & legacy Freedom) never leak activation state.
   rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
+  // Optional opt-in local merchant-to-category overrides keyed by normalized merchant name.
+  // Never auto-saved from search queries; only written on explicit "Remember on this device" tap
+  // and wiped atomically by "Clear All Local Data".
+  savedMerchantCategories: Record<
+    string,
+    {
+      label: string;                 // Display label: "The Copper Kettle"
+      categoryId: string;            // Canonical Category.id: "dining.restaurants"
+      savedAt: string;               // ISO-8601 date "YYYY-MM-DD"
+    }
+  >;
   theme: 'system' | 'light' | 'dark';
 }
 ```

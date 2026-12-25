@@ -26,8 +26,8 @@ export const MerchantSchema = z.object({
 	defaultChannel: PurchaseChannelSchema.optional(),
 	mccByChannel: z.record(PurchaseChannelSchema, MccCodeSchema).optional(),
 	acceptedNetworks: z.object({
-		in_store: z.array(PaymentNetworkSchema).min(1),
-		online: z.array(PaymentNetworkSchema).min(1)
+		in_store: z.array(PaymentNetworkSchema),
+		online: z.array(PaymentNetworkSchema)
 	}),
 	issuerCategoryOverrides: z.array(IssuerCategoryOverrideSchema).optional(),
 	brandKeys: z.array(z.string().min(2)).optional(),

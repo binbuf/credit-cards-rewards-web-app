@@ -135,15 +135,13 @@ Accessible from the header **`Wallet`** and **`⚙ Settings & Offline Data`** dr
 - For user-selectable category cards in the user's wallet (e.g., *BofA Customized Cash*, *US Bank Cash+*), allows choosing their active bonus categories. Quarterly-enrollment cards (*US Bank Cash+*) scope selections to the active calendar quarter (`<cardId>:<YYYY-Q[1-4]>`) and display an explicit expiration notice with a one-tap reconfirmation control when a new quarter begins (including when a suspended tab resumes across midnight).
 - Explicit reassurance notice: *"Only card names and preferences are saved on this device. Never enter card numbers."*
 
-### 4.2 Offline Data & State Pack Manager *(Layer 3 — Post-MVP Milestone)*
-- Shows current cached rewards catalog version, last updated timestamp, and offline readiness status (`Ready Offline ✓`).
-- **Individual State Pack Controls:** Searchable list of US states showing benchmarked compressed download size and installed status, with explicit per-state actions:
-  - **`Download`** (user-initiated only; never triggered automatically by a search)
-  - **`Update`** (shown only when a newer pack version is available; preserves existing cached pack if download/validation fails)
-  - **`Delete`** (immediately frees IndexedDB storage for that state)
+### 4.2 Offline Data, Saved Local Merchants & Attribution
+- Shows current cached rewards catalog version, last updated timestamp, and offline readiness status (`Ready Offline ✓`), plus a manual `"Check for Dataset Updates"` control with atomic SHA-256 + MiniSearch verification.
+- **Saved Local Merchants (Opt-In, Device-Only):** Lists any merchant-to-category overrides the user explicitly chose to remember on this device (e.g., *"The Copper Kettle → Sit-Down Restaurants"*), with one-tap removal (`Delete`) and clear notice that search queries are **never** auto-saved.
+- **Optional State Business Packs *(Deferred per [ADR-0001](./adr/0001-defer-overture-state-packs.md))*:** Retains transparent documentation that Overture state packs are deferred in favor of higher-accuracy curated regional chains, issuer exceptions, and device-saved overrides (and remain excluded from automatic Service Worker precaching).
 - **Attribution & Privacy Notice:**
-  - Displays the honest privacy guarantee: *"Searches, purchase calculations, and wallet information remain entirely on your device. No financial accounts, tracking, or personal information are required."* (plus a concise note that GitHub Pages logs visitor IP addresses and optional state pack downloads request that state's file from GitHub's CDN).
-  - Displays required **Overture Maps Foundation (Places)** source-specific licensing and attribution—preserving both **`CDLA-Permissive-2.0`** and **`Apache-2.0`** data licenses (including contributing sources such as Foursquare) with links to [Overture Places documentation](https://docs.overturemaps.org/guides/places/) and [Overture attribution guidelines](https://docs.overturemaps.org/attribution/) (and separate OSM `ODbL 1.0` attribution only if separately sourced OSM data is ever included).
+  - Displays the honest privacy guarantee: *"Searches, purchase calculations, and wallet information remain entirely on your device. No financial accounts, tracking, or personal information are required."* (plus a concise note that GitHub Pages logs visitor IP addresses at the CDN layer).
+  - Displays official issuer terms attribution (and preserves Overture Maps Foundation source-specific licensing notes if state packs are ever revisited).
 
 ### 4.3 Single "Clear All Local Data" Action
 - Prominent, clearly labeled button inside Settings: **`Clear All Local Data`**.

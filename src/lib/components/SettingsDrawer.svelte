@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type {
 		AttributionSource,
+		Category,
 		DatasetManifest,
 		LocalUserPreferences,
 		RewardCurrency
@@ -11,6 +12,7 @@
 	interface Props {
 		preferences: LocalUserPreferences;
 		currencies: RewardCurrency[];
+		categories: Category[];
 		manifest: DatasetManifest | null;
 		attribution: AttributionSource[];
 		offlineReady: boolean;
@@ -21,6 +23,7 @@
 		onValuationModeChange: (mode: 'cash' | 'travel') => void;
 		onCustomCppChange: (currencyId: string, cpp: number | null) => void;
 		onResetCustomCpp: () => void;
+		onRemoveSavedMerchant: (normalizedKey: string) => void;
 		onCheckDatasetUpdate: () => Promise<void>;
 		onClearAllLocalData: () => Promise<void>;
 	}
@@ -28,6 +31,7 @@
 	let {
 		preferences,
 		currencies,
+		categories,
 		manifest,
 		attribution,
 		offlineReady,
@@ -38,9 +42,22 @@
 		onValuationModeChange,
 		onCustomCppChange,
 		onResetCustomCpp,
+		onRemoveSavedMerchant,
 		onCheckDatasetUpdate,
 		onClearAllLocalData
 	}: Props = $props();
+
+	let categoryNameById = $derived(new Map(categories.map((c) => [c.id, c.name])));
+	let savedMerchantEntries = $derived(
+		Object.entries(preferences.savedMerchantCategories ?? {})
+			.map(([key, mapping]) => ({
+				key,
+				label: mapping.label,
+				categoryName: categoryNameById.get(mapping.categoryId) ?? mapping.categoryId,
+				savedAt: mapping.savedAt
+			}))
+			.sort((a, b) => a.label.localeCompare(b.label))
+	);
 
 	let confirmingClear = $state(false);
 	let clearCompletedMessage = $state<string | null>(null);
@@ -280,55 +297,71 @@
 				</p>
 			</section>
 
-			<!-- Layer 3 State Packs & Attribution -->
+			<!-- Opt-In Saved Local Merchants (Device-Only) -->
+			<section class="space-y-3 rounded-2xl border border-slate-200 p-4 text-xs dark:border-slate-800">
+				<div class="flex items-center justify-between gap-2">
+					<h3 class="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+						Saved Local Merchants ({savedMerchantEntries.length})
+					</h3>
+				</div>
+				<p class="text-slate-600 dark:text-slate-400">
+					Optional merchant-to-category overrides you explicitly chose to remember on this device.
+					Searches are <strong>never</strong> auto-saved, and all entries are removed by Clear All
+					Local Data.
+				</p>
+				{#if savedMerchantEntries.length === 0}
+					<p class="rounded-xl bg-slate-50 px-3 py-2 text-[11px] text-slate-600 dark:bg-slate-950 dark:text-slate-400">
+						No local merchants saved yet. After classifying any unlisted business, tap
+						<strong>Remember on this device</strong> to save it locally.
+					</p>
+				{:else}
+					<ul class="space-y-2">
+						{#each savedMerchantEntries as item (item.key)}
+							<li
+								class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/70"
+							>
+								<div class="min-w-0">
+									<p class="truncate font-semibold text-slate-900 dark:text-white">
+										{item.label}
+									</p>
+									<p class="truncate text-[11px] text-slate-600 dark:text-slate-400">
+										{item.categoryName} · Saved {item.savedAt}
+									</p>
+								</div>
+								<button
+									type="button"
+									onclick={() => onRemoveSavedMerchant(item.key)}
+									class="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-rose-300 bg-white px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950/50"
+								>
+									Delete
+								</button>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</section>
+
+			<!-- Data Provenance, Attribution & Deferred State Packs Note -->
 			<section class="space-y-2.5 rounded-2xl border border-slate-200 p-4 text-xs dark:border-slate-800">
 				<h3 class="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-					Optional Offline State Packs & Attribution
+					Data Provenance &amp; Attribution
 				</h3>
 				<p class="text-slate-600 dark:text-slate-400">
-					Optional state-level local business packs (Layer 3) are planned as a post-MVP milestone.
-					State packs are <strong>never</strong> automatically downloaded on search and are excluded
-					from automatic Service Worker precaching.
+					CardWise prioritizes verified US regional chains, merchant-specific issuer exclusions, and
+					opt-in local merchant mappings over unverified POI directories. Optional Overture Maps
+					state packs are deferred (and remain excluded from automatic Service Worker precaching).
 				</p>
-				<div class="space-y-1.5 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600 dark:bg-slate-950 dark:text-slate-400">
-					<p class="font-semibold text-slate-800 dark:text-slate-200">
-						Geospatial & Data Attribution
-					</p>
-					<p>
-						Future state packs source Places data from Overture Maps Foundation using source-specific
-						permissive licenses (<strong>CDLA-Permissive-2.0</strong> and <strong>Apache-2.0</strong>,
-						including contributing sources such as Foursquare) with no OpenStreetMap data.
-					</p>
-					<div class="flex flex-wrap gap-3 pt-1">
-						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- External docs link -->
-						<a
-							href="https://docs.overturemaps.org/guides/places/"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="font-semibold text-sky-700 underline dark:text-sky-400"
-						>
-							Overture Places Docs ↗
-						</a>
-						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- External docs link -->
-						<a
-							href="https://docs.overturemaps.org/attribution/"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="font-semibold text-sky-700 underline dark:text-sky-400"
-						>
-							Overture Attribution ↗
-						</a>
-					</div>
-					{#if attribution.length > 0}
-						<ul class="mt-2 space-y-1 border-t border-slate-200 pt-2 dark:border-slate-800">
+				{#if attribution.length > 0}
+					<div class="space-y-1.5 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600 dark:bg-slate-950 dark:text-slate-400">
+						<ul class="space-y-1">
 							{#each attribution as src (src.name + src.license)}
 								<li>
 									<strong>{src.name}</strong> ({src.license})
 								</li>
 							{/each}
 						</ul>
-					{/if}
-				</div>
+					</div>
+				{/if}
 			</section>
 
 			<!-- Honest Privacy Guarantee -->

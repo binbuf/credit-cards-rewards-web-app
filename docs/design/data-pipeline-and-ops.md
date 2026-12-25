@@ -111,7 +111,10 @@ Issuer pages occasionally change HTML structure or block automated HTTP clients 
 
 ---
 
-## 4. Layer 3 State Packs & GitHub Pages Hosting Limits *(Post-MVP)*
+## 4. Layer 3 State Packs & GitHub Pages Hosting Limits *(Deferred per ADR-0001)*
+
+> [!NOTE]
+> **Status — Deferred ([ADR-0001](./adr/0001-defer-overture-state-packs.md)):** After prototyping real Overture Maps Places (`2026-12-16.0`) extracts on Wyoming (`42,354` raw → `16,439` filtered consumer rows, `162.4 KB` gzip) and California, nationwide state business packs were deferred in favor of curated regional chains, merchant-specific issuer exceptions, smarter Layer 2 inference, and opt-in device-saved merchant mappings. The hosting guardrails below remain documented if Layer 3 is revisited in the future.
 
 GitHub Pages enforces a **1 GB published-site limit** and a **100 GB monthly soft bandwidth limit** ([GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). Our architecture accounts for both explicitly:
 

@@ -9,7 +9,7 @@ export interface LocationHint {
 
 export interface SearchResultItem {
 	id: string;
-	kind: 'category' | 'merchant' | 'inferred' | 'unknown';
+	kind: 'category' | 'merchant' | 'saved_merchant' | 'inferred' | 'unknown';
 	confidence: SearchConfidence;
 	label: string;
 	subtitle: string;
@@ -19,6 +19,8 @@ export interface SearchResultItem {
 	matchedMcc?: string;
 	matchedKeywordRuleId?: string;
 	matchedKeywordPattern?: string;
+	/** Present when this result was resolved from a user-saved local merchant mapping. */
+	savedMerchantKey?: string;
 	score: number;
 }
 

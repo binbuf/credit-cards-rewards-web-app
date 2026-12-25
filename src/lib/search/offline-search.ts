@@ -1,5 +1,11 @@
 import MiniSearch from 'minisearch';
-import type { Category, CompiledCatalog, Gazetteer, Merchant } from '$lib/schemas/index.js';
+import type {
+	Category,
+	CompiledCatalog,
+	Gazetteer,
+	Merchant,
+	SavedMerchantMapping
+} from '$lib/schemas/index.js';
 import { buildGazetteerIndex, extractLocationHint, type GazetteerIndex } from './gazetteer.js';
 import { SEARCH_INDEX_OPTIONS, type SearchIndexDocument } from './index-config.js';
 import { classifyByKeywords, normalizeSearchText } from './keyword-classifier.js';
@@ -139,13 +145,19 @@ interface InternalLayer1Item {
 	exactMatch: boolean;
 }
 
+export interface OfflineSearchOptions {
+	limit?: number;
+	/** Optional opt-in local merchant-to-category overrides from localStorage. */
+	savedMerchantCategories?: Record<string, SavedMerchantMapping>;
+}
+
 export interface OfflineSearchEngine {
-	search(rawQuery: string, options?: { limit?: number }): SearchResponse;
+	search(rawQuery: string, options?: OfflineSearchOptions): SearchResponse;
 	getCategory(categoryId: string): Category | undefined;
 	getMerchant(merchantId: string): Merchant | undefined;
 	createManualCategorySelection(
 		categoryId: string,
-		options?: { label?: string; merchant?: Merchant }
+		options?: { label?: string; merchant?: Merchant; savedMerchantKey?: string }
 	): SearchResultItem | undefined;
 }
 
@@ -392,9 +404,53 @@ export function createOfflineSearchEngine(params: {
 		};
 	}
 
-	function search(rawQuery: string, options?: { limit?: number }): SearchResponse {
+	function querySavedMerchants(
+		queryText: string,
+		savedMap: Record<string, SavedMerchantMapping> | undefined,
+		limit: number
+	): SearchResultItem[] {
+		if (!savedMap) return [];
+		const entries = Object.entries(savedMap);
+		if (entries.length === 0) return [];
+		const normQuery = normalizeSearchText(queryText);
+		const queryTokens = tokenizeSignificant(queryText);
+		if (!normQuery || queryTokens.length === 0) return [];
+
+		const matches: SearchResultItem[] = [];
+		for (const [savedKey, mapping] of entries) {
+			const category = categoryById.get(mapping.categoryId);
+			if (!category) continue;
+			const normSaved = normalizeSearchText(savedKey);
+			if (!normSaved) continue;
+
+			const exact = normSaved === normQuery;
+			const prefix = !exact && normSaved.startsWith(normQuery) && normQuery.length >= 2;
+			const coverage = exact || prefix ? 1 : computeTokenCoverage(queryTokens, [mapping.label, savedKey]);
+			const minCoverage = queryTokens.length <= 2 ? 1.0 : 0.75;
+			if (!exact && !prefix && coverage < minCoverage) continue;
+
+			const score = exact ? 950 : prefix ? 600 : Math.round(350 + coverage * 100);
+			matches.push({
+				id: `saved:${savedKey}`,
+				kind: 'saved_merchant',
+				confidence: 'curated',
+				label: mapping.label,
+				subtitle: `Saved on device · ${category.name}`,
+				categoryId: category.id,
+				category,
+				savedMerchantKey: savedKey,
+				score
+			});
+		}
+
+		matches.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
+		return matches.slice(0, limit);
+	}
+
+	function search(rawQuery: string, options?: OfflineSearchOptions): SearchResponse {
 		const query = rawQuery.trim();
 		const limit = options?.limit ?? 8;
+		const savedMerchantCategories = options?.savedMerchantCategories;
 
 		if (!query) {
 			return {
@@ -435,9 +491,21 @@ export function createOfflineSearchEngine(params: {
 			}
 		}
 
-		// 2. Check full raw query against Layer 1 BEFORE location extraction so exact category
-		//    aliases (e.g., "mobile plan", "groceries") and curated brand names containing US
-		//    states/cities (e.g., "Alaska Airlines", "Texas Roadhouse") are preserved verbatim!
+		// 2a. Check opt-in device-saved merchant mappings for exact raw match first
+		const directSaved = querySavedMerchants(query, savedMerchantCategories, limit);
+		if (directSaved.some((s) => s.score >= 950)) {
+			return {
+				query,
+				cleanedQuery: query,
+				results: directSaved,
+				primaryResult: directSaved[0],
+				hasCuratedMatch: true
+			};
+		}
+
+		// 2b. Check full raw query against Layer 1 BEFORE location extraction so exact category
+		//     aliases (e.g., "mobile plan", "groceries") and curated brand names containing US
+		//     states/cities (e.g., "Alaska Airlines", "Texas Roadhouse") are preserved verbatim!
 		const directLayer1 = queryLayer1(query, limit);
 		const hasDirectExactCurated = directLayer1.some((entry) => entry.exactMatch);
 		const hasDirectStrongMerchant = directLayer1.some(
@@ -470,7 +538,24 @@ export function createOfflineSearchEngine(params: {
 			cleanedQuery = extracted.strippedQuery;
 		}
 
-		// 4. Layer 1 search on cleanedQuery (or reuse directLayer1 when query unchanged)
+		// 4a. Check opt-in device-saved merchant mappings (honoring stripped city/state suffix)
+		const savedTarget = cleanedQuery || query;
+		const savedHits =
+			savedTarget === query
+				? directSaved
+				: querySavedMerchants(savedTarget, savedMerchantCategories, limit);
+		if (savedHits.length > 0) {
+			return {
+				query,
+				cleanedQuery: savedTarget,
+				results: savedHits,
+				primaryResult: savedHits[0],
+				...(locationHint ? { locationHint } : {}),
+				hasCuratedMatch: true
+			};
+		}
+
+		// 4b. Layer 1 search on cleanedQuery (or reuse directLayer1 when query unchanged)
 		const layer1Entries =
 			cleanedQuery === query
 				? directLayer1
@@ -548,20 +633,24 @@ export function createOfflineSearchEngine(params: {
 
 	function createManualCategorySelection(
 		categoryId: string,
-		options?: { label?: string; merchant?: Merchant }
+		options?: { label?: string; merchant?: Merchant; savedMerchantKey?: string }
 	): SearchResultItem | undefined {
 		const category = categoryById.get(categoryId);
 		if (!category) return undefined;
 		const label = options?.label?.trim() || category.name;
+		const isCustomLocalLabel = Boolean(options?.label && !options?.merchant && label !== category.name);
 		return {
-			id: `manual:${category.id}`,
-			kind: 'category',
+			id: options?.savedMerchantKey ? `saved:${options.savedMerchantKey}` : `manual:${category.id}`,
+			kind: options?.savedMerchantKey ? 'saved_merchant' : isCustomLocalLabel ? 'inferred' : 'category',
 			confidence: 'curated',
 			label,
-			subtitle: `Selected category · ${category.name}`,
+			subtitle: options?.savedMerchantKey
+				? `Saved on device · ${category.name}`
+				: `Selected category · ${category.name}`,
 			categoryId: category.id,
 			category,
 			...(options?.merchant ? { merchant: options.merchant } : {}),
+			...(options?.savedMerchantKey ? { savedMerchantKey: options.savedMerchantKey } : {}),
 			score: 1000
 		};
 	}

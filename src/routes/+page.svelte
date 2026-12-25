@@ -145,6 +145,46 @@
 		}
 	}
 
+	function handleSaveMerchantCategory(label: string, categoryId: string): void {
+		const savedKey = preferencesStore.saveMerchantCategory(
+			label,
+			categoryId,
+			sessionStore.referenceDate
+		);
+		if (savedKey && activeSearchEngine && sessionStore.activeSelection) {
+			const updated = activeSearchEngine.createManualCategorySelection(categoryId, {
+				label,
+				savedMerchantKey: savedKey
+			});
+			if (updated) {
+				sessionStore.setSelection(updated, {
+					locationHint: sessionStore.activeLocationHint,
+					suggestedSubcategories: []
+				});
+			}
+		}
+	}
+
+	function handleRemoveSavedMerchantCategory(normalizedKey: string): void {
+		preferencesStore.removeSavedMerchantCategory(normalizedKey);
+		if (
+			sessionStore.activeSelection &&
+			sessionStore.activeSelection.savedMerchantKey === normalizedKey &&
+			activeSearchEngine
+		) {
+			const updated = activeSearchEngine.createManualCategorySelection(
+				sessionStore.activeSelection.categoryId,
+				{ label: sessionStore.activeSelection.label }
+			);
+			if (updated) {
+				sessionStore.setSelection(updated, {
+					locationHint: sessionStore.activeLocationHint,
+					suggestedSubcategories: []
+				});
+			}
+		}
+	}
+
 	function handleOpenCardSheet(card: CreditCard, event?: MouseEvent): void {
 		if (event) {
 			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -194,6 +234,7 @@
 			<div class="space-y-3">
 				<SearchOmnibox
 					searchEngine={activeSearchEngine}
+					savedMerchantCategories={preferencesStore.value.savedMerchantCategories}
 					{featuredCategories}
 					query={sessionStore.query}
 					activeSelection={sessionStore.activeSelection}
@@ -234,6 +275,7 @@
 			{evaluationResult}
 			categories={activeCatalog.categories}
 			currencyById={activeIndexes.currencyById}
+			savedMerchantCategories={preferencesStore.value.savedMerchantCategories}
 			walletOnly={sessionStore.walletOnly}
 			walletCount={preferencesStore.value.walletCardIds.length}
 			itemCostUsd={sessionStore.itemCostUsd}
@@ -247,6 +289,8 @@
 					suggestedSubcategories: sessionStore.suggestedSubcategories
 				})}
 			onOverrideCategory={handleOverrideCategory}
+			onSaveMerchantCategory={handleSaveMerchantCategory}
+			onRemoveSavedMerchantCategory={handleRemoveSavedMerchantCategory}
 			onToggleWallet={(cardId) => preferencesStore.toggleWalletCard(cardId)}
 			onOpenCard={handleOpenCardSheet}
 			onSetRotationActivation={(cardId, schedId, perId, state) =>

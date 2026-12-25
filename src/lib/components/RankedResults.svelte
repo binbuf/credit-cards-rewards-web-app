@@ -2,8 +2,13 @@
 	import { resolve } from '$app/paths';
 	import type { CardEvaluation, EvaluationResult } from '$lib/engine/index.js';
 	import { formatNetworkList, formatShortIsoDate } from '$lib/engine/index.js';
-	import type { Category, CreditCard, RewardCurrency } from '$lib/schemas/index.js';
-	import type { LocationHint, SearchResultItem } from '$lib/search/index.js';
+	import type {
+		Category,
+		CreditCard,
+		RewardCurrency,
+		SavedMerchantMapping
+	} from '$lib/schemas/index.js';
+	import { normalizeSearchText, type LocationHint, type SearchResultItem } from '$lib/search/index.js';
 	import { formatCurrencyUsd, formatRateWithUnit, formatReturnPct } from '$lib/utils/format.js';
 	import CreditCardVisual from './CreditCardVisual.svelte';
 
@@ -12,6 +17,7 @@
 		evaluationResult: EvaluationResult;
 		categories: Category[];
 		currencyById: Map<string, RewardCurrency>;
+		savedMerchantCategories?: Record<string, SavedMerchantMapping>;
 		walletOnly: boolean;
 		walletCount: number;
 		itemCostUsd: number | undefined;
@@ -21,6 +27,8 @@
 		suggestedSubcategories: SearchResultItem[];
 		onSelectSubcategory: (item: SearchResultItem) => void;
 		onOverrideCategory: (categoryId: string) => void;
+		onSaveMerchantCategory?: (label: string, categoryId: string) => void;
+		onRemoveSavedMerchantCategory?: (normalizedKey: string) => void;
 		onToggleWallet: (cardId: string) => void;
 		onOpenCard: (card: CreditCard, event?: MouseEvent) => void;
 		onSetRotationActivation: (
@@ -41,6 +49,7 @@
 		evaluationResult,
 		categories,
 		currencyById,
+		savedMerchantCategories = {},
 		walletOnly,
 		walletCount,
 		itemCostUsd,
@@ -50,6 +59,8 @@
 		suggestedSubcategories,
 		onSelectSubcategory,
 		onOverrideCategory,
+		onSaveMerchantCategory,
+		onRemoveSavedMerchantCategory,
 		onToggleWallet,
 		onOpenCard,
 		onSetRotationActivation,
@@ -94,8 +105,37 @@
 				: m.acceptedNetworks.in_store;
 		if (!accepted || accepted.length >= 4) return null;
 		const where = channel === 'online' || channel === 'in_app' ? 'online' : 'in-store';
+		if (accepted.length === 0) {
+			return `${m.name} does not accept credit cards ${where} (debit/cash only).`;
+		}
 		return `${m.name} accepts ${formatNetworkList(accepted)} only ${where}.`;
 	});
+
+	let merchantExceptionNotes = $derived(
+		selection.merchant?.issuerCategoryOverrides?.map((o) => o.note) ?? []
+	);
+
+	let normalizedLocalMerchantKey = $derived(
+		!selection.merchant && selection.kind !== 'category'
+			? normalizeSearchText(selection.label)
+			: ''
+	);
+
+	let existingSavedMapping = $derived(
+		normalizedLocalMerchantKey ? savedMerchantCategories[normalizedLocalMerchantKey] : undefined
+	);
+
+	let isSavedExactMatch = $derived(
+		Boolean(existingSavedMapping && existingSavedMapping.categoryId === selection.categoryId)
+	);
+
+	let canRememberLocalMerchant = $derived(
+		Boolean(
+			onSaveMerchantCategory &&
+				normalizedLocalMerchantKey &&
+				selection.confidence !== 'unknown'
+		)
+	);
 
 	let filteredPickerCategories = $derived.by(() => {
 		const term = categoryPickerFilter.trim().toLowerCase();
@@ -159,7 +199,9 @@
 								? 'bg-sky-700 text-white dark:bg-sky-500 dark:text-slate-950'
 								: 'bg-amber-800 text-white dark:bg-amber-400 dark:text-slate-950'}"
 					>
-						{#if selection.confidence === 'curated'}
+						{#if selection.kind === 'saved_merchant'}
+							✓ Saved on Device
+						{:else if selection.confidence === 'curated'}
 							✓ Curated
 						{:else if selection.confidence === 'inferred'}
 							✦ Inferred
@@ -197,9 +239,36 @@
 						{merchantNetworkAlert}
 					</p>
 				{/if}
+
+				{#if merchantExceptionNotes.length > 0}
+					<ul class="mt-1.5 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+						{#each merchantExceptionNotes as note (note)}
+							<li>ⓘ {note}</li>
+						{/each}
+					</ul>
+				{/if}
 			</div>
 
 			<div class="flex flex-wrap items-center gap-2">
+				{#if canRememberLocalMerchant}
+					{#if isSavedExactMatch && onRemoveSavedMerchantCategory}
+						<button
+							type="button"
+							onclick={() => onRemoveSavedMerchantCategory(normalizedLocalMerchantKey)}
+							class="inline-flex min-h-11 items-center rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
+						>
+							Saved on device ✓ · Forget
+						</button>
+					{:else if onSaveMerchantCategory}
+						<button
+							type="button"
+							onclick={() => onSaveMerchantCategory(selection.label, selection.categoryId)}
+							class="inline-flex min-h-11 items-center rounded-xl border border-sky-300 bg-sky-50 px-3 text-xs font-semibold text-sky-900 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200"
+						>
+							Remember on this device
+						</button>
+					{/if}
+				{/if}
 				<button
 					type="button"
 					onclick={() => (showCategoryPicker = !showCategoryPicker)}
@@ -310,14 +379,14 @@
 				<strong class="font-semibold text-slate-900 dark:text-white">
 					{locationHint.stateName} ({locationHint.stateCode})
 				</strong>
-				— matched locally with zero external lookups. Want local business names in {locationHint.stateName}?
+				— matched locally with zero external lookups. Save local spots on this device anytime.
 			</span>
 			<button
 				type="button"
 				onclick={onOpenSettings}
 				class="min-h-11 font-semibold text-sky-700 underline hover:text-sky-800 dark:text-sky-400"
 			>
-				Offline data & state packs
+				Offline data &amp; saved merchants
 			</button>
 		</div>
 	{/if}

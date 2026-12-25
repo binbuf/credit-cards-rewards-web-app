@@ -1342,5 +1342,67 @@ describe('Deterministic Scoring Engine', () => {
 			const fidelityIdx = res.evaluations.findIndex((e) => e.card.id === 'fidelity-rewards-visa');
 			expect(wfIdx).toBeLessThan(fidelityIdx);
 		});
+
+		it('enforces Phase 5 merchant-specific exceptions: WinCo debit-only, Woodman’s Discover-only, Meijer/Fred Meyer & club/grocery gas Amex exclusions', () => {
+			// 1. WinCo Foods: debit/cash only -> zero eligible credit cards
+			const winco = getMerchant('winco-foods');
+			const wincoEval = evaluateCatalog(
+				indexes,
+				createDefaultEvaluationContext({
+					categoryId: winco.primaryCategoryId,
+					merchant: winco,
+					channel: 'in_store',
+					referenceDate: '2026-12-24'
+				})
+			);
+			expect(wincoEval.bestPick).toBeUndefined();
+			expect(wincoEval.evaluations.every((e) => !e.eligible)).toBe(true);
+			expect(wincoEval.evaluations[0]?.ineligibleReason).toMatch(/does not accept credit cards/i);
+
+			// 2. Woodman's Markets: Discover credit cards only in-store
+			const woodmans = getMerchant('woodmans-markets');
+			const woodmansEval = evaluateCatalog(
+				indexes,
+				createDefaultEvaluationContext({
+					categoryId: woodmans.primaryCategoryId,
+					merchant: woodmans,
+					channel: 'in_store',
+					referenceDate: '2026-12-24'
+				})
+			);
+			const eligibleAtWoodmans = woodmansEval.evaluations.filter((e) => e.eligible);
+			expect(eligibleAtWoodmans.length).toBeGreaterThan(0);
+			expect(eligibleAtWoodmans.every((e) => e.card.network === 'discover')).toBe(true);
+
+			// 3. Meijer & Fred Meyer: excluded from Amex US Supermarkets (1%), eligible on Capital One Savor (3%)
+			for (const merchantId of ['meijer', 'fred-meyer']) {
+				const merchant = getMerchant(merchantId);
+				const ctx = createDefaultEvaluationContext({
+					categoryId: merchant.primaryCategoryId,
+					merchant,
+					referenceDate: '2026-12-24'
+				});
+				const bcp = evaluateCard(getCard('amex-blue-cash-preferred'), ctx, indexes);
+				expect(bcp.effectiveRate).toBe(1);
+				expect(bcp.warnings.some((w) => /American Express excludes/i.test(w))).toBe(true);
+				const savor = evaluateCard(getCard('capital-one-savor'), ctx, indexes);
+				expect(savor.effectiveRate).toBe(3);
+			}
+
+			// 4. Sam's Club Fuel & Kroger Fuel: excluded from Amex US Gas Stations (1%), eligible on Citi Costco Visa (4%)
+			for (const fuelId of ['sams-club-fuel', 'kroger-fuel']) {
+				const fuelMerchant = getMerchant(fuelId);
+				const ctx = createDefaultEvaluationContext({
+					categoryId: fuelMerchant.primaryCategoryId,
+					merchant: fuelMerchant,
+					referenceDate: '2026-12-24'
+				});
+				const bcp = evaluateCard(getCard('amex-blue-cash-preferred'), ctx, indexes);
+				expect(bcp.effectiveRate).toBe(1);
+				expect(bcp.warnings.some((w) => /American Express excludes/i.test(w))).toBe(true);
+				const costcoVisa = evaluateCard(getCard('citi-costco-anywhere'), ctx, indexes);
+				expect(costcoVisa.effectiveRate).toBe(4);
+			}
+		});
 	});
 });
