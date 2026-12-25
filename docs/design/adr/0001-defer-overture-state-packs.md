@@ -4,6 +4,8 @@
 - **Date:** 2026-12-24
 - **Deciders:** Project Owner & Architecture Review
 
+**Implementation update.** The decision to keep merchant mappings on the device still stands. The [current preference model](../data-model.md) supersedes the original storage layout in item 4. Each saved merchant now has a separate key, and reset removes keys individually.
+
 ## Context
 
 The initial v2 design proposal planned optional, downloadable state-level business directories built from Overture Maps Places (Layer 3) as Phase 5, gated on prototyping one small state (Wyoming) and one large state (California) before scaling nationwide.

@@ -55,7 +55,7 @@ Runs instantaneously on-device whenever a user types an unlisted local business 
 
 ### 1.3 Opt-In Device-Saved Merchant Mappings *(Phase 5)*
 - When a user encounters an unrecognized local business with a non-descriptive name (e.g., *"The Copper Kettle"*, *"The Green Door"*) or a local spot whose payment terminal codes differently than inferred, they can select the exact category in 1 tap and optionally click **"Remember on this device"**.
-- **Strict Privacy Invariants:** Mappings are **never auto-saved** when typing a search query; each saved merchant is stored in its own isolated `localStorage` key (`cardwise:v1:saved-merchant:<normalizedKey>`, never encoded in URLs), can be reviewed or deleted individually in Settings, and is wiped atomically by **"Clear All Local Data"**.
+- Typing a query never saves it. **Remember on this device** stores one mapping per `localStorage` key (`cardwise:v1:saved-merchant:<normalizedKey>`). Merchant names stay out of URLs. Users can review and delete individual entries in Settings or remove them together with **Clear All Local Data**.
 - **Search Precedence (After Location Extraction):**
   1. **Exact curated merchant or category** (never overridden by a saved merchant prefix, e.g., saving `"WinCo Bakery"` never overrides searching `"WinCo Austin TX"`).
   2. **Exact saved merchant** (honoring stripped city/state suffixes, e.g., saving `"The Copper Kettle"` matches `"The Copper Kettle Austin TX"`).

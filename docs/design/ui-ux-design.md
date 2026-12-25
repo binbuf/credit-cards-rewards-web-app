@@ -126,7 +126,7 @@ Uses SvelteKit shallow routing (`pushState`) to `/card/[slug]` so deep links wor
 
 ---
 
-## 4. Wallet, Offline State Packs & Privacy Controls
+## 4. Wallet, Offline Data & Privacy Controls
 
 Accessible from the header **`Wallet`** and **`⚙ Settings & Offline Data`** drawers:
 
@@ -145,12 +145,9 @@ Accessible from the header **`Wallet`** and **`⚙ Settings & Offline Data`** dr
 
 ### 4.3 Single "Clear All Local Data" Action
 - Prominent, clearly labeled button inside Settings: **`Clear All Local Data`**.
-- After a single confirmation dialog, atomically purges:
-  1. `localStorage` (`cardwise:v1:prefs` — wallet, custom cpp, chosen categories, theme)
-  2. All downloaded Layer 3 state packs in **IndexedDB**
-  3. Any cached dynamic pack entries in **CacheStorage** (while keeping the app functional)
-  4. All in-memory ephemeral cap adjustments and search state
-- Confirms completion immediately with `"All local wallet data, preferences, and downloaded packs have been cleared."`
+- After confirmation, the app removes its `cardwise:*` preferences, including wallet cards, saved merchants, category choices, activation status, valuations, theme, and any remaining legacy preferences. See the [storage key layout](./data-model.md#42-device-only-local-state-localstorage--minimal-non-sensitive--isolated-keys).
+- The app clears the current session's search and cap adjustments. It keeps the offline app shell and verified rewards catalog. Cleanup of any legacy state-pack databases and caches is best effort. State-pack downloads remain deferred.
+- Settings shows a confirmation on success or a warning if the browser blocks preference deletion. With storage blocked, users can still search and adjust wallet and valuation settings for the session. Saving a merchant requires persistent storage.
 
 ---
 

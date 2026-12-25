@@ -342,7 +342,7 @@ To eliminate cross-tab overlapping-write resurrection (e.g., a paused theme or v
 - **`cardwise:v1:saved-merchant:<normalizedKey>`**: One independent key per explicitly remembered local merchant (`{ label, categoryId, savedAt }`).
 - **Legacy Migration & Blocked-Storage Resilience:** Existing monolithic `cardwise:v1:prefs` blobs are read seamlessly and migrated to the isolated keys, verifying every written key via read-back before removing `cardwise:v1:prefs` (if migration fails, the legacy blob stays untouched). All `localStorage` / `IndexedDB` / `CacheStorage` accesses are guarded so blocked storage degrades gracefully to in-memory session state with visible warnings instead of throwing uncaught errors.
 
-**"Clear All Local Data"** atomically deletes every `localStorage` key matching `cardwise:*` and reports explicit errors if storage purge is blocked.
+**Clear All Local Data** removes `cardwise:*` keys individually. If the browser blocks deletion partway through, some entries may remain. Settings reports the failure so the user can retry. The app also clears the current session's search and temporary cap adjustments.
 
 ```ts
 export type ActivationConfirmation = 'activated' | 'unactivated' | 'unknown';
@@ -364,8 +364,8 @@ export interface LocalUserPreferences {
   // Includes cardId so cards sharing a rotational schedule (e.g. Freedom Flex & legacy Freedom) never leak activation state.
   rotationActivationByPeriod: Record<string, 'activated' | 'unactivated'>;
   // Optional opt-in local merchant-to-category overrides keyed by normalized merchant name.
-  // Never auto-saved from search queries; only written on explicit "Remember on this device" tap
-  // and wiped atomically by "Clear All Local Data".
+  // Users opt in with "Remember on this device" and can remove individual entries
+  // or use "Clear All Local Data".
   savedMerchantCategories: Record<
     string,
     {
