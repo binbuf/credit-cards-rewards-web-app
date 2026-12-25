@@ -126,11 +126,15 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #0b2545 0%, #134074 52%, #1d5fa7 100%)",
-        "accentColor": "#38bdf8",
+        "backgroundCss": "linear-gradient(135deg, #0a2452 0%, #134187 50%, #1e57a8 100%)",
+        "accentColor": "#60a5fa",
         "textColor": "light",
         "pattern": "geometric",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "chase-sapphire",
+        "faceTitle": "SAPPHIRE",
+        "faceSubtitle": "PREFERRED",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/rewards-credit-cards/sapphire/preferred",
@@ -213,11 +217,15 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #061326 0%, #0f2947 55%, #1c3f6e 100%)",
+        "backgroundCss": "linear-gradient(135deg, #050e1f 0%, #0c2140 50%, #14325c 100%)",
         "accentColor": "#60a5fa",
         "textColor": "light",
         "pattern": "brushed",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "chase-sapphire",
+        "faceTitle": "SAPPHIRE",
+        "faceSubtitle": "RESERVE",
+        "tierLabel": "INFINITE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
@@ -306,11 +314,15 @@
       ],
       "visual": {
         "surface": "gradient",
-        "backgroundCss": "linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #0ea5e9 100%)",
-        "accentColor": "#93c5fd",
+        "backgroundCss": "linear-gradient(135deg, #0f2c7a 0%, #1d4ed8 50%, #0369a1 100%)",
+        "accentColor": "#7dd3fc",
         "textColor": "light",
         "pattern": "waves",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "chase-freedom",
+        "faceTitle": "freedom",
+        "faceSubtitle": "FLEX",
+        "tierLabel": "WORLD ELITE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
@@ -388,11 +400,15 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #3b82f6 100%)",
+        "backgroundCss": "linear-gradient(135deg, #0c235c 0%, #1e40af 54%, #1d4ed8 100%)",
         "accentColor": "#60a5fa",
         "textColor": "light",
         "pattern": "mesh",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "chase-freedom",
+        "faceTitle": "freedom",
+        "faceSubtitle": "UNLIMITED",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/cash-back-credit-cards/freedom/unlimited",
@@ -430,11 +446,15 @@
       ],
       "visual": {
         "surface": "matte",
-        "backgroundCss": "linear-gradient(135deg, #0f172a 0%, #1e40af 65%, #38bdf8 100%)",
+        "backgroundCss": "linear-gradient(135deg, #0b1630 0%, #172e63 58%, #1e3a8a 100%)",
         "accentColor": "#38bdf8",
         "textColor": "light",
         "pattern": "geometric",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "chase-freedom",
+        "faceTitle": "freedom",
+        "faceSubtitle": "LEGACY",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.chase.com/personal/credit-cards/freedom/freedomfive",
@@ -543,11 +563,14 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #334155 100%)",
+        "backgroundCss": "linear-gradient(135deg, #0b1220 0%, #172236 52%, #24334d 100%)",
         "accentColor": "#38bdf8",
         "textColor": "light",
         "pattern": "brushed",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "chase-prime",
+        "faceTitle": "prime",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/cash-back-credit-cards/amazon/prime",
@@ -631,11 +654,15 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #111827 0%, #1f2937 50%, #374151 100%)",
+        "backgroundCss": "linear-gradient(135deg, #0f141e 0%, #1f2937 52%, #2d3748 100%)",
         "accentColor": "#22d3ee",
         "textColor": "light",
         "pattern": "geometric",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "chase-ink",
+        "faceTitle": "INK",
+        "faceSubtitle": "BUSINESS CASH",
+        "tierLabel": "BUSINESS"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.chase.com/business-credit-cards/ink/cash",

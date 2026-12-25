@@ -87,11 +87,14 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 55%, #dc2626 100%)",
-        "accentColor": "#fca5a5",
+        "backgroundCss": "linear-gradient(135deg, #5c0f15 0%, #991b1b 50%, #7f1d1d 100%)",
+        "accentColor": "#fcd34d",
         "textColor": "light",
         "pattern": "brushed",
-        "chipStyle": "gold"
+        "chipStyle": "gold",
+        "artwork": "wf-autograph",
+        "faceTitle": "AUTOGRAPH",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/autograph-visa-credit-card/",
@@ -129,11 +132,14 @@
       ],
       "visual": {
         "surface": "gradient",
-        "backgroundCss": "linear-gradient(135deg, #4c1d95 0%, #6d28d9 52%, #a855f7 100%)",
-        "accentColor": "#d8b4fe",
+        "backgroundCss": "linear-gradient(135deg, #3b0764 0%, #5b21b6 50%, #6d28d9 100%)",
+        "accentColor": "#e879f9",
         "textColor": "light",
         "pattern": "geometric",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "wf-active-cash",
+        "faceTitle": "ACTIVE CASH",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/active-cash-credit-card/",
@@ -209,11 +215,15 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #18181b 0%, #3f3f46 50%, #991b1b 100%)",
-        "accentColor": "#f87171",
+        "backgroundCss": "linear-gradient(135deg, #0c0d11 0%, #1e1b22 52%, #451018 100%)",
+        "accentColor": "#fca5a5",
         "textColor": "light",
         "pattern": "brushed",
-        "chipStyle": "gold"
+        "chipStyle": "gold",
+        "artwork": "wf-autograph",
+        "faceTitle": "AUTOGRAPH",
+        "faceSubtitle": "JOURNEY",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://creditcards.wellsfargo.com/autograph-journey-visa-credit-card/",

@@ -73,13 +73,44 @@ export const RewardRuleSchema = z.object({
 });
 export type RewardRule = z.infer<typeof RewardRuleSchema>;
 
+export const CardArtworkSchema = z.enum([
+	'generic',
+	'amex-classic',
+	'amex-blue-cash',
+	'apple-titanium',
+	'bilt-obsidian',
+	'fidelity-emerald',
+	'bofa-flag',
+	'capone-venture',
+	'capone-savor',
+	'capone-quicksilver',
+	'chase-sapphire',
+	'chase-freedom',
+	'chase-prime',
+	'chase-ink',
+	'citi-custom-cash',
+	'citi-double-cash',
+	'citi-strata',
+	'citi-costco',
+	'discover-it',
+	'usbank-cash-plus',
+	'usbank-altitude',
+	'wf-autograph',
+	'wf-active-cash'
+]);
+export type CardArtwork = z.infer<typeof CardArtworkSchema>;
+
 export const CardVisualThemeSchema = z.object({
 	surface: z.enum(['metallic', 'matte', 'glossy', 'gradient', 'minimal']),
 	backgroundCss: z.string().min(4),
 	accentColor: z.string().min(4),
 	textColor: z.enum(['light', 'dark']),
 	pattern: z.enum(['none', 'geometric', 'waves', 'brushed', 'mesh']).optional(),
-	chipStyle: z.enum(['gold', 'silver'])
+	chipStyle: z.enum(['gold', 'silver']),
+	artwork: CardArtworkSchema.optional(),
+	faceTitle: z.string().min(1).max(32).optional(),
+	faceSubtitle: z.string().min(1).max(28).optional(),
+	tierLabel: z.string().min(1).max(24).optional()
 });
 export type CardVisualTheme = z.infer<typeof CardVisualThemeSchema>;
 

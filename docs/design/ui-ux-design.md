@@ -13,26 +13,28 @@ UI/UX polish and privacy-first clarity are first-class requirements. The app sho
 
 ---
 
-## 2. Realistic Procedural Credit Card Component (`<CreditCardVisual />`)
+## 2. Bespoke Procedural Credit Card Replicas (`<CreditCardVisual />`)
 
-Every card is rendered procedurally with layered CSS + SVG at the standard ISO/IEC 7810 ID-1 aspect ratio (`1.586 / 1`)—crisp on Retina displays, zero copyright/broken-image risk, and zero network requests:
+Every card is rendered procedurally with layered CSS + bespoke vector artwork (`<CardArtworkLayer />`) at the standard ISO/IEC 7810 ID-1 aspect ratio (`1.586 / 1`)—crisp on Retina displays, zero copyright/broken-image risk, and zero network requests:
 
 ```text
 ┌──────────────────────────────────────────────┐
-│  CHASE                     [★ Wallet]   [))) │  ← Issuer wordmark + wallet badge + contactless
+│  CHASE ◈                   [★ Wallet] [5.0%] │  ← Authentic issuer wordmark + optional overlays
 │                                              │
 │  ┌────┐                                      │
-│  │ ⫿⫿ │   Freedom Flex®                      │  ← Metallic EMV chip SVG + card title
-│  └────┘                                      │
-│                                              │
-│  5% Q1 Rotating · 3% Dining       MASTERCARD │  ← Highlights (or live return badge when filtered)
+│  │ ⫿⫿ │ )))  SAPPHIRE                        │  ← 8-pad metallic EMV chip + NFC + card face title
+│  └────┘      PREFERRED                       │
+│                                     VISA     │  ← Clean numberless face + network & tier mark
+│                                   SIGNATURE  │
 └──────────────────────────────────────────────┘
 ```
 
-- **Surface Finishes (`visual.surface`):** `metallic` (multi-stop brushed gradient + subtle top hairline highlight), `matte` (velvety low-contrast tone + inline SVG grain), and `gradient` (layered radial mesh).
+- **Card-Family Artwork (`visual.artwork`):** Each card family renders its own recognizable geometric/material aesthetic (e.g., `amex-classic` guilloché double border & engraved medallion on Gold/Platinum/Green; `amex-blue-cash` frosted translucent panes; `chase-sapphire` crystalline cobalt/obsidian facets; `chase-freedom` sweeping azure wave ribbons; `chase-prime` dark metal with cyan smile arc; `apple-titanium` minimalist pearl-white titanium; `bilt-obsidian` matte stealth black; `citi-double-cash` diagonal teal/emerald split; `citi-costco` brushed steel with crimson/blue header bar; `capone-venture` brushed midnight metal with laser-etched `X`; `wf-autograph` calligraphic metallic signature ribbon; `wf-active-cash` ultraviolet prism facets)—all original procedural SVG with zero copyrighted bank imagery or external assets.
+- **Physical Finishes (`visual.surface`):** `metallic` (micro-brushed hairline texture + directional specular sheen), `matte` (satin soft-touch falloff), `glossy` (crisp diagonal glaze), `gradient` (luminous radial highlight), and `minimal` (pearlescent titanium finish), framed with beveled card-edge highlights and a subtle pointer hover sheen (automatically disabled under `prefers-reduced-motion`).
+- **Clean Numberless Card Faces:** Non-card metadata (annual fee, FTF, base rate) lives cleanly in the surrounding card tile and detail specs rather than cluttering the card face, keeping every card face realistic and WCAG 2.1 AA contrast-verified.
 - **Density Modes:**
-  - **Home Showcase:** Full-size realistic card tile paired with clean reward highlights, annual fee badge, active quarter pill, and quick `+ Wallet` toggle.
-  - **Filtered Results (Mobile):** Full-width Hero presentation for the **#1 Best Pick**, paired with compact mini-card thumbnails (`88×56px`) for runners-up so users can scan 4–5 strong cards without excessive scrolling.
+  - **Home Showcase:** Full-size realistic card replica paired with clean reward highlights, annual fee badge, active quarter pill, and quick `+ Wallet` toggle.
+  - **Filtered Results & Wallet Drawer:** Full-width Hero presentation for the **#1 Best Pick**, paired with recognizable bespoke mini-card thumbnails (`88×56px`) for runners-up and wallet items so users can spot cards at a glance.
 
 ---
 

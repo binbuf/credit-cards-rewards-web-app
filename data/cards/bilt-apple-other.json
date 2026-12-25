@@ -29,9 +29,13 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["dining"]
+            "categoryIds": [
+              "dining"
+            ]
           },
-          "caveats": ["Must make at least 5 transactions per statement period to earn points."],
+          "caveats": [
+            "Must make at least 5 transactions per statement period to earn points."
+          ],
           "priority": 80
         },
         {
@@ -40,7 +44,12 @@
           "rate": 2,
           "eligibility": "unconditional",
           "match": {
-            "categoryIds": ["travel.flights", "travel.hotels", "travel.car_rental", "travel.cruises"]
+            "categoryIds": [
+              "travel.flights",
+              "travel.hotels",
+              "travel.car_rental",
+              "travel.cruises"
+            ]
           },
           "priority": 70
         },
@@ -51,25 +60,36 @@
           "eligibility": "unconditional",
           "capGroupId": "bilt-rent-annual",
           "match": {
-            "categoryIds": ["bills.rent"]
+            "categoryIds": [
+              "bills.rent"
+            ]
           },
-          "caveats": ["Earns 1x on rent with no credit card surcharge via Bilt Rent Account (requires 5 transactions/cycle)."],
+          "caveats": [
+            "Earns 1x on rent with no credit card surcharge via Bilt Rent Account (requires 5 transactions/cycle)."
+          ],
           "priority": 90
         }
       ],
       "cardType": "personal",
-      "highlights": ["1x Rent (No Fees)", "3x Dining · 2x Travel", "$0 AF · $0 FTF"],
+      "highlights": [
+        "1x Rent (No Fees)",
+        "3x Dining · 2x Travel",
+        "$0 AF · $0 FTF"
+      ],
       "keyPerks": [
         "1:1 transfers to Hyatt, Alaska, United, Air Canada, and more",
         "Primary auto rental CDW and cell phone protection"
       ],
       "visual": {
         "surface": "matte",
-        "backgroundCss": "linear-gradient(135deg, #09090b 0%, #171717 60%, #262626 100%)",
+        "backgroundCss": "linear-gradient(140deg, #09090b 0%, #141417 55%, #1f1f24 100%)",
         "accentColor": "#f4f4f5",
         "textColor": "light",
         "pattern": "none",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "bilt-obsidian",
+        "faceTitle": "BILT",
+        "tierLabel": "WORLD ELITE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://support.biltrewards.com/hc/en-us/articles/40834037331085-Bilt-Card-2-0-Transition",
@@ -99,9 +119,13 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "merchantIds": ["apple-store"]
+            "merchantIds": [
+              "apple-store"
+            ]
           },
-          "caveats": ["Applies to direct purchases at Apple Store, apple.com, App Store, and Apple services."],
+          "caveats": [
+            "Applies to direct purchases at Apple Store, apple.com, App Store, and Apple services."
+          ],
           "priority": 92
         },
         {
@@ -110,8 +134,18 @@
           "rate": 3,
           "eligibility": "unconditional",
           "match": {
-            "merchantIds": ["nike", "uber", "uber-eats", "walgreens", "exxon-mobil", "ace-hardware", "chargepoint"],
-            "paymentMethods": ["apple_pay"]
+            "merchantIds": [
+              "nike",
+              "uber",
+              "uber-eats",
+              "walgreens",
+              "exxon-mobil",
+              "ace-hardware",
+              "chargepoint"
+            ],
+            "paymentMethods": [
+              "apple_pay"
+            ]
           },
           "priority": 90
         },
@@ -122,10 +156,16 @@
           "eligibility": "requires_merchant_condition",
           "eligibilityNote": "Requires an eligible prepaid reservation booked through the designated Apple Card Booking.com link using Apple Pay.",
           "match": {
-            "merchantIds": ["booking-com"],
-            "paymentMethods": ["apple_pay"]
+            "merchantIds": [
+              "booking-com"
+            ],
+            "paymentMethods": [
+              "apple_pay"
+            ]
           },
-          "caveats": ["Direct Booking.com site/app bookings without the designated Apple Card link earn 2% via Apple Pay instead of 3%."],
+          "caveats": [
+            "Direct Booking.com site/app bookings without the designated Apple Card link earn 2% via Apple Pay instead of 3%."
+          ],
           "priority": 90
         },
         {
@@ -134,24 +174,34 @@
           "rate": 2,
           "eligibility": "unconditional",
           "match": {
-            "paymentMethods": ["apple_pay"]
+            "paymentMethods": [
+              "apple_pay"
+            ]
           },
-          "caveats": ["Requires paying with Apple Pay (in-store, online, or in-app); physical titanium card earns 1%."],
+          "caveats": [
+            "Requires paying with Apple Pay (in-store, online, or in-app); physical titanium card earns 1%."
+          ],
           "priority": 75
         }
       ],
       "cardType": "personal",
-      "highlights": ["3% Select Apple Pay Partners", "2% Anywhere via Apple Pay", "$0 AF · $0 FTF"],
+      "highlights": [
+        "3% Select Apple Pay Partners",
+        "2% Anywhere via Apple Pay",
+        "$0 AF · $0 FTF"
+      ],
       "keyPerks": [
         "No annual fee, no foreign transaction fees, instant Daily Cash"
       ],
       "visual": {
-        "surface": "matte",
-        "backgroundCss": "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 55%, #e2e8f0 100%)",
+        "surface": "minimal",
+        "backgroundCss": "linear-gradient(145deg, #ffffff 0%, #f1f5f9 58%, #e2e8f0 100%)",
         "accentColor": "#64748b",
         "textColor": "dark",
         "pattern": "none",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "apple-titanium",
+        "faceTitle": "Apple Card"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.apple.com/apple-card/",
@@ -175,18 +225,25 @@
       "capGroups": [],
       "rules": [],
       "cardType": "personal",
-      "highlights": ["2% Flat Visa Everywhere", "$0 Annual Fee", "$0 Foreign Fees"],
+      "highlights": [
+        "2% Flat Visa Everywhere",
+        "$0 Annual Fee",
+        "$0 Foreign Fees"
+      ],
       "keyPerks": [
         "Unlimited 2% cash back deposited into an eligible Fidelity account",
         "Visa network with no foreign transaction fees (works at Costco in-store and abroad)"
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #14532d 0%, #166534 55%, #15803d 100%)",
+        "backgroundCss": "linear-gradient(135deg, #0d3b26 0%, #14532d 50%, #166534 100%)",
         "accentColor": "#86efac",
         "textColor": "light",
         "pattern": "brushed",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "fidelity-emerald",
+        "faceTitle": "REWARDS",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.fidelity.com/spend-save/visa-signature-card",

@@ -59,11 +59,14 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #090d16 0%, #172554 55%, #1e293b 100%)",
+        "backgroundCss": "linear-gradient(135deg, #070d19 0%, #0f1f3d 52%, #17253f 100%)",
         "accentColor": "#38bdf8",
         "textColor": "light",
         "pattern": "brushed",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "capone-venture",
+        "faceTitle": "VENTURE X",
+        "tierLabel": "INFINITE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/venture-x/",
@@ -118,11 +121,14 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #1e293b 0%, #334155 55%, #475569 100%)",
+        "backgroundCss": "linear-gradient(135deg, #162238 0%, #263959 52%, #334a6e 100%)",
         "accentColor": "#94a3b8",
         "textColor": "light",
         "pattern": "brushed",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "capone-venture",
+        "faceTitle": "VENTURE",
+        "tierLabel": "WORLD ELITE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/venture/",
@@ -223,12 +229,15 @@
         "Cash back can convert to Capital One Miles when paired with a Venture card"
       ],
       "visual": {
-        "surface": "matte",
-        "backgroundCss": "linear-gradient(135deg, #7c2d12 0%, #c2410c 52%, #ea580c 100%)",
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #5c1f0e 0%, #9a3412 50%, #7c2d12 100%)",
         "accentColor": "#fdba74",
         "textColor": "light",
         "pattern": "mesh",
-        "chipStyle": "gold"
+        "chipStyle": "gold",
+        "artwork": "capone-savor",
+        "faceTitle": "SAVOR",
+        "tierLabel": "WORLD ELITE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/savor/",
@@ -282,11 +291,14 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #94a3b8 0%, #cbd5e1 50%, #64748b 100%)",
+        "backgroundCss": "linear-gradient(135deg, #cbd5e1 0%, #e8edf2 48%, #b6c2d0 100%)",
         "accentColor": "#e2e8f0",
         "textColor": "dark",
         "pattern": "brushed",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "capone-quicksilver",
+        "faceTitle": "Quicksilver",
+        "tierLabel": "WORLD ELITE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.capitalone.com/credit-cards/quicksilver/",

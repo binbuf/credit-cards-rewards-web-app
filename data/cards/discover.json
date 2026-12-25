@@ -27,11 +27,14 @@
       ],
       "visual": {
         "surface": "gradient",
-        "backgroundCss": "linear-gradient(135deg, #ea580c 0%, #f97316 55%, #fb923c 100%)",
-        "accentColor": "#fed7aa",
+        "backgroundCss": "linear-gradient(135deg, #8a280a 0%, #c2410c 52%, #9a3412 100%)",
+        "accentColor": "#fdba74",
         "textColor": "light",
         "pattern": "waves",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "discover-it",
+        "faceTitle": "it",
+        "faceSubtitle": "CASH BACK"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.discover.com/credit-cards/cash-back/it-card.html",
@@ -68,11 +71,14 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #0c4a6e 0%, #0369a1 55%, #38bdf8 100%)",
+        "backgroundCss": "linear-gradient(135deg, #082f49 0%, #0369a1 54%, #0c4a6e 100%)",
         "accentColor": "#7dd3fc",
         "textColor": "light",
         "pattern": "mesh",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "discover-it",
+        "faceTitle": "it",
+        "faceSubtitle": "MILES"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.discover.com/credit-cards/travel/",

@@ -158,11 +158,15 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #991b1b 0%, #dc2626 52%, #ef4444 100%)",
+        "backgroundCss": "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 50%, #991b1b 100%)",
         "accentColor": "#fecaca",
         "textColor": "light",
         "pattern": "geometric",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "bofa-flag",
+        "faceTitle": "CUSTOMIZED CASH",
+        "faceSubtitle": "REWARDS",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/cash-back-credit-card/",
@@ -198,12 +202,16 @@
         "Up to 2.625% flat cash back with Bank of America Preferred Rewards Platinum Honors"
       ],
       "visual": {
-        "surface": "matte",
-        "backgroundCss": "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #b91c1c 100%)",
+        "surface": "metallic",
+        "backgroundCss": "linear-gradient(135deg, #0f2557 0%, #1e3a8a 58%, #172554 100%)",
         "accentColor": "#93c5fd",
         "textColor": "light",
         "pattern": "brushed",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "bofa-flag",
+        "faceTitle": "UNLIMITED CASH",
+        "faceSubtitle": "REWARDS",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/unlimited-cash-back-credit-card/",
@@ -256,11 +264,14 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #0f172a 0%, #1e40af 55%, #0284c7 100%)",
+        "backgroundCss": "linear-gradient(135deg, #0a1936 0%, #133878 52%, #0c4a6e 100%)",
         "accentColor": "#7dd3fc",
         "textColor": "light",
         "pattern": "waves",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "bofa-flag",
+        "faceTitle": "TRAVEL REWARDS",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.bankofamerica.com/credit-cards/products/travel-rewards-credit-card/",

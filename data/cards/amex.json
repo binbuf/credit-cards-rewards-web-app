@@ -109,11 +109,13 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #b8860b 0%, #d4af37 48%, #f3e5ab 100%)",
+        "backgroundCss": "linear-gradient(135deg, #c9a13b 0%, #e5c86b 46%, #f4e2a1 72%, #c79c35 100%)",
         "accentColor": "#fef08a",
         "textColor": "dark",
         "pattern": "brushed",
-        "chipStyle": "gold"
+        "chipStyle": "gold",
+        "artwork": "amex-classic",
+        "faceTitle": "GOLD"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
@@ -189,11 +191,13 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #cbd5e1 0%, #e2e8f0 48%, #94a3b8 100%)",
+        "backgroundCss": "linear-gradient(135deg, #b8c2cf 0%, #e6ecf2 44%, #f4f7fa 66%, #aeb8c6 100%)",
         "accentColor": "#f8fafc",
         "textColor": "dark",
         "pattern": "brushed",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "amex-classic",
+        "faceTitle": "PLATINUM"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
@@ -304,11 +308,14 @@
       ],
       "visual": {
         "surface": "glossy",
-        "backgroundCss": "linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #38bdf8 100%)",
+        "backgroundCss": "linear-gradient(135deg, #073b6e 0%, #0b5fa5 48%, #0284c7 100%)",
         "accentColor": "#7dd3fc",
         "textColor": "light",
         "pattern": "geometric",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "amex-blue-cash",
+        "faceTitle": "BLUE CASH",
+        "faceSubtitle": "PREFERRED"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/",
@@ -428,11 +435,14 @@
       ],
       "visual": {
         "surface": "glossy",
-        "backgroundCss": "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #38bdf8 100%)",
+        "backgroundCss": "linear-gradient(135deg, #dbeafe 0%, #bae6fd 52%, #93c5fd 100%)",
         "accentColor": "#0284c7",
         "textColor": "dark",
         "pattern": "mesh",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "amex-blue-cash",
+        "faceTitle": "BLUE CASH",
+        "faceSubtitle": "EVERYDAY"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-everyday/",
@@ -494,11 +504,13 @@
       ],
       "visual": {
         "surface": "matte",
-        "backgroundCss": "linear-gradient(135deg, #14532d 0%, #15803d 52%, #22c55e 100%)",
+        "backgroundCss": "linear-gradient(135deg, #064e3b 0%, #0f6b43 52%, #15803d 100%)",
         "accentColor": "#86efac",
         "textColor": "light",
         "pattern": "geometric",
-        "chipStyle": "gold"
+        "chipStyle": "gold",
+        "artwork": "amex-classic",
+        "faceTitle": "GREEN"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.americanexpress.com/us/credit-cards/card/green/",

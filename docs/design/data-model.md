@@ -201,6 +201,31 @@ Under Chase Freedom Flex terms, `baseRate = 1%`, Dining adds `+2%` (3% total), a
 ### 2.7 Credit Card Schema & Data Provenance
 
 ```ts
+export type CardArtwork =
+  | 'generic'
+  | 'amex-classic'
+  | 'amex-blue-cash'
+  | 'apple-titanium'
+  | 'bilt-obsidian'
+  | 'fidelity-emerald'
+  | 'bofa-flag'
+  | 'capone-venture'
+  | 'capone-savor'
+  | 'capone-quicksilver'
+  | 'chase-sapphire'
+  | 'chase-freedom'
+  | 'chase-prime'
+  | 'chase-ink'
+  | 'citi-custom-cash'
+  | 'citi-double-cash'
+  | 'citi-strata'
+  | 'citi-costco'
+  | 'discover-it'
+  | 'usbank-cash-plus'
+  | 'usbank-altitude'
+  | 'wf-autograph'
+  | 'wf-active-cash';
+
 export interface CardVisualTheme {
   surface: 'metallic' | 'matte' | 'glossy' | 'gradient' | 'minimal';
   backgroundCss: string;
@@ -208,6 +233,10 @@ export interface CardVisualTheme {
   textColor: 'light' | 'dark';
   pattern?: 'none' | 'geometric' | 'waves' | 'brushed' | 'mesh';
   chipStyle: 'gold' | 'silver';
+  artwork?: CardArtwork;            // Bespoke procedural card-face motif (zero external assets)
+  faceTitle?: string;               // Authentic primary lettering printed on the card face
+  faceSubtitle?: string;            // Optional secondary card-face line (e.g., PREFERRED, FLEX)
+  tierLabel?: string;               // Optional network tier micro-label (e.g., SIGNATURE, INFINITE, WORLD ELITE)
 }
 
 export interface ProvenanceMetadata {

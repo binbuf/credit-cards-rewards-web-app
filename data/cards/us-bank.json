@@ -284,11 +284,14 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #172554 0%, #1e40af 55%, #dc2626 100%)",
+        "backgroundCss": "linear-gradient(135deg, #0d1b4c 0%, #173080 56%, #1e3a8a 100%)",
         "accentColor": "#93c5fd",
         "textColor": "light",
         "pattern": "geometric",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "usbank-cash-plus",
+        "faceTitle": "CASH+",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/cash-plus-visa-signature-credit-card.html",
@@ -363,11 +366,15 @@
       ],
       "visual": {
         "surface": "matte",
-        "backgroundCss": "linear-gradient(135deg, #0f172a 0%, #334155 55%, #ef4444 100%)",
-        "accentColor": "#f87171",
+        "backgroundCss": "linear-gradient(135deg, #111827 0%, #1e293b 55%, #27272a 100%)",
+        "accentColor": "#ef4444",
         "textColor": "light",
         "pattern": "mesh",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "usbank-altitude",
+        "faceTitle": "ALTITUDE",
+        "faceSubtitle": "GO",
+        "tierLabel": "SIGNATURE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/altitude-go-visa-signature-credit-card.html",
@@ -460,11 +467,15 @@
       ],
       "visual": {
         "surface": "metallic",
-        "backgroundCss": "linear-gradient(135deg, #09090b 0%, #18181b 55%, #3f3f46 100%)",
+        "backgroundCss": "linear-gradient(135deg, #09090b 0%, #18181b 50%, #27272a 100%)",
         "accentColor": "#e4e4e7",
         "textColor": "light",
         "pattern": "brushed",
-        "chipStyle": "silver"
+        "chipStyle": "silver",
+        "artwork": "usbank-altitude",
+        "faceTitle": "ALTITUDE",
+        "faceSubtitle": "RESERVE",
+        "tierLabel": "INFINITE"
       },
       "provenance": {
         "authoritativeTermsUrl": "https://www.usbank.com/credit-cards/altitude-reserve-visa-infinite-credit-card.html",
