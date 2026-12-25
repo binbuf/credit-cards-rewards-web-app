@@ -20,7 +20,14 @@ class SessionStore {
 	suggestedSubcategories = $state<SearchResultItem[]>([]);
 
 	walletOnly = $state(false);
-	itemCostUsd = $state<number | undefined>(undefined);
+	amountInput = $state('');
+
+	get itemCostUsd(): number | undefined {
+		const text = this.amountInput.trim().replace(/^\$\s*/, '');
+		if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{0,2})?$|^\.\d{1,2}$/.test(text)) return undefined;
+		const value = Number(text.replaceAll(',', ''));
+		return value > 0 && value <= 1_000_000 ? value : undefined;
+	}
 	channel = $state<PurchaseChannel>('in_store');
 	paymentMethod = $state<PaymentMethod>('any');
 	isForeignTransaction = $state(false);
@@ -90,14 +97,6 @@ class SessionStore {
 		this.suggestedSubcategories = [];
 	}
 
-	setItemCostUsd(amount: number | undefined): void {
-		if (amount === undefined || !Number.isFinite(amount) || amount <= 0) {
-			this.itemCostUsd = undefined;
-		} else {
-			this.itemCostUsd = Math.min(1_000_000, Math.round(amount * 100) / 100);
-		}
-	}
-
 	getCapUsed(cardId: string, capGroup: CapGroup): number {
 		const periodKey = getCapPeriodKey(capGroup.period, this.referenceDate);
 		const key = makeScopedCapOverrideKey(cardId, capGroup.id, periodKey);
@@ -117,7 +116,7 @@ class SessionStore {
 	}
 
 	resetRefinements(): void {
-		this.itemCostUsd = undefined;
+		this.amountInput = '';
 		this.channel = 'in_store';
 		this.paymentMethod = 'any';
 		this.isForeignTransaction = false;

@@ -80,6 +80,12 @@ export type PaymentMethod = 'physical_card' | 'apple_pay' | 'google_pay' | 'payp
 
 ### 2.3 Categories, MCCs & Keyword Inference Rules
 
+The catalog contains 51 categories. A category may inherit a parent rule, match a specific rule or earn the base rate. A category alone cannot establish eligibility for merchant, channel or payment-specific bonuses.
+
+- `shopping.furniture` (5712) and `entertainment.movies` (7832) are independent of hardware and live events. They complete the 12 quarterly 5% choices for [U.S. Bank Cash+](https://www.cashplus.usbank.com/merchants). Existing enrollment and shared cap rules apply. [Issuer examples and exclusions](https://www.cashplus.usbank.com/cash-plus/samplemerchants) distinguish dedicated stores from purchases of similar goods elsewhere.
+- [Bank of America Customized Cash](https://www.bankofamerica.com/credit-cards/products/cash-back-credit-card/) includes furnishings. [Capital One Savor](https://www.capitalone.com/credit-cards/savor/) includes movie theaters. [Citi Custom Cash](https://www.citi.com/usc/Multi/Featured/default.htm) excludes movie theaters, museums, bowling and participatory sports from live entertainment. Keep `entertainment.attractions` and `entertainment.recreation` separate from concerts and amusement parks. See the [Visa merchant data manual](https://usa.visa.com/content/dam/VCOM/download/merchants/visa-merchant-data-standards-manual.pdf) for MCC definitions. The [Discover calendar](https://www.discover.com/credit-cards/cash-back/cashback-calendar.html) includes movies in Q4 2026 and furnishings in Q1 2027.
+- Search tests check every catalog category by name. This verifies discoverability within the catalog. Exhaustive coverage of each issuer's terms still requires ongoing manual review.
+
 ```ts
 export interface Category {
   id: string;                        // e.g., "groceries", "groceries.supermarkets", "groceries.warehouse_clubs"

@@ -32,6 +32,10 @@ export function formatCurrencyUsd(amount: number): string {
 	})}`;
 }
 
+export function formatRewardUsd(amount: number): string {
+	return (amount > 0 ? '+' : '') + formatCurrencyUsd(amount);
+}
+
 export function formatReturnPct(pct: number): string {
 	const rounded = Math.round(pct * 100) / 100;
 	return `${rounded.toFixed(rounded % 1 === 0 ? 1 : 2)}%`;

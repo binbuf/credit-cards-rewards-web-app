@@ -276,15 +276,26 @@
       "description": "Traditional multi-category department stores."
     },
     {
+      "id": "shopping.furniture",
+      "parentId": "shopping",
+      "name": "Furniture Stores",
+      "shortName": "Furniture",
+      "icon": "sofa",
+      "aliases": ["furniture store", "furniture", "mattress", "mattress store", "sofa", "couch"],
+      "mccCodes": ["5712"],
+      "featuredOnHome": false,
+      "description": "Dedicated furniture and mattress stores."
+    },
+    {
       "id": "shopping.home_improvement",
       "parentId": "shopping",
       "name": "Home Improvement & Hardware",
       "shortName": "Home & Hardware",
       "icon": "hammer",
-      "aliases": ["hardware", "lumber", "garden center", "paint", "plumbing", "home goods", "furniture"],
-      "mccCodes": ["5200", "5211", "5251", "5261", "5712"],
+      "aliases": ["hardware", "lumber", "garden center", "paint", "plumbing", "home goods"],
+      "mccCodes": ["5200", "5211", "5251", "5261"],
       "featuredOnHome": false,
-      "description": "Home improvement warehouses, hardware stores, nurseries, and furniture retailers."
+      "description": "Home improvement warehouses, hardware stores and nurseries."
     },
     {
       "id": "shopping.electronics",
@@ -392,7 +403,7 @@
       "shortName": "Entertainment",
       "icon": "film",
       "aliases": ["fun", "entertainment"],
-      "mccCodes": ["7832", "7922", "7929", "7996", "4899"],
+      "mccCodes": ["7922", "7929", "7996", "4899"],
       "featuredOnHome": true,
       "description": "Live entertainment, movie theaters, streaming services, and fitness clubs."
     },
@@ -408,15 +419,48 @@
       "description": "Select US video, music, and digital media streaming subscriptions."
     },
     {
+      "id": "entertainment.movies",
+      "parentId": "entertainment",
+      "name": "Movie Theaters",
+      "shortName": "Movies",
+      "icon": "film",
+      "aliases": ["movie", "movies", "movie theater", "movie theatre", "cinema", "movie tickets", "multiplex"],
+      "mccCodes": ["7832"],
+      "featuredOnHome": false,
+      "description": "Movie theaters and cinemas, excluding streaming and rentals."
+    },
+    {
+      "id": "entertainment.attractions",
+      "parentId": "entertainment",
+      "name": "Tourist Attractions, Exhibits & Bowling",
+      "shortName": "Attractions & Bowling",
+      "icon": "ticket",
+      "aliases": ["attractions", "tourist attraction", "museum", "exhibit", "zoo", "aquarium", "bowling", "bowling alley", "pool hall", "billiards"],
+      "mccCodes": ["7932", "7933", "7991", "7998"],
+      "featuredOnHome": false,
+      "description": "Tourist attractions, aquariums, zoos, bowling alleys and billiard halls."
+    },
+    {
+      "id": "entertainment.recreation",
+      "parentId": "entertainment",
+      "name": "Recreation & Games",
+      "shortName": "Recreation",
+      "icon": "ticket",
+      "aliases": ["arcade", "mini golf", "golf course", "driving range", "escape room"],
+      "mccCodes": ["7992", "7994", "7999"],
+      "featuredOnHome": false,
+      "description": "Participation activities and games outside the live event and fitness categories."
+    },
+    {
       "id": "entertainment.live",
       "parentId": "entertainment",
-      "name": "Live Events, Concerts & Movies",
-      "shortName": "Live & Movies",
+      "name": "Live Events, Concerts & Amusement Parks",
+      "shortName": "Live Events",
       "icon": "ticket",
-      "aliases": ["movies", "movie theater", "cinema", "concert", "concerts", "events", "tickets", "sports tickets", "theater", "bowling", "museum", "zoo", "theme park"],
-      "mccCodes": ["7832", "7922", "7929", "7991", "7996", "7998"],
+      "aliases": ["concert", "concerts", "events", "tickets", "sports tickets", "theater", "theme park", "amusement park"],
+      "mccCodes": ["7922", "7929", "7996"],
       "featuredOnHome": false,
-      "description": "Movie theaters, concert venues, ticket agencies, zoos, and amusement parks."
+      "description": "Concert venues, ticket agencies and amusement parks."
     },
     {
       "id": "entertainment.fitness",

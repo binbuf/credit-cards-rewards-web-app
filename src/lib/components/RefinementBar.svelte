@@ -14,7 +14,7 @@
 		activeRefinementCount: number;
 		onValuationModeChange: (mode: 'cash' | 'travel') => void;
 		onWalletOnlyToggle: () => void;
-		onItemCostChange: (amount: number | undefined) => void;
+		amountInput: string;
 		onChannelChange: (channel: PurchaseChannel) => void;
 		onPaymentMethodChange: (method: PaymentMethod) => void;
 		onForeignToggle: () => void;
@@ -34,7 +34,7 @@
 		activeRefinementCount,
 		onValuationModeChange,
 		onWalletOnlyToggle,
-		onItemCostChange,
+		amountInput = $bindable(),
 		onChannelChange,
 		onPaymentMethodChange,
 		onForeignToggle,
@@ -43,42 +43,15 @@
 	}: Props = $props();
 
 	let expanded = $state(false);
-	let rawAmountInput = $state('');
-
 	const QUICK_AMOUNTS = [25, 100, 500, 1500];
-
-	$effect(() => {
-		const synced = itemCostUsd !== undefined ? String(itemCostUsd) : '';
-		// Keep input synchronized if cleared or changed via quick chips
-		const parsedCurrent = Number.parseFloat(rawAmountInput);
-		if (itemCostUsd === undefined && rawAmountInput !== '') {
-			rawAmountInput = '';
-		} else if (itemCostUsd !== undefined && parsedCurrent !== itemCostUsd) {
-			rawAmountInput = synced;
-		}
-	});
-
-	function handleAmountInput(event: Event): void {
-		const val = (event.currentTarget as HTMLInputElement).value;
-		rawAmountInput = val;
-		const cleaned = val.replaceAll(/[^0-9.]/g, '');
-		if (!cleaned) {
-			onItemCostChange(undefined);
-			return;
-		}
-		const parsed = Number.parseFloat(cleaned);
-		if (Number.isFinite(parsed) && parsed > 0) {
-			onItemCostChange(parsed);
-		} else {
-			onItemCostChange(undefined);
-		}
-	}
+	let advancedCount = $derived(activeRefinementCount - Number(itemCostUsd !== undefined));
+	let invalidAmount = $derived(amountInput.trim() !== '' && itemCostUsd === undefined);
 </script>
 
 <div class="space-y-3">
 	<!-- Compact Minimal Control Strip -->
-	<div class="flex flex-wrap items-center justify-between gap-2">
-		<div class="flex flex-wrap items-center gap-2">
+	<div class="flex flex-wrap items-center gap-2">
+		<div class="flex w-full flex-wrap items-center justify-between gap-1 sm:w-auto sm:gap-2">
 			<!-- Cash vs Travel Segmented Control -->
 			<div
 				class="inline-flex rounded-xl border border-slate-200 bg-slate-100/90 p-0.5 dark:border-slate-800 dark:bg-slate-900"
@@ -89,7 +62,7 @@
 					type="button"
 					aria-pressed={valuationMode === 'cash'}
 					onclick={() => onValuationModeChange('cash')}
-					class="min-h-11 rounded-lg px-3.5 text-xs font-semibold transition sm:text-sm {valuationMode ===
+					class="min-h-11 rounded-lg px-2 text-xs font-semibold transition min-[360px]:px-3.5 sm:text-sm {valuationMode ===
 					'cash'
 						? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
 						: 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}"
@@ -100,7 +73,7 @@
 					type="button"
 					aria-pressed={valuationMode === 'travel'}
 					onclick={() => onValuationModeChange('travel')}
-					class="min-h-11 rounded-lg px-3.5 text-xs font-semibold transition sm:text-sm {valuationMode ===
+					class="min-h-11 rounded-lg px-2 text-xs font-semibold transition min-[360px]:px-3.5 sm:text-sm {valuationMode ===
 					'travel'
 						? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
 						: 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}"
@@ -114,7 +87,7 @@
 				type="button"
 				aria-pressed={walletOnly}
 				onclick={onWalletOnlyToggle}
-				class="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition sm:text-sm {walletOnly
+				class="inline-flex min-h-11 items-center gap-2 rounded-xl border px-2 text-xs font-semibold transition min-[360px]:px-3.5 sm:text-sm {walletOnly
 					? 'border-emerald-700 bg-emerald-700 text-white shadow-xs dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950'
 					: 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700'}"
 			>
@@ -129,23 +102,43 @@
 			</button>
 		</div>
 
-		<!-- + Refine Toggle Button -->
+		<div class="relative min-w-0 flex-1 sm:ml-auto sm:max-w-64 sm:basis-48">
+			<label class="sr-only" for="purchase-amount-input">Purchase Amount (optional)</label>
+			<span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-semibold text-slate-600 dark:text-slate-300" aria-hidden="true">$</span>
+			<input
+				id="purchase-amount-input"
+				type="text"
+				inputmode="decimal"
+				enterkeyhint="done"
+				autocomplete="off"
+				placeholder="Amount (optional)"
+				bind:value={amountInput}
+				aria-invalid={invalidAmount}
+				aria-describedby={invalidAmount ? 'amount-error' : undefined}
+				onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
+				class="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2 {amountInput ? 'pr-11' : 'pr-1'} pl-7 text-base tabular-nums text-slate-900 placeholder:text-sm placeholder:text-slate-500 focus:border-sky-600 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
+			/>
+			{#if amountInput}
+				<button type="button" aria-label="Clear purchase amount" onclick={() => (amountInput = '')}
+					class="absolute top-0 right-0 h-11 w-11 rounded-xl text-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">×</button>
+			{/if}
+		</div>
 		<button
 			type="button"
 			aria-expanded={expanded}
 			aria-controls="refinements-panel"
 			onclick={() => (expanded = !expanded)}
-			class="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition sm:text-sm {expanded ||
-			activeRefinementCount > 0
+			class="inline-flex min-h-11 items-center gap-2 rounded-xl border px-2 text-xs font-semibold transition min-[360px]:px-3.5 sm:text-sm {expanded ||
+			advancedCount > 0
 				? 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200'
 				: 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700'}"
 		>
 			<span>+ Refine</span>
-			{#if activeRefinementCount > 0}
+			{#if advancedCount > 0}
 				<span
 					class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-700 px-1.5 font-mono text-[11px] font-bold text-white tabular-nums dark:bg-sky-400 dark:text-slate-950"
 				>
-					{activeRefinementCount}
+					{advancedCount}
 				</span>
 			{/if}
 			<svg
@@ -161,7 +154,11 @@
 		</button>
 	</div>
 
-	<!-- Collapsible Optional Refinements Panel -->
+	{#if invalidAmount}
+		<p id="amount-error" role="status" class="text-xs text-rose-700 dark:text-rose-300">
+			Enter $0.01 to $1,000,000 with up to two decimal places.
+		</p>
+	{/if}
 	{#if expanded}
 		<div
 			id="refinements-panel"
@@ -183,50 +180,13 @@
 			</div>
 
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-				<!-- Purchase Amount ($) -->
 				<div class="space-y-2">
-					<label
-						for="purchase-amount-input"
-						class="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-					>
-						Purchase Amount (optional)
-					</label>
-					<div class="flex items-center gap-2">
-						<div class="relative flex-1">
-							<span
-								class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm text-slate-400"
-								aria-hidden="true"
-							>
-								$
-							</span>
-							<input
-								id="purchase-amount-input"
-								type="text"
-								inputmode="decimal"
-								placeholder="Any (% mode)"
-								value={rawAmountInput}
-								oninput={handleAmountInput}
-								class="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2 pl-7 pr-3 font-mono text-sm tabular-nums text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-							/>
-						</div>
-						{#if itemCostUsd !== undefined}
-							<button
-								type="button"
-								onclick={() => {
-									rawAmountInput = '';
-									onItemCostChange(undefined);
-								}}
-								class="min-h-11 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-							>
-								Clear
-							</button>
-						{/if}
-					</div>
+					<span class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Quick amounts</span>
 					<div class="flex flex-wrap gap-1.5">
 						{#each QUICK_AMOUNTS as amt (amt)}
 							<button
 								type="button"
-								onclick={() => onItemCostChange(amt)}
+								onclick={() => (amountInput = String(amt))}
 								class="min-h-11 rounded-lg border px-2.5 font-mono text-xs tabular-nums transition {itemCostUsd ===
 								amt
 									? 'border-sky-700 bg-sky-700 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950'

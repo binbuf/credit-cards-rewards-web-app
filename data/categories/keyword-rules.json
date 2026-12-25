@@ -148,7 +148,7 @@
       "categoryId": "shopping.home_improvement",
       "patterns": [
         "hardware", "lumber", "nursery", "garden center", "paint store", "flooring",
-        "lighting", "tile", "plumbing supply", "furniture", "mattress", "home decor"
+        "lighting", "tile", "plumbing supply", "home decor"
       ],
       "priority": 78
     },
@@ -204,13 +204,36 @@
       "priority": 74
     },
     {
+      "id": "kw-furniture",
+      "categoryId": "shopping.furniture",
+      "patterns": ["furniture", "mattress"],
+      "priority": 78
+    },
+    {
+      "id": "kw-cinemas",
+      "categoryId": "entertainment.movies",
+      "patterns": ["cinema", "movie theater", "movie theatre", "multiplex"],
+      "priority": 80
+    },
+    {
+      "id": "kw-attractions",
+      "categoryId": "entertainment.attractions",
+      "patterns": ["museum", "aquarium", "zoo", "bowling", "billiards", "pool hall", "botanical garden", "planetarium"],
+      "priority": 78
+    },
+    {
+      "id": "kw-recreation",
+      "categoryId": "entertainment.recreation",
+      "patterns": ["arcade", "mini golf", "golf course", "driving range", "escape room"],
+      "priority": 78
+    },
+    {
       "id": "kw-movies-live",
       "categoryId": "entertainment.live",
       "patterns": [
-        "cinema", "movie theater", "theaters", "amphitheater", "concert hall",
-        "symphony", "museum", "aquarium", "zoo", "bowling", "arcade", "amusement park",
-        "water park", "stadium", "arena", "comedy club", "playhouse", "mini golf",
-        "escape room", "botanical garden", "planetarium"
+        "theaters", "amphitheater", "concert hall",
+        "symphony", "amusement park",
+        "water park", "stadium", "arena", "comedy club", "playhouse"
       ],
       "priority": 80
     },

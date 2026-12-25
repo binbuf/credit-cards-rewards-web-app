@@ -5890,7 +5890,7 @@
       "name": "Wayfair",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "shopping.home_improvement",
+      "primaryCategoryId": "shopping.furniture",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -6268,7 +6268,7 @@
       "name": "IKEA",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "shopping.home_improvement",
+      "primaryCategoryId": "shopping.furniture",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -6352,7 +6352,7 @@
       "name": "Pottery Barn",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "shopping.home_improvement",
+      "primaryCategoryId": "shopping.furniture",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -6379,7 +6379,7 @@
       "name": "West Elm",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "shopping.home_improvement",
+      "primaryCategoryId": "shopping.furniture",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -6408,7 +6408,7 @@
         "RH"
       ],
       "region": "US",
-      "primaryCategoryId": "shopping.home_improvement",
+      "primaryCategoryId": "shopping.furniture",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -6437,7 +6437,7 @@
         "Ashley Furniture"
       ],
       "region": "US",
-      "primaryCategoryId": "shopping.home_improvement",
+      "primaryCategoryId": "shopping.furniture",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -9673,7 +9673,7 @@
         "AMC Movies"
       ],
       "region": "US",
-      "primaryCategoryId": "entertainment.live",
+      "primaryCategoryId": "entertainment.movies",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -9703,7 +9703,7 @@
         "Regal"
       ],
       "region": "US",
-      "primaryCategoryId": "entertainment.live",
+      "primaryCategoryId": "entertainment.movies",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -9731,7 +9731,7 @@
       "name": "Cinemark",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "entertainment.live",
+      "primaryCategoryId": "entertainment.movies",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -9759,7 +9759,7 @@
       "name": "Alamo Drafthouse",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "entertainment.live",
+      "primaryCategoryId": "entertainment.movies",
       "acceptedNetworks": {
         "in_store": [
           "visa",
@@ -9957,7 +9957,7 @@
       "name": "Topgolf",
       "aliases": [],
       "region": "US",
-      "primaryCategoryId": "entertainment.live",
+      "primaryCategoryId": "entertainment.recreation",
       "acceptedNetworks": {
         "in_store": [
           "visa",

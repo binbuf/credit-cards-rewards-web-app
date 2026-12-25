@@ -224,6 +224,34 @@ export function createOfflineSearchEngine(params: {
 	}
 	const fallbackCategory: Category = rawFallbackCategory;
 
+	// Only expand whole food phrases. A substring test would turn "Joe's Pizza"
+	// into a generic category and lose the option to remember the local business.
+	const fullService = 'dining.restaurants';
+	const quickService = 'dining.fast_food';
+	const diningTerms = new Map<string, string>();
+	for (const rule of catalog.keywordRules) {
+		if (rule.categoryId !== fullService && rule.categoryId !== quickService) continue;
+		for (const pattern of rule.patterns) diningTerms.set(normalizeSearchText(pattern), rule.categoryId);
+	}
+	for (const term of ['sandwiches', 'sub shop', 'taco', 'to go', 'take out', 'takeout', 'fast food', 'counter service']) {
+		diningTerms.set(term, quickService);
+	}
+
+	function diningOptions(normalized: string): SearchResultItem[] {
+		const term = normalized.replace(/ (?:shops?|places?|joints?|restaurants?|parlors?)$/, '');
+		const preferred = diningTerms.get(normalized) ?? diningTerms.get(term);
+		if (!preferred) return [];
+		const ids = preferred === fullService ? [fullService, quickService] : [quickService, fullService];
+		return ids.flatMap((id, index) => {
+			const category = categoryById.get(id);
+			if (!category) return [];
+			return [{
+				...makeCategoryResultItem(category, 200 - index),
+				subtitle: id === fullService ? 'Table service · dine in or takeout' : 'Counter service · to go or dine in'
+			}];
+		});
+	}
+
 	function makeCategoryResultItem(category: Category, score: number): SearchResultItem {
 		return {
 			id: `cat:${category.id}`,
@@ -302,6 +330,19 @@ export function createOfflineSearchEngine(params: {
 		}
 
 		results.sort((a, b) => b.item.score - a.item.score || a.item.label.localeCompare(b.item.label));
+		if (!results.some((entry) => entry.exactMatch && entry.item.kind === 'merchant')) {
+			const choices = diningOptions(normalizedQuery);
+			if (choices.length) {
+				const rest = results.filter((entry) => !choices.some((c) => c.id === entry.item.id));
+				return [
+					...choices.map((item) => ({
+						item,
+						exactMatch: results.some((entry) => entry.item.id === item.id && entry.exactMatch)
+					})),
+					...rest
+				].slice(0, limit);
+			}
+		}
 		return results.slice(0, limit);
 	}
 
@@ -334,6 +375,10 @@ export function createOfflineSearchEngine(params: {
 		}
 
 		const topCat = top.category;
+		if (topCat.id === fullService || topCat.id === quickService) {
+			const choices = diningOptions(normalizedQuery);
+			if (choices.length > 1) return { results: items.slice(0, limit), suggestedSubcategories: choices };
+		}
 		const directChildren = childrenByParentId.get(topCat.id) ?? [];
 		const extraIds = EXTRA_RELATED_SUBCATEGORIES[topCat.id] ?? [];
 		const extraCats = extraIds

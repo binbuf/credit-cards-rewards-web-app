@@ -17,6 +17,7 @@
 		buildReportOutdatedTermsUrl,
 		formatCapPeriod,
 		formatCurrencyUsd,
+		formatRewardUsd,
 		formatEligibilityLabel,
 		formatRateWithUnit,
 		formatReturnPct
@@ -250,7 +251,7 @@
 						</p>
 						{#if evaluation.netRewardUsd !== undefined && itemCostUsd !== undefined}
 							<p class="font-mono text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
-								+{formatCurrencyUsd(evaluation.netRewardUsd)} on {formatCurrencyUsd(itemCostUsd)}
+								{formatRewardUsd(evaluation.netRewardUsd)} on {formatCurrencyUsd(itemCostUsd)}
 							</p>
 						{/if}
 					</div>

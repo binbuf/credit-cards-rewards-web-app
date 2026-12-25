@@ -75,6 +75,56 @@ test.describe('Phase 3 Mobile-First UI, Offline Service Worker & Privacy E2E', (
 		expect(page.url()).not.toContain('500');
 	});
 
+	test('generic dining choices and purchase estimates stay usable on a small offline screen', async ({ page, context }) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await page.clock.setFixedTime(new Date('2026-12-24T12:00:00'));
+		await page.goto('/', { waitUntil: 'networkidle' });
+		const amount = page.getByLabel('Purchase Amount (optional)');
+		const search = page.getByRole('combobox', { name: /Search category/ });
+		const hero = page.getByRole('article', { name: 'Best credit card pick' });
+		await expect(amount).toBeVisible();
+		await page.getByRole('button', { name: 'Filters' }).click();
+		await expect(page.getByLabel('Filter by issuer')).toBeVisible();
+		await context.setOffline(true);
+		await page.getByRole('button', { name: 'Browse all categories' }).click();
+		const directory = page.getByRole('group', { name: 'All spending categories' });
+		const categories = JSON.parse(readBuiltTriadFiles().catalogText).categories as { name: string }[];
+		const labels = await directory.getByRole('button').allTextContents();
+		expect(labels.map((label) => label.trim()).sort()).toEqual(categories.map((c) => c.name).sort());
+		await directory.getByRole('button', { name: 'Movie Theaters' }).click();
+		await expect(page.getByRole('heading', { name: 'Movie Theaters' })).toBeVisible();
+		await page.getByRole('button', { name: 'All Cards' }).click();
+		await amount.pressSequentially('42.50');
+		await expect(page.getByText(/Choose a category or store/)).toBeVisible();
+		await search.fill('sandwich shop');
+		await expect(page.getByRole('option').nth(0)).toContainText('Fast Food & Fast Casual');
+		await expect(page.getByRole('option').nth(1)).toContainText('Sit-Down Restaurants');
+		await search.press('Enter');
+		await expect(hero.getByText('+$1.70', { exact: true })).toBeInViewport();
+		await page.getByRole('button', { name: 'Sit-down', exact: true }).click();
+		await expect(page.getByRole('heading', { name: 'Sit-Down Restaurants' })).toBeVisible();
+		await expect(amount).toHaveValue('42.50');
+		await amount.fill('12.34.56');
+		await expect(amount).toHaveAttribute('aria-invalid', 'true');
+		await expect(hero).not.toContainText('+$1.70');
+		await amount.fill('$1,200.50');
+		await expect(hero).toContainText('+$48.02');
+		await page.getByRole('button', { name: 'Clear purchase amount' }).click();
+		await expect(hero).not.toContainText('+$48.02');
+		await amount.pressSequentially('0.50');
+		await expect(hero).toContainText('+$0.02');
+		await search.fill('pizza');
+		await expect(hero).toHaveCount(0);
+		await expect(page.getByRole('option').first()).toContainText('Sit-Down Restaurants');
+		await page.getByRole('option', { name: /Pizza Hut/ }).click();
+		await expect(page.getByRole('button', { name: 'Sit-down', exact: true })).toHaveCount(0);
+		expect(page.url()).not.toMatch(/pizza|sandwich|42\.50|1200|0\.50/i);
+		expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(/pizza|sandwich|42\.50|1200|0\.50/i);
+		await context.setOffline(false);
+		await page.reload({ waitUntil: 'networkidle' });
+		await expect(amount).toHaveValue('');
+	});
+
 	test('unconditional-first ranking, card-scoped 3-state activation, and ephemeral cap slider', async ({
 		page
 	}) => {

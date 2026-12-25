@@ -150,7 +150,7 @@
             },
             {
               "label": "Live Entertainment, Movies & Attractions (excludes streaming & gyms)",
-              "categoryIds": ["entertainment.live"]
+              "categoryIds": ["entertainment.live", "entertainment.movies", "entertainment.attractions"]
             },
             {
               "label": "Utilities",
@@ -186,7 +186,7 @@
             },
             {
               "label": "Home Improvement Stores",
-              "categoryIds": ["shopping.home_improvement"]
+              "categoryIds": ["shopping.home_improvement", "shopping.furniture"]
             },
             {
               "label": "Department Stores",

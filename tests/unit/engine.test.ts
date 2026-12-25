@@ -196,7 +196,7 @@ describe('Deterministic Scoring Engine', () => {
 			const amc = evaluateCard(
 				discover,
 				createDefaultEvaluationContext({
-					categoryId: 'entertainment.live',
+					categoryId: 'entertainment.movies',
 					merchant: getMerchant('amc-theatres'),
 					referenceDate: '2026-11-15',
 					rotationActivationByPeriod: q4Activated
@@ -824,6 +824,38 @@ describe('Deterministic Scoring Engine', () => {
 			);
 			expect(unchosenFastFood.effectiveReturnPct).toBe(1);
 			expect(unchosenFastFood.conditionalPotential?.potentialReturnPct).toBe(5);
+		});
+
+		it('keeps movie and furniture choices distinct from other events and hardware stores', () => {
+			const cashPlus = getCard('us-bank-cash-plus');
+			const choices = cashPlus.rules.filter((r) => r.selectionGroupId === 'cash-plus-5pct-choice');
+			expect(choices).toHaveLength(12);
+			for (const id of ['amc-theatres', 'ikea', 'ticketmaster', 'home-depot', 'target']) {
+				const merchant = getMerchant(id);
+				const context = createDefaultEvaluationContext({
+					categoryId: merchant.primaryCategoryId,
+					merchant,
+					chosenCategoriesByCardPeriod: { 'us-bank-cash-plus:2026-Q4': ['cp-movies', 'cp-furniture'] },
+					referenceDate: '2026-12-24'
+				});
+				const rate = evaluateCard(cashPlus, context, indexes).effectiveReturnPct;
+				expect(rate, id).toBe(['amc-theatres', 'ikea'].includes(id) ? 5 : 1);
+			}
+			const movies = createDefaultEvaluationContext({
+				categoryId: 'entertainment.movies',
+				referenceDate: '2026-12-24'
+			});
+			expect(evaluateCard(getCard('capital-one-savor'), movies, indexes).effectiveReturnPct).toBe(3);
+			expect(evaluateCard(getCard('citi-custom-cash'), movies, indexes).conditionalPotential).toBeUndefined();
+		});
+
+		it('only offers the Citi Custom Cash live bonus for eligible entertainment types', () => {
+			const card = getCard('citi-custom-cash');
+			for (const categoryId of ['entertainment.live', 'entertainment.attractions', 'entertainment.recreation']) {
+				const context = createDefaultEvaluationContext({ categoryId, referenceDate: '2026-12-24' });
+				const potential = evaluateCard(card, context, indexes).conditionalPotential;
+				expect(potential?.potentialReturnPct, categoryId).toBe(categoryId === 'entertainment.live' ? 5 : undefined);
+			}
 		});
 
 		it('scopes Cash+ quarterly selections strictly to the active quarter and requires reconfirmation on quarter rollover', () => {

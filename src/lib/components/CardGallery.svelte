@@ -40,6 +40,9 @@
 		onBrowseAll
 	}: Props = $props();
 
+	let filtersOpen = $state(false);
+	let filterCount = $derived(Number(issuerFilter !== 'all') + Number(networkFilter !== 'all') + Number(showLegacyCards));
+
 	let issuers = $derived.by(() => {
 		const map: Record<string, string> = {};
 		for (const c of cards) {
@@ -80,27 +83,39 @@
 	);
 
 	let activeCount = $derived(
-		cards.filter((c) => c.provenance.status !== 'discontinued').length
+		showLegacyCards ? cards.length : cards.filter((c) => c.provenance.status !== 'discontinued').length
 	);
 </script>
 
 <section aria-label="Credit card showcase" class="space-y-4">
 	<!-- Gallery Header & Subtle Filters -->
-	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+	<div class="flex flex-wrap items-center justify-between gap-2">
 		<div>
-			<h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+			<h2 class="font-bold sm:text-lg tracking-tight text-slate-900 dark:text-white">
 				{#if walletOnly}
 					My Wallet ({visibleCards.length})
 				{:else}
 					All US Cards ({visibleCards.length} of {activeCount})
 				{/if}
 			</h2>
-			<p class="text-xs text-slate-500 dark:text-slate-400">
-				Tap any category above or search a merchant to rank cards instantly.
+			<p class="hidden text-xs text-slate-500 sm:block dark:text-slate-400">
+				Select a category or search for a store to compare rewards.
 			</p>
 		</div>
 
-		<div class="flex flex-wrap items-center gap-2">
+		<button
+			type="button"
+			class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 sm:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+			aria-expanded={filtersOpen}
+			aria-controls="gallery-filters"
+			onclick={() => (filtersOpen = !filtersOpen)}
+		>
+			Filters{filterCount ? ` (${filterCount})` : ''}
+			<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<path d="M3 7h4m4 0h10M3 17h10m4 0h4" /><circle cx="9" cy="7" r="2" /><circle cx="15" cy="17" r="2" />
+			</svg>
+		</button>
+		<div id="gallery-filters" class="{filtersOpen ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2 sm:flex sm:w-auto">
 			<select
 				aria-label="Filter by issuer"
 				value={issuerFilter}

@@ -52,6 +52,44 @@ afterAll(() => {
 
 describe('Layers 1–2 Offline Search Engine', () => {
 	describe('Layer 1: Bundled categories, MCCs & curated merchants', () => {
+		it('offers every category by name and resolves merchant codes to the right spending type', () => {
+			for (const category of catalogIndexes.categoryById.values()) {
+				const ids = searchEngine.search(category.name, { limit: 8 }).results.map((r) => r.id);
+				expect(ids, category.name).toContain('cat:' + category.id);
+			}
+			for (const q of ['7832', 'movies', 'cinema', 'AMC', 'Regal Cinemas']) {
+				expect(searchEngine.search(q).primaryResult?.categoryId, q).toBe('entertainment.movies');
+			}
+			for (const q of ['7933', '7991', 'bowling', 'museum', 'zoo']) {
+				expect(searchEngine.search(q).primaryResult?.categoryId, q).toBe('entertainment.attractions');
+			}
+			for (const q of ['arcade', 'mini golf', 'Topgolf']) {
+				expect(searchEngine.search(q).primaryResult?.categoryId, q).toBe('entertainment.recreation');
+			}
+			for (const q of ['5712', 'furniture', 'IKEA', 'Ashley Furniture']) {
+				expect(searchEngine.search(q).primaryResult?.categoryId, q).toBe('shopping.furniture');
+			}
+		});
+
+		it('puts both dining formats before brands only for generic searches', () => {
+			const sit = 'cat:dining.restaurants';
+			const quick = 'cat:dining.fast_food';
+			for (const q of ['pizza', 'pizza place', 'pizza Austin TX', 'sandwich shop', 'sandwich', 'burger', 'to-go restaurant']) {
+				const expected = q.startsWith('pizza') ? [sit, quick] : [quick, sit];
+				const response = searchEngine.search(q, { limit: 8 });
+				const ids = response.results.map((r) => r.id);
+				expect(ids.slice(0, 2), q).toEqual(expected);
+				expect(response.primaryResult?.id).toBe(expected[0]);
+				expect(response.suggestedSubcategories?.map((r) => r.id)).toEqual(expected);
+				expect(new Set(ids).size).toBe(ids.length);
+				expect(searchEngine.search(q, { limit: 1 }).results).toHaveLength(1);
+			}
+			expect(searchEngine.search('pizza').results.some((r) => r.id === 'mer:pizza-hut')).toBe(true);
+			expect(searchEngine.search('Pizza Hut').primaryResult?.id).toBe('mer:pizza-hut');
+			expect(searchEngine.search("Joe's Pizza").primaryResult?.kind).toBe('inferred');
+			expect(searchEngine.search('frozen pizza').primaryResult?.kind).toBe('unknown');
+		});
+
 		it('resolves direct categories and aliases with curated confidence', () => {
 			const groceries = searchEngine.search('supermarket');
 			expect(groceries.hasCuratedMatch).toBe(true);
@@ -221,7 +259,7 @@ describe('Layers 1–2 Offline Search Engine', () => {
 			);
 
 			const movies = searchEngine.search('movies');
-			expect(movies.primaryResult?.categoryId).toBe('entertainment.live');
+			expect(movies.primaryResult?.categoryId).toBe('entertainment.movies');
 
 			const travel = searchEngine.search('travel');
 			const travelSubIds = (travel.suggestedSubcategories ?? []).map((s) => s.categoryId);

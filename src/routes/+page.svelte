@@ -33,10 +33,6 @@
 	let activeIndexes = $derived(datasetStore.indexes ?? ssrFallbackIndexes);
 	let activeSearchEngine = $derived(datasetStore.searchEngine);
 
-	let featuredCategories = $derived(
-		activeCatalog.categories.filter((c) => c.featuredOnHome)
-	);
-
 	// Optional deep-link category support (?category=<curatedCategoryId>) — client-only for static prerender safety
 	onMount(() => {
 		const params = new URLSearchParams(window.location.search);
@@ -217,17 +213,18 @@
 	<title>CardWise — Privacy-First US Credit Card Rewards Optimizer</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-3 sm:space-y-6">
 	<!-- Hero Header & Sticky Search Surface -->
 	<section class="space-y-4">
-		<div class="space-y-1">
-			<h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+		<div class={sessionStore.activeSelection ? 'sr-only sm:not-sr-only sm:pb-4' : 'space-y-1'}>
+			<h1 class="text-xl min-[360px]:text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
 				Best Card for Any Purchase
 			</h1>
-			<p class="max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-				Type a spending category, US store, city, or 4-digit MCC. Instant local ranking — no
-				accounts, no tracking, works offline.
-			</p>
+			{#if !sessionStore.activeSelection}
+				<p class="text-sm text-slate-600 dark:text-slate-400">
+					Compare rewards offline. No sign-in or tracking.
+				</p>
+			{/if}
 		</div>
 
 		<div
@@ -237,10 +234,13 @@
 				<SearchOmnibox
 					searchEngine={activeSearchEngine}
 					savedMerchantCategories={preferencesStore.value.savedMerchantCategories}
-					{featuredCategories}
+					categories={activeCatalog.categories}
 					query={sessionStore.query}
 					activeSelection={sessionStore.activeSelection}
-					onQueryChange={(v) => (sessionStore.query = v)}
+					onQueryChange={(v) => {
+						if (sessionStore.activeSelection) handleClearSearch();
+						sessionStore.query = v;
+					}}
 					onSelect={handleSelectSearchItem}
 					onClear={handleClearSearch}
 				/>
@@ -257,7 +257,7 @@
 					activeRefinementCount={sessionStore.activeRefinementCount}
 					onValuationModeChange={(mode) => preferencesStore.setValuationMode(mode)}
 					onWalletOnlyToggle={() => (sessionStore.walletOnly = !sessionStore.walletOnly)}
-					onItemCostChange={(amt) => sessionStore.setItemCostUsd(amt)}
+					bind:amountInput={sessionStore.amountInput}
 					onChannelChange={(ch) => (sessionStore.channel = ch)}
 					onPaymentMethodChange={(pm) => (sessionStore.paymentMethod = pm)}
 					onForeignToggle={() =>
@@ -266,6 +266,11 @@
 						(sessionStore.includeConditionalBonuses = !sessionStore.includeConditionalBonuses)}
 					onResetRefinements={() => sessionStore.resetRefinements()}
 				/>
+				{#if !sessionStore.activeSelection && sessionStore.itemCostUsd !== undefined}
+					<p class="text-sm font-medium text-sky-800 dark:text-sky-300" role="status">
+						Choose a category or store to see your estimated reward.
+					</p>
+				{/if}
 			</div>
 		</div>
 	</section>

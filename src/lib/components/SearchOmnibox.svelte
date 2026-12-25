@@ -5,7 +5,7 @@
 	interface Props {
 		searchEngine: OfflineSearchEngine | null;
 		savedMerchantCategories?: Record<string, SavedMerchantMapping>;
-		featuredCategories: Category[];
+		categories: Category[];
 		query: string;
 		activeSelection: SearchResultItem | null;
 		onSelect: (
@@ -24,7 +24,7 @@
 	let {
 		searchEngine,
 		savedMerchantCategories = {},
-		featuredCategories,
+		categories,
 		query,
 		activeSelection,
 		onSelect,
@@ -33,6 +33,8 @@
 	}: Props = $props();
 
 	let isOpen = $state(false);
+	let browsing = $state(false);
+	let browseButton: HTMLButtonElement | undefined = $state();
 	let highlightedIndex = $state(0);
 	let inputEl: HTMLInputElement | undefined = $state();
 
@@ -53,8 +55,9 @@
 		}))
 	);
 
+	const mobileShortcuts = new Set(['dining', 'groceries.supermarkets', 'gas']);
 	let featuredCategoryViews = $derived(
-		featuredCategories.map((category) => ({
+		categories.filter((category) => category.featuredOnHome).map((category) => ({
 			category,
 			isSelected:
 				activeSelection?.kind === 'category' && activeSelection.categoryId === category.id
@@ -72,15 +75,24 @@
 
 	function selectOption(item: SearchResultItem): void {
 		isOpen = false;
+		// Dismiss the software keyboard so the result is visible on touch screens.
+		if (window.matchMedia('(pointer: coarse)').matches) inputEl?.blur();
 		onSelect(item, {
 			queryText: query.trim() || item.label,
 			locationHint: searchResponse?.locationHint,
-			suggestedSubcategories: searchResponse?.suggestedSubcategories
+			suggestedSubcategories: item.kind === 'category' ? searchResponse?.suggestedSubcategories : undefined
 		});
+	}
+
+	function categoryGroup(parent: Category): Category[] {
+		const children = categories.filter((category) => category.parentId === parent.id);
+		return [parent, ...children.flatMap(categoryGroup)];
 	}
 
 	function handleCategoryChip(category: Category): void {
 		isOpen = false;
+		if (browsing) browseButton?.focus({ preventScroll: true });
+		browsing = false;
 		const manual = searchEngine?.createManualCategorySelection(category.id, {
 			label: category.name
 		}) ?? {
@@ -95,6 +107,7 @@
 		};
 		onSelect(manual, {
 			queryText: category.name,
+			suggestedSubcategories: searchEngine?.search(category.name).suggestedSubcategories,
 			isCategoryChip: true
 		});
 	}
@@ -214,10 +227,12 @@
 					: undefined}
 				autocomplete="off"
 				spellcheck="false"
-				placeholder="Search category, store, US city, or MCC (e.g. Costco, Dining, 5411)..."
+				placeholder="Try pizza, Costco or gas"
+				enterkeyhint="search"
 				value={query}
 				oninput={handleInput}
 				onfocus={() => {
+					browsing = false;
 					if (query.trim().length > 0 && options.length > 0) isOpen = true;
 				}}
 				onkeydown={handleKeydown}
@@ -286,14 +301,14 @@
 									<p class="truncate text-sm font-semibold text-slate-900 dark:text-white">
 										{entry.option.label}
 									</p>
-									<p class="truncate text-xs text-slate-500 dark:text-slate-400">
+									<p class="text-xs text-slate-500 dark:text-slate-400">
 										{entry.option.subtitle}
 									</p>
 								</div>
 								<span
 									class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold {entry.badge.classes}"
 								>
-									{entry.badge.label}
+									{entry.option.kind === 'category' ? 'Category' : entry.badge.label}
 								</span>
 							</button>
 						</li>
@@ -303,23 +318,68 @@
 		{/if}
 	</div>
 
-	<!-- Swipeable Quick-Tap Featured Category Chips -->
-	<div
-		class="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-		role="group"
-		aria-label="Quick categories"
-	>
-		{#each featuredCategoryViews as entry (entry.category.id)}
-			<button
-				type="button"
-				onclick={() => handleCategoryChip(entry.category)}
-				aria-pressed={entry.isSelected}
-				class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition {entry.isSelected
-					? 'border-sky-700 bg-sky-700 text-white shadow-xs dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950'
-					: 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800'}"
-			>
-				{entry.category.shortName}
-			</button>
-		{/each}
+	<!-- Keep common categories and the full directory visible without horizontal clipping. -->
+	<div class="flex items-start gap-2">
+		<div
+			class="flex min-w-0 flex-1 flex-wrap items-center gap-1 py-0.5 min-[360px]:gap-2"
+			role="group"
+			aria-label="Quick categories"
+		>
+			{#each featuredCategoryViews as entry (entry.category.id)}
+				<button
+					type="button"
+					onclick={() => handleCategoryChip(entry.category)}
+					aria-pressed={entry.isSelected}
+					class="{mobileShortcuts.has(entry.category.id) ? 'inline-flex' : 'hidden sm:inline-flex'} min-h-11 grow items-center justify-center rounded-full border px-1 text-xs font-medium transition min-[360px]:px-2 min-[380px]:text-sm sm:grow-0 sm:px-3.5 {entry.isSelected
+						? 'border-sky-700 bg-sky-700 text-white shadow-xs dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950'
+						: 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800'}"
+				>
+					{entry.category.shortName}
+				</button>
+			{/each}
+		</div>
+		<button
+			type="button"
+			bind:this={browseButton}
+			aria-expanded={browsing}
+			aria-controls={browsing ? 'category-directory' : undefined}
+			aria-label={browsing ? 'Close all categories' : 'Browse all categories'}
+			onclick={() => { browsing = !browsing; isOpen = false; }}
+			class="my-0.5 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-sky-100 px-2 text-xs min-[360px]:gap-2 min-[360px]:px-3 min-[380px]:text-sm font-semibold text-sky-900 transition hover:bg-sky-200 dark:bg-sky-950 dark:text-sky-200"
+		>
+			<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+				<rect x="1" y="1" width="5" height="5" rx="1" /><rect x="10" y="1" width="5" height="5" rx="1" />
+				<rect x="1" y="10" width="5" height="5" rx="1" /><rect x="10" y="10" width="5" height="5" rx="1" />
+			</svg>
+			{browsing ? 'Close' : 'All'}
+		</button>
 	</div>
+	{#if browsing}
+		<div
+			id="category-directory"
+			role="group"
+			aria-label="All spending categories"
+			class="max-h-[45dvh] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900"
+		>
+			{#each categories.filter((c) => !c.parentId) as parent (parent.id)}
+				<div class="grid grid-cols-1 gap-1 border-b border-slate-100 py-1 last:border-0 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800">
+					{#each categoryGroup(parent) as category (category.id)}
+						<button
+							type="button"
+							onclick={() => handleCategoryChip(category)}
+							onkeydown={(event) => {
+								if (event.key === 'Escape') {
+									browsing = false;
+									browseButton?.focus();
+								}
+							}}
+							class="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-sky-50 dark:hover:bg-sky-950 {category.id === parent.id ? 'font-bold text-sky-800 dark:text-sky-300' : 'pl-6 text-slate-700 dark:text-slate-200'}"
+						>
+							{category.name}
+						</button>
+					{/each}
+				</div>
+			{/each}
+		</div>
+	{/if}
 </div>

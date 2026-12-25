@@ -9,7 +9,7 @@ UI/UX polish and privacy-first clarity are first-class requirements. The app sho
 - **Fintech Clarity:** High-contrast surfaces, generous spacing, tabular numerals (`font-variant-numeric: tabular-nums`) so `%` returns and optional `$` rewards never shift horizontally as refinements change.
 - **Adaptive Light & Dark Modes:** Respects `prefers-color-scheme` by default with a manual toggle persisted in `localStorage`.
 - **Self-Hosted Typography & Icons (Zero Third-Party Requests):** Fonts (e.g., `@fontsource/inter` and `@fontsource/jetbrains-mono`, or crisp native system UI stack) and SVG icons are bundled directly into the static build—**no Google Fonts, no external icon CDNs, no external card image URLs**.
-- **Motion with Restraint:** Svelte `flip` and `fly` transitions glide filtered cards smoothly into rank order and automatically disable under `prefers-reduced-motion`.
+- **Motion** uses a 180 ms fade and 6 px rise when the best pick appears. Changing amounts updates the numbers in place. Reduced motion disables the entrance.
 
 ---
 
@@ -42,7 +42,7 @@ Every card is rendered procedurally with layered CSS + bespoke vector artwork (`
 
 ### 3.1 State 1: Home Page (All Cards Showcase)
 
-Opening the app immediately displays all cataloged credit cards and their key rewards—even completely offline on subsequent visits.
+The home gallery shows currently available cards and their reward highlights. Legacy cards are available through the filters. Mobile groups the filters behind one button. The **All** button beside the quick categories opens the complete catalog grouped by parent, even offline.
 
 ```text
 ┌─────────────────────────────────────┐
@@ -51,10 +51,11 @@ Opening the app immediately displays all cataloged credit cards and their key re
 │ ┌─────────────────────────────────┐ │  ← Sticky Local Search Omnibox (0 external calls)
 │ │ 🔍 Category, store, or MCC...   │ │
 │ └─────────────────────────────────┘ │
-│ [Groceries][Dining][Gas][Travel]... │  ← Swipeable quick-tap category chips
-│ [ Cash ⇄ Travel ]  [ + Refine ▾ ]   │  ← Clean minimal strip (Amount & Channel optional!)
+│ [Dining][Groceries][Gas & EV] [All] │  ← Quick picks and full category directory
+│ [ Cash ⇄ Travel ]     [My Wallet]   │
+│ [ $ Amount (optional) ] [+ Refine]  │
 ├─────────────────────────────────────┤
-│ All 28 US Cards         [My Wallet] │
+│ All US Cards              [Filters] │
 │                                     │
 │ ┌─────────────────────────────────┐ │
 │ │   [ Realistic Card Artwork ]    │ │
@@ -81,7 +82,7 @@ When a category, curated merchant, inferred business, or Layer 3 local business 
    - If the user entered a US city/state (via Layer 2 gazetteer) and hasn't downloaded that state's optional Layer 3 pack, show a calm, passive link (*"Want local business names in Texas? Manage offline packs"*) — **never auto-downloading**.
 2. **#1 Best Pick Hero Spotlight (Unconditional-First Ranking):**
    - **Default Ranking Basis:** Ranks strictly by **guaranteed unconditional earnings** (plus categories the user explicitly selected for their own choice cards and rotating periods the user locally confirmed as `activated`), so an unconfirmed or unselected conditional bonus never falsely outranks a guaranteed card.
-   - Leads with **Effective Return (`4.0%` / `4x MR pts`)**; if the user entered an optional purchase amount (e.g., `$2,000`), prominently displays exact dollar return (`+$120.00`) and any cap split.
+   - Without an amount, show effective return and multiplier. With an amount, lead with estimated net reward value, the rate and purchase total. For example, a 4% estimate on $42.50 shows +$1.70. On mobile the card name and estimate appear before artwork. Editing the search clears the previous recommendation.
    - **Separate Conditional Potential & Three-State Activation Controls:**
      - When `activationState === 'activated'`, the rotating bonus counts actively through `period.endDate` (even after `activationDeadline`, e.g., Mar 15–31) with an `Activated ✓` badge.
      - When `activationState === 'unknown'` or `'unactivated'` (before deadline), displays a distinct secondary callout/badge—e.g., *"Conditional potential: up to 5.0% with Q1 activation (by Mar 14)"*—without inflating default rank.
@@ -101,8 +102,9 @@ When a category, curated merchant, inferred business, or Layer 3 local business 
 
 ### 3.3 Optional Refinements Drawer (`+ Refine ▾`)
 
-Collapsed by default to keep the interface minimal; expands smoothly on tap (shows a dot badge when any refinement is active):
-- **Purchase Amount (`$`, optional):** Numeric keypad (`inputmode="decimal"`) + quick chips (`$25`, `$100`, `$500`, `$1,500`) + clear button to return to pure `%` mode.
+The optional amount field stays visible next to **+ Refine**. Enter a USD amount from $0.01 to $1,000,000 with up to two decimal places. It stays in memory across comparisons and clears on reload, reset or explicit removal. Invalid input shows an explanation and suspends dollar estimates.
+
+The collapsed panel offers quick amounts ($25, $100, $500 and $1,500). Its badge counts only advanced options.
 - **Purchase Channel (independent):** `In-Store` · `Online` · `In-App` · `Travel Portal`
 - **Payment Method (independent):** `Any / Card` · `Apple Pay` · `Google Pay` · `PayPal`
 - **Foreign / Non-USD Purchase:** Toggle switch.
@@ -157,7 +159,7 @@ Accessible from the header **`Wallet`** and **`⚙ Settings & Offline Data`** dr
 
 | Breakpoint | Layout Adaptation |
 | --- | --- |
-| **Mobile (`320px–639px`)** | 1-column card stack, sticky search + horizontal swipeable category chips, bottom-sheet detail view, ≥ 44×44 px touch targets. |
+| **Mobile (`320px–639px`)** | 1-column card stack, search with three common categories and a full category directory, bottom-sheet detail view, ≥ 44×44 px touch targets. |
 | **Tablet (`640px–1023px`)** | 2-column card grid, prominent Hero + compact runner-up cards, slide-over detail drawer. |
 | **Desktop (`1024px–1439px`)** | 3-column card grid, spacious slide-over detail drawer alongside ranked cards. |
 | **Wide (`>= 1440px`)** | 4-column card grid constrained to `max-w-7xl` centered container. |
@@ -165,7 +167,7 @@ Accessible from the header **`Wallet`** and **`⚙ Settings & Offline Data`** dr
 ### Non-Negotiable Accessibility Criteria
 - **Keyboard Navigation:** Full keyboard operation across every flow—`ArrowUp`/`ArrowDown`/`Enter`/`Escape` in search autocomplete; Tab/Shift+Tab across category chips, refinements, and card tiles; strict focus trap inside open Detail Sheets, Wallet Drawer, and Settings Modal; `Escape` closes active overlays and restores focus to the triggering element; high-visibility focus rings (`:focus-visible`).
 - **Touch Targets:** Minimum **44×44 px** interactive hit areas on mobile for all category chips, card actions, wallet checkboxes, refinement toggles, state-pack download/delete buttons, and sheet dismiss controls.
-- **Reduced Motion:** Full compliance with `@media (prefers-reduced-motion: reduce)`—disables Svelte `flip`/`fly` animations, card specular sheen transitions, and smooth scrolling, switching to instant state updates.
+- **Reduced Motion:** Full compliance with `@media (prefers-reduced-motion: reduce)`—disables the result entrance, card specular sheen transitions, and smooth scrolling, switching to instant state updates.
 - **Contrast & Semantics:** WCAG 2.1 AA contrast (≥ 4.5:1 text contrast on all procedural card themes, buttons, badges, and dark/light surfaces), sequentially ordered headings (`h1` → `h2` on standalone routes, `h2` → `h3` inside modal sheets), semantic landmarks (`header`, `main`, `dialog`), and `aria-live="polite"` announcements when filtered recommendation counts or search confidence badges update.
 
 ### 5.1 Automated WCAG 2.1 AA & Lighthouse Verification

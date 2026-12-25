@@ -111,7 +111,8 @@
             "categoryIds": [
               "travel.hotels",
               "travel.car_rental",
-              "entertainment.live"
+              "entertainment.live",
+              "entertainment.attractions"
             ],
             "channels": [
               "travel_portal"

@@ -126,7 +126,8 @@
           "capGroupId": "bofa-ccr-quarterly-combined",
           "match": {
             "categoryIds": [
-              "shopping.home_improvement"
+              "shopping.home_improvement",
+              "shopping.furniture"
             ]
           },
           "priority": 80

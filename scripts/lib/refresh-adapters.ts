@@ -437,6 +437,8 @@ function analyzeUsBankCashPlusHtml(
 		'cell phone',
 		'tv, internet',
 		'department stores',
+		'furniture stores',
+		'movie theaters',
 		'electronic stores',
 		'sporting goods',
 		'select clothing',

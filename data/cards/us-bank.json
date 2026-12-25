@@ -105,6 +105,36 @@
           "priority": 88
         },
         {
+          "id": "cp-furniture",
+          "label": "Furniture Stores (5% Choice)",
+          "rate": 5,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Choose this category for the quarter. Furniture bought at discount or home improvement stores does not qualify.",
+          "selectionGroupId": "cash-plus-5pct-choice",
+          "capGroupId": "cash-plus-5pct-qtr",
+          "match": {
+            "categoryIds": [
+              "shopping.furniture"
+            ]
+          },
+          "priority": 88
+        },
+        {
+          "id": "cp-movies",
+          "label": "Movie Theaters (5% Choice)",
+          "rate": 5,
+          "eligibility": "requires_user_selection",
+          "eligibilityNote": "Choose this category for the quarter. Excludes live performances, online movie purchases and rentals.",
+          "selectionGroupId": "cash-plus-5pct-choice",
+          "capGroupId": "cash-plus-5pct-qtr",
+          "match": {
+            "categoryIds": [
+              "entertainment.movies"
+            ]
+          },
+          "priority": 88
+        },
+        {
           "id": "cp-department",
           "label": "Department Stores (5% Choice)",
           "rate": 5,

@@ -190,6 +190,8 @@
           "match": {
             "categoryIds": [
               "entertainment.live",
+              "entertainment.movies",
+              "entertainment.attractions",
               "entertainment.streaming"
             ]
           },

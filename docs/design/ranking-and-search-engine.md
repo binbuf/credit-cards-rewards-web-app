@@ -42,6 +42,7 @@ flowchart TD
 ### 1.1 Layer 1 — Bundled Categories, MCCs & Curated Merchants *(MVP)*
 Pre-indexed with **MiniSearch** at build time and precached by the Service Worker:
 - **Categories & Product Keywords:** `"groceries"`, `"supermarket"`, `"streaming"`, `"drugstore"`, `"ev charging"`, `"airfare"`, `"dining"`, etc.
+- **Generic dining searches** use whole phrases from the restaurant and fast food keyword rules plus common variants. “Pizza” puts sit-down first. “Sandwich shop” puts counter service first. Both options precede partial brand matches and remain available after a category selection. Ordering to go does not determine a merchant code. Exact chains retain their own rules and local names such as “Joe's Pizza” still use the saved or inferred business path.
 - **MCC Lookup:** Power users can enter a 4-digit MCC (e.g., `"5411"`, `"5812"`, `"5300"`) to resolve directly to the matching category.
 - **Curated National & Regional US Chains (~300–500+ in MVP):** Captures the majority of everyday US card spend along with exact MCC quirks, channel-specific network acceptance (e.g., Costco Visa-only in-store), and issuer-specific exclusions (e.g., Walmart/Target excluded from US Supermarkets).
 
@@ -86,7 +87,7 @@ By default, **selecting only a category or merchant is sufficient**. Users never
 | Input | Required? | Default Behavior | Behavior When Provided |
 | --- | --- | --- | --- |
 | **Category or Merchant** | **Required** | Home page shows all cards | Triggers ranked recommendations immediately |
-| **Purchase Amount (`itemCostUsd`)** | Optional | `undefined` — cards rank and display by **effective `%` return** & raw multiplier (using nominal `$100` math internally only for percentage normalization when needed, never displaying fake dollar earnings) | Reveals exact **`+$X.XX` dollar return**, exact **points/miles earned**, and **spending cap straddling** if the amount exceeds a card's cap |
+| **Purchase Amount (`itemCostUsd`)** | Optional | `undefined` — cards rank and display by **effective `%` return** & raw multiplier (using nominal `$100` math internally only for percentage normalization when needed, never displaying fake dollar earnings) | Shows estimated net reward value for the purchase using the selected point valuation, applicable fees and any spending cap split |
 | **Purchase Channel (`channel`)** | Optional | `'in_store'` (or merchant's natural default, e.g., `'online'` for Amazon) | Evaluates channel-specific bonuses (e.g., Online Shopping 3%, Travel Portal 5x–10x) and channel-specific network rules (e.g., Costco in-store vs. Costco.com) |
 | **Payment Method (`paymentMethod`)** | Optional | `'any'` (evaluates baseline card swipe; tips user if Apple Pay / Google Pay / PayPal unlocks a higher rate) | Explicitly activates method-specific rules (e.g., Apple Card 2% Apple Pay, US Bank Altitude Reserve 3x Apple/Google Pay, Q4 PayPal) **independently of `channel`** |
 | **Valuation Mode (`valuationMode`)** | Optional | `'cash'` (`Cash Value` vs. `Travel Value` + custom cpp in `localStorage`) | Converts points/miles to USD equivalent (`points × cpp / 100`) |

@@ -9,7 +9,7 @@
 		SavedMerchantMapping
 	} from '$lib/schemas/index.js';
 	import { normalizeSearchText, type LocationHint, type SearchResultItem } from '$lib/search/index.js';
-	import { formatCurrencyUsd, formatRateWithUnit, formatReturnPct } from '$lib/utils/format.js';
+	import { formatCurrencyUsd, formatRewardUsd, formatRateWithUnit, formatReturnPct } from '$lib/utils/format.js';
 	import CreditCardVisual from './CreditCardVisual.svelte';
 
 	interface Props {
@@ -171,12 +171,15 @@
 	}
 </script>
 
-<section aria-label="Credit card recommendations" class="space-y-5">
+<section aria-label="Credit card recommendations" class="space-y-3 sm:space-y-5">
 	<!-- Screen-reader live summary -->
 	<div class="sr-only" aria-live="polite" role="status">
 		{#if bestPick}
 			Showing {eligibleEvaluations.length} eligible cards for {selection.label} ({selection.confidence}).
 			Best pick: {bestPick.card.name} at {formatReturnPct(bestPick.effectiveReturnPct)}.
+			{#if bestPick.netRewardUsd !== undefined}
+				Estimated value {formatCurrencyUsd(bestPick.netRewardUsd)}.
+			{/if}
 		{:else}
 			No eligible cards found for {selection.label} in current scope.
 		{/if}
@@ -184,7 +187,7 @@
 
 	<!-- Classification & Context Banner -->
 	<div
-		class="rounded-2xl border p-4 {selection.confidence === 'curated'
+		class="rounded-2xl border p-3 sm:p-4 {selection.confidence === 'curated'
 			? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/60 dark:bg-emerald-950/30'
 			: selection.confidence === 'inferred'
 				? 'border-sky-200 bg-sky-50/70 dark:border-sky-900/60 dark:bg-sky-950/30'
@@ -194,7 +197,7 @@
 			<div class="min-w-0 space-y-1">
 				<div class="flex flex-wrap items-center gap-2">
 					<span
-						class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold {selection.confidence ===
+						class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold {selection.kind === 'category' && suggestedSubcategories.length ? 'max-sm:sr-only' : ''} {selection.confidence ===
 						'curated'
 							? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-slate-950'
 							: selection.confidence === 'inferred'
@@ -301,19 +304,20 @@
 		<!-- Suggested Subcategories for Broad Queries -->
 		{#if suggestedSubcategories.length > 1}
 			<div class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-black/5 pt-3 dark:border-white/10">
-				<span class="mr-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-					Specific subcategories:
+				<span class="sr-only mr-1 text-xs font-semibold text-slate-600 sm:not-sr-only dark:text-slate-300">
+					Choose a category
 				</span>
 				{#each suggestedSubcategories as sub (sub.id)}
 					<button
 						type="button"
 						onclick={() => onSelectSubcategory(sub)}
+						aria-pressed={selection.categoryId === sub.categoryId}
 						class="min-h-11 rounded-full border px-3 text-xs font-medium transition {selection.categoryId ===
 						sub.categoryId
 							? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950'
 							: 'border-slate-300 bg-white/90 text-slate-700 hover:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'}"
 					>
-						{sub.category.shortName}
+						{sub.categoryId === 'dining.restaurants' ? 'Sit-down' : sub.categoryId === 'dining.fast_food' ? 'Counter service' : sub.category.shortName}
 					</button>
 				{/each}
 			</div>
@@ -475,12 +479,12 @@
 		<!-- #1 Best Pick Hero Spotlight -->
 		<article
 			aria-label="Best credit card pick"
-			class="overflow-hidden rounded-2xl border-2 border-emerald-500/80 bg-white shadow-md dark:border-emerald-500/60 dark:bg-slate-900"
+			class="best-pick overflow-hidden rounded-2xl border-2 border-emerald-500/80 bg-white shadow-md dark:border-emerald-500/60 dark:bg-slate-900"
 		>
 			<div
 				class="flex flex-wrap items-center justify-between gap-2 bg-emerald-700 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white dark:bg-emerald-500 dark:text-slate-950"
 			>
-				<span>#1 Best Pick · {includeConditionalBonuses ? 'Including Conditional' : 'Guaranteed Return'}</span>
+				<span>#1 Best Pick · {includeConditionalBonuses ? 'Includes conditional bonuses' : 'Estimated return'}</span>
 				{#if bestPick.isInWallet}
 					<span>★ In Your Wallet</span>
 				{/if}
@@ -521,11 +525,11 @@
 					</div>
 				</div>
 
-				<div class="flex flex-col justify-between gap-4">
+				<div class="order-first flex min-w-0 flex-col justify-between gap-4 md:order-last">
 					<div class="space-y-3">
 						<div class="flex flex-wrap items-start justify-between gap-3">
-							<div>
-								<h3 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+							<div class="min-w-0 flex-1 basis-28 sm:basis-44">
+								<h3 class="text-base min-[360px]:text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
 									{bestPick.card.name}
 								</h3>
 								<p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -536,14 +540,15 @@
 							</div>
 
 							<div class="text-right">
-								<p class="font-mono text-3xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">
-									{formatReturnPct(bestPick.effectiveReturnPct)}
+								<p class="font-mono text-2xl min-[360px]:text-3xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">
+									{bestPick.netRewardUsd !== undefined ? formatRewardUsd(bestPick.netRewardUsd) : formatReturnPct(bestPick.effectiveReturnPct)}
 								</p>
-								<p class="font-mono text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">
-									{formatRateWithUnit(bestPick.effectiveRate, topCurrency)}
-									{topCurrency && topCurrency.unitLabel !== '%' ? topCurrency.unitLabel : 'cash back'}
-									{#if bestPick.netRewardUsd !== undefined && itemCostUsd !== undefined}
-										· <strong class="text-emerald-700 dark:text-emerald-400">+{formatCurrencyUsd(bestPick.netRewardUsd)}</strong>
+								<p class="text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+									{#if itemCostUsd !== undefined}
+										{formatReturnPct(bestPick.effectiveReturnPct)} on {formatCurrencyUsd(itemCostUsd)}
+									{:else}
+										{formatRateWithUnit(bestPick.effectiveRate, topCurrency)}
+										{topCurrency && topCurrency.unitLabel !== '%' ? topCurrency.unitLabel : 'cash back'}
 									{/if}
 								</p>
 							</div>
@@ -614,7 +619,7 @@
 											{formatReturnPct(bestPick.conditionalPotential.potentialReturnPct)}
 										</span>
 										{#if bestPick.conditionalPotential.potentialNetRewardUsd !== undefined}
-											(+{formatCurrencyUsd(bestPick.conditionalPotential.potentialNetRewardUsd)})
+											({formatRewardUsd(bestPick.conditionalPotential.potentialNetRewardUsd)})
 										{/if}
 									</span>
 									{#if !includeConditionalBonuses}
@@ -729,7 +734,7 @@
 											</p>
 											<p class="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
 												{#if evalItem.netRewardUsd !== undefined}
-													+{formatCurrencyUsd(evalItem.netRewardUsd)} ·
+													{formatRewardUsd(evalItem.netRewardUsd)} ·
 												{/if}
 												{formatRateWithUnit(evalItem.effectiveRate, getCurrency(evalItem.card))}
 											</p>
@@ -886,3 +891,15 @@
 		{/if}
 	{/if}
 </section>
+
+<style>
+	@media (prefers-reduced-motion: no-preference) {
+		.best-pick {
+			animation: reveal 180ms ease-out;
+		}
+		@keyframes reveal {
+			from { opacity: 0; transform: translateY(6px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+	}
+</style>
